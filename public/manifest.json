@@ -3,8 +3,8 @@
   "short_name": "DE-ICE WEATHER",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#edf5ff",
-  "theme_color": "#073769",
+  "background_color": "#f6efe5",
+  "theme_color": "#f6efe5",
   "icons": [
     {
       "src": "icon.svg",
