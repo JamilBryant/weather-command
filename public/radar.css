@@ -1,37 +1,40 @@
 /* DE-ICE WEATHER COMMAND · interactive radar */
-#radarMap { color-scheme: dark; color: #edf6ff; }
+#radarMap { color-scheme: light; color: #503221; }
 #radarMap *, #radarMap *::before, #radarMap *::after { box-sizing: border-box; }
 #radarMap [hidden] { display: none !important; }
-.wr-shell { border: 1px solid #2d465c; border-radius: 20px; overflow: hidden; background: #0c1a2b; box-shadow: 0 14px 35px #0003; }
-.wr-bar { padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: linear-gradient(105deg,#142b47,#102135 70%); }
+.wr-shell { border: 1px solid #e2d3c3; border-radius: 24px; overflow: hidden; background: #fffbf5; box-shadow: 0 14px 35px #56342017; }
+.wr-bar { padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: linear-gradient(105deg,#f5e7d7,#fff7eb 70%); }
 .wr-bar strong { display: block; font-size: clamp(18px,4vw,24px); line-height: 1.2; font-weight: 700; letter-spacing: -.025em; }
-.wr-eyebrow { display: block; margin-bottom: 4px; font-size: 10px; letter-spacing: .12em; color: #a6c9eb; font-weight: 700; }
-.wr-data-badge { white-space: nowrap; padding: 5px 8px; border-radius: 99px; border: 1px solid #548392; color: #b9eff1; background: #18404d; font-size: 11px; font-weight: 650; }
+.wr-eyebrow { display: block; margin-bottom: 4px; font-size: 10px; letter-spacing: .12em; color: #654e41; font-weight: 700; }
+.wr-data-badge { white-space: nowrap; padding: 5px 8px; border-radius: 99px; border: 1px solid #d7b99d; color: #503221; background: #f0dcc6; font-size: 11px; font-weight: 650; }
 .wr-stage { position: relative; }
-.wr-view { position: relative; height: clamp(330px, 62vh, 620px); height: clamp(330px, 62svh, 620px); overflow: hidden; touch-action: none; cursor: grab; background: #263645; }
+.wr-view { position: relative; height: clamp(330px, 62vh, 620px); height: clamp(330px, 62svh, 620px); overflow: hidden; touch-action: none; cursor: grab; background: #eaddcc; }
 .wr-view:active { cursor: grabbing; }
-.wr-view:focus-visible { outline: 3px solid #93dfff; outline-offset: -3px; }
+.wr-view:focus-visible { outline: 3px solid #754a33; outline-offset: -3px; }
 .wr-pan,.wr-base,.wr-layer { position: absolute; inset: 0; pointer-events: none; }
-.wr-base { filter: grayscale(.85) invert(.84) hue-rotate(172deg) brightness(.82) contrast(.92); }
+.wr-base { filter: saturate(.57) sepia(.12) brightness(1.025); }
 .wr-base img { position: absolute; width: 256px; height: 256px; max-width: none; max-height: none; user-select: none; }
 .wr-layer img { display: block; width: 100%; height: 100%; max-width: none; max-height: none; opacity: .81; user-select: none; }
-.wr-pin { position:absolute; transform: translate(-50%,-50%); padding: 4px 6px; background: #071827; border: 2px solid #88e8ff; border-radius: 8px; box-shadow: 0 2px 8px #000b; color: #e9fbff; font: 700 11px/1.2 system-ui,sans-serif; letter-spacing:.06em; pointer-events:none; }
-.wr-pin::before { content: ''; display: inline-block; background:#8deeff; width:6px; height:6px; border-radius:50%; margin-right:4px; vertical-align:1px; }
+.wr-pin { position:absolute; transform: translate(-50%,-50%); padding: 4px 6px; background: #754a33; border: 2px solid #fff8ee; border-radius: 8px; box-shadow: 0 2px 8px #3e281c55; color: #fff8ee; font: 700 11px/1.2 system-ui,sans-serif; letter-spacing:.06em; pointer-events:none; }
+.wr-pin::before { content: ''; display: inline-block; background:#ffe9ce; width:6px; height:6px; border-radius:50%; margin-right:4px; vertical-align:1px; }
 .wr-zoom { position: absolute; top: 12px; right: 12px; display: grid; gap: 4px; }
-#radarMap button { margin: 0; border: 1px solid #4a6681; border-radius: 11px; color: #edf6ff; background: #152b42; font: 650 13px/1.2 system-ui,sans-serif; min-height: 44px; padding: 7px 12px; cursor: pointer; }
-#radarMap .wr-zoom button { height: 44px; width: 44px; padding: 0; font-size: 23px; background: #0b2036ef; box-shadow: 0 1px 6px #0005; }
+#radarMap button { margin: 0; border: 1px solid #d7c1ab; border-radius: 11px; color: #503221; background: #f7eadb; font: 650 13px/1.2 system-ui,sans-serif; min-height: 44px; padding: 7px 12px; cursor: pointer; }
+#radarMap .wr-zoom button { height: 44px; width: 44px; padding: 0; font-size: 23px; background: #fff7ecf7; box-shadow: 0 1px 6px #5a3e372d; }
 #radarMap button:disabled { opacity: .5; cursor: default; }
-#radarMap button:not(:disabled):hover, #radarMap button[aria-pressed="true"] { background: #2d5278; border-color: #7eabcd; }
-#radarMap button:focus-visible, #radarMap input:focus-visible, #radarMap a:focus-visible { outline: 2px solid #9adfff; outline-offset: 2px; }
-.wr-controls { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: clamp(6px,2vw,14px); padding: 10px 14px; background: #101f31; border-top:1px solid #385569; }
-.wr-range-label { min-width: 0; display: grid; gap: 2px; color: #bcd5ef; font: 600 11px/1.2 system-ui,sans-serif; }
-.wr-range-label input { display: block; width: 100%; margin: 0; min-height: 25px; cursor: pointer; accent-color: #69c4ff; }
-.wr-meta { padding: 11px 14px; background: #0e1b2b; font: 400 11px/1.45 system-ui,sans-serif; color: #b9cee1; }
-.wr-status { margin: 0 0 3px; font-size: 12px; font-weight: 630; color: #e0efff; }
-#radarMap a { color: #aaddff; text-decoration: underline; text-underline-offset: 2px; }
+#radarMap button:not(:disabled):hover, #radarMap button[aria-pressed="true"] { background: #ebd2bb; border-color: #b88763; }
+#radarMap button:focus-visible, #radarMap input:focus-visible, #radarMap a:focus-visible { outline: 2px solid #754a33; outline-offset: 2px; }
+.wr-controls { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: clamp(6px,2vw,14px); padding: 10px 14px; background: #fff5e9; border-top:1px solid #e2d3c3; }
+.wr-range-label { min-width: 0; display: grid; gap: 2px; color: #654e41; font: 600 11px/1.2 system-ui,sans-serif; }
+.wr-range-label input { display: block; width: 100%; margin: 0; min-height: 25px; cursor: pointer; accent-color: #754a33; }
+.wr-meta { padding: 11px 14px; background: #fffbf5; font: 400 11px/1.45 system-ui,sans-serif; color: #654e41; }
+.wr-status { margin: 0 0 3px; font-size: 12px; font-weight: 630; color: #2d211a; }
+#radarMap a { color: #754a33; text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 440px) {
   .wr-shell { border-radius: 15px; }
   .wr-bar { padding: 12px; }
   .wr-controls,.wr-meta { padding-inline: 9px; }
   #radarMap button { padding-inline: 8px; }
 }
+
+/* Theme the controls and basemap separately; NOAA precipitation colors are unchanged. */
+#radarMap .wr-controls button:first-child { background:#efd8be; color:#503221; border-radius:999px; }
