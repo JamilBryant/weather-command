@@ -57,9 +57,6 @@ section,.hero{background:var(--panel);border:1px solid var(--line);border-radius
 .day{display:grid;grid-template-columns:minmax(72px,1fr) minmax(0,1.4fr) minmax(60px,.85fr);gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .day:last-child{border-bottom:0}
 .day b:last-child{text-align:right}
-#homeRadar{display:block;width:100%;max-height:365px;object-fit:contain;background:#eee4d8;border-radius:12px}
-#mapSection>a{display:block}
-#mapSection>small{display:block;margin-top:8px}
 #airInfo,#sunInfo{font-size:18px;font-weight:650}
 #frostHero h2 small{display:inline-block;background:#f4ddcf;padding:4px 8px;margin-left:4px;border-radius:20px;color:#803820;font-size:11px;font-weight:700;letter-spacing:0;vertical-align:middle}
 #frostTitle{font-size:clamp(22px,3vw,30px)}
@@ -164,3 +161,10 @@ nav button{border-radius:999px}
   nav button.active span[aria-hidden]{background:#efd6bd}
 }
 .hero-sky:empty{display:none}
+
+/* The shared radar keeps its own controls. Only the embedded viewport is a little shorter. */
+.home-radar-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.home-radar-heading h2{margin-bottom:0}
+.home-radar-heading button{font-size:12px}
+#homeRadarSlot #radarMap .wr-view{height:clamp(300px,48vh,500px);height:clamp(300px,48svh,500px)}
+#home>#dailySection{align-self:start}
