@@ -1,0 +1,123 @@
+(function (root) {
+  'use strict';
+  const MAX_AGE_MINUTES = 90; // Routine METARs are hourly; allow feed latency without treating old data as current.
+  const SUSPECT = new Set(['X', 'Q', 'B']);
+  const number = n => typeof n === 'number' && Number.isFinite(n) ? n : null;
+  const within = (n, min, max) => number(n) !== null && n >= min && n <= max ? n : null;
+  const unit = quantity => typeof quantity?.unitCode === 'string' ? quantity.unitCode.split(':').pop() : '';
+  const suspect = quantity => SUSPECT.has(quantity?.qualityControl);
+  function convert(quantity, conversions) {
+    const v = number(quantity?.value);
+    if (v === null || suspect(quantity) || !Object.hasOwn(conversions, unit(quantity))) return null;
+    return conversions[unit(quantity)](v);
+  }
+  const fx = x => x;
+  const cToF = c => c * 9 / 5 + 32;
+  const kmhToKt = x => x / 1.852;
+  const msToKt = x => x * 3600 / 1852;
+  const mphToKt = x => x / 1.150779448;
+  const speedUnits = {'km_h-1':kmhToKt, km_h:kmhToKt, 'm_s-1':msToKt, m_s:msToKt, kt:fx, 'mi_h-1':mphToKt, mi_h:mphToKt};
+  const tempUnits = {degC: cToF, degF: fx, K: x => cToF(x - 273.15)};
+  const lengthFt = {m: x => x / 0.3048, ft: fx};
+  const lengthMi = {m: x => x / 1609.344, km: x => x / 1.609344, mi: fx, ft: x => x / 5280};
+
+  function metarHeader(raw, timestampMs, expectedStation) {
+    if (typeof raw !== 'string' || !Number.isFinite(timestampMs)) return null;
+    const words = raw.trim().toUpperCase().split(/\s+/);
+    if (words[0] === 'METAR' || words[0] === 'SPECI') words.shift();
+    if (words[0] === 'COR') words.shift();
+    if (!/^[A-Z][A-Z0-9]{3}$/.test(words[0] || '') || (expectedStation && words[0] !== expectedStation.toUpperCase())) return null;
+    const d = new Date(timestampMs);
+    const pad = n => String(n).padStart(2, '0');
+    return words[1] === pad(d.getUTCDate()) + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + 'Z' ? words : null;
+  }
+
+  function parseMetarWind(raw, timestampMs, expectedStation = '') {
+    const words = metarHeader(raw, timestampMs, expectedStation);
+    if (!words) return null;
+    let i = 2;
+    while (words[i] === 'AUTO' || words[i] === 'COR') i++;
+    // Only the main wind group. In particular, never use historical "PK WND" remarks as a current gust.
+    const wind = /^(VRB|\d{3})(\d{2,3})(?:G(\d{2,3}))?(KT|MPS|KMH)$/.exec(words[i] || '');
+    if (!wind || (wind[1] !== 'VRB' && +wind[1] > 360)) return null;
+    const toKt = {KT:speedUnits.kt, MPS:speedUnits.m_s, KMH:speedUnits.km_h}[wind[4]];
+    const speedKt = toKt(+wind[2]);
+    const gustKt = wind[3] === undefined ? null : toKt(+wind[3]);
+    if (gustKt !== null && (gustKt < speedKt || gustKt <= 0)) return null;
+    return {directionDeg: wind[1] === 'VRB' ? null : +wind[1], variable: wind[1] === 'VRB', speedKt, gustKt};
+  }
+
+  function finish(values, timestampMs, nowMs, source) {
+    const candidateAge = (nowMs - timestampMs) / 60000;
+    const validTime = Number.isFinite(timestampMs) && Number.isFinite(nowMs) && candidateAge >= -5;
+    const ageMinutes = validTime ? Math.max(0, candidateAge) : null;
+    // Invalid timestamps cannot support claims about current conditions. Stale-but-timestamped values
+    // are retained for the caller to label or hide, not re-timed as fresh.
+    return {
+      ...(validTime ? values : {
+        temperatureF:null, dewpointF:null, humidityPct:null, windDirectionDeg:null, windVariable:false,
+        windSpeedKt:null, windGustKt:null, gustState:'unavailable', visibilityMi:null,
+        ceilingFt:null, ceilingState:'unavailable', textDescription:'', weatherText:'', rawMessage:''
+      }),
+      status: !validTime ? 'unavailable' : ageMinutes > MAX_AGE_MINUTES ? 'stale' : 'fresh',
+      timestampMs: validTime ? timestampMs : null, ageMinutes, source
+    };
+  }
+
+  function normalize(p, nowMs = Date.now(), expectedStation = '') {
+    p = p || {};
+    const stationMatches = !expectedStation || !p.stationId || p.stationId === expectedStation.toUpperCase();
+    const timestampMs = stationMatches && typeof p.timestamp === 'string' ? Date.parse(p.timestamp) : NaN;
+    const rawMessage = typeof p.rawMessage === 'string' ? p.rawMessage : '';
+    const metar = parseMetarWind(rawMessage, timestampMs, expectedStation);
+    let windSpeedKt = within(convert(p.windSpeed, speedUnits), 0, 300);
+    if (windSpeedKt === null && !suspect(p.windSpeed)) windSpeedKt = metar?.speedKt ?? null;
+    let windDirectionDeg = within(convert(p.windDirection, {'degree_(angle)':fx, degree:fx, deg:fx}), 0, 360);
+    if (windDirectionDeg === null && !suspect(p.windDirection)) windDirectionDeg = metar?.directionDeg ?? null;
+    const windVariable = !!metar?.variable;
+    if (windVariable) windDirectionDeg = null;
+    let windGustKt = within(convert(p.windGust, speedUnits), 0.001, 300);
+    if (windGustKt === null && !suspect(p.windGust)) windGustKt = metar?.gustKt ?? null;
+    if (windGustKt !== null && windSpeedKt !== null && windGustKt + 0.5 < windSpeedKt) windGustKt = null;
+    const noGustReported = !suspect(p.windGust) && (metar ? metar.gustKt === null : p.windGust?.value === null && windSpeedKt !== null);
+    const gustState = windGustKt !== null ? 'reported' : noGustReported ? 'not-reported' : 'unavailable';
+
+    const layers = Array.isArray(p.cloudLayers) ? p.cloudLayers : [];
+    const ceilingLayers = layers.filter(layer => ['BKN','OVC','VV'].includes(layer?.amount));
+    const heights = ceilingLayers.map(layer => within(convert(layer.base, lengthFt), 0, 100000)).filter(v => v !== null);
+    // If one ceiling layer lacks a base, the lowest base cannot be established.
+    const ceilingFt = heights.length && heights.length === ceilingLayers.length ? Math.min(...heights) : null;
+    const ceilingState = ceilingFt !== null ? 'reported' : !ceilingLayers.length && layers.some(l => ['CLR','SKC','NSC','NCD','FEW','SCT'].includes(l?.amount)) ? 'not-reported' : 'unavailable';
+    const textDescription = typeof p.textDescription === 'string' ? p.textDescription : '';
+    const weatherText = Array.isArray(p.presentWeather) ? p.presentWeather.map(x => x?.rawString || x?.weather).filter(x => typeof x === 'string' && x).join(', ') : '';
+
+    return finish({
+      temperatureF: within(convert(p.temperature, tempUnits), -150, 150),
+      dewpointF: within(convert(p.dewpoint, tempUnits), -150, 150),
+      humidityPct: within(convert(p.relativeHumidity, {percent:fx}), 0, 100),
+      windDirectionDeg, windVariable, windSpeedKt, windGustKt, gustState,
+      visibilityMi:within(convert(p.visibility, lengthMi), 0, 150), ceilingFt, ceilingState,
+      textDescription, weatherText, rawMessage
+    }, timestampMs, nowMs, 'NWS');
+  }
+
+  function latestMetar(rows, nowMs = Date.now(), expectedStation = '') {
+    if (!Array.isArray(rows) || !Number.isFinite(nowMs)) return null;
+    let latest = null;
+    for (const row of rows) {
+      if (expectedStation && row?.icaoId !== expectedStation.toUpperCase()) continue;
+      if (!Number.isFinite(row?.obsTime)) continue;
+      const timestampMs = row.obsTime * 1000;
+      const age = (nowMs - timestampMs) / 60000;
+      if (age < -5 || !metarHeader(row.rawOb, timestampMs, expectedStation) || (latest && latest.timestampMs > timestampMs)) continue;
+      if (latest && latest.timestampMs === timestampMs && !/\bCOR\b/.test(row.rawOb)) continue;
+      latest = {
+        rawMessage:row.rawOb, timestampMs, ageMinutes:Math.max(0, age),
+        status:age > MAX_AGE_MINUTES ? 'stale' : 'fresh'
+      };
+    }
+    return latest;
+  }
+
+  root.WCObservations = Object.freeze({normalize, parseMetarWind, latestMetar, MAX_AGE_MINUTES});
+})(typeof window === 'undefined' ? globalThis : window);

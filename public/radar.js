@@ -1,0 +1,316 @@
+/* DE-ICE WEATHER COMMAND · interactive NOAA/NWS radar */
+(function RadarApp() {
+  'use strict';
+  const SERVICE = 'https://mapservices.weather.noaa.gov/eventdriven/rest/services/radar/radar_base_reflectivity_time/ImageServer';
+  const ORIGIN = 20037508.342789244;
+  const STEP = 900;
+  const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
+  const world = z => 256 * 2 ** z;
+  const point = (lat, lon, z) => {
+    const size = world(z), sin = Math.sin(clamp(lat, -85, 85) * Math.PI / 180);
+    return {x: (lon + 180) / 360 * size, y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * size};
+  };
+  function imageRequest(view, frame) {
+    const scale = 2 * ORIGIN / world(view.z);
+    const bbox = [view.left * scale - ORIGIN, ORIGIN - (view.top + view.h) * scale,
+      (view.left + view.w) * scale - ORIGIN, ORIGIN - view.top * scale];
+    const ratio = Math.min(1, 1400 / Math.max(view.w, view.h));
+    const query = new URLSearchParams({
+      bbox:bbox.map(x => x.toFixed(2)).join(','), bboxSR:3857, imageSR:3857,
+      size:[Math.max(1, Math.round(view.w * ratio)), Math.max(1, Math.round(view.h * ratio))].join(','),
+      format:'png32', interpolation:'RSP_NearestNeighbor', adjustAspectRatio:'false', f:'image'
+    });
+    if (frame?.id !== undefined) query.set('mosaicRule', JSON.stringify({mosaicMethod:'esriMosaicLockRaster',lockRasterIds:[frame.id]}));
+    else if (frame?.bucket) query.set('_', frame.bucket);
+    return SERVICE + '/exportImage?' + query;
+  }
+  const CATALOG = SERVICE + '/query?' + new URLSearchParams({
+    where:'category=1', outFields:'objectid,idp_validtime,idp_subset', orderByFields:'idp_validtime DESC',
+    returnGeometry:'false', resultRecordCount:72, f:'json'
+  });
+  const getAttr = (row,k) => Object.entries(row?.attributes || {}).find(([name]) => name.toLowerCase() === k)?.[1];
+  function framesOf(data, now) {
+    const known = new Map();
+    for (const row of data?.features || []) {
+      // The catalog interleaves geographic mosaics; only CONUS rasters cover KSDF.
+      if(getAttr(row,'idp_subset')!=='CONUS') continue;
+      const id = getAttr(row,'objectid'), t = getAttr(row,'idp_validtime');
+      if (Number.isInteger(id) && Number.isFinite(t) && t <= now + 120000 && t >= now - 4 * 3600000 && !known.has(t)) known.set(t,{id,t});
+    }
+    const frames = [...known.values()].sort((a,b) => a.t-b.t);
+    const earliest = frames.at(-1)?.t - 50 * 60000;
+    return frames.filter(f => f.t >= earliest).slice(-10);
+  }
+  function textTime(t) {
+    return new Intl.DateTimeFormat(undefined, {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(t);
+  }
+  let app;
+  function mount(root) {
+    root.innerHTML = `
+      <div class="wr-shell">
+        <div class="wr-bar">
+          <div><span class="wr-eyebrow">NOAA / NWS · CONUS MRMS</span><strong>Interactive Radar</strong></div>
+          <span class="wr-data-badge">Observed reflectivity</span>
+        </div>
+        <div class="wr-stage">
+          <div class="wr-view" role="region" aria-label="Interactive radar map. Arrow keys to pan, plus and minus to zoom." tabindex="0">
+            <div class="wr-pan"><div class="wr-base" aria-hidden="true"></div><div class="wr-layer" aria-hidden="true"></div><div class="wr-pin" aria-hidden="true"></div></div>
+          </div>
+          <div class="wr-zoom">
+            <button type="button" class="wr-in" aria-label="Zoom in">+</button>
+            <button type="button" class="wr-out" aria-label="Zoom out">−</button>
+            <button type="button" class="wr-home" aria-label="Center on selected airport" title="Center on selected airport">⌖</button>
+          </div>
+        </div>
+        <div class="wr-controls" hidden>
+          <button type="button" class="wr-play" aria-label="Play recent radar frames" aria-pressed="false">▶ Play</button>
+          <label class="wr-range-label"><span>Recent observations</span><input class="wr-range" type="range" min="0" max="0" value="0" aria-label="Radar observation frame"></label>
+          <button type="button" class="wr-latest" aria-label="Show the latest radar frame">Latest</button>
+        </div>
+        <div class="wr-meta">
+          <p class="wr-status" role="status">Loading radar…</p>
+          <div class="wr-links"><a href="https://radar.weather.gov/" target="_blank" rel="noopener">Open official NWS radar ↗</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+          <div>Continental U.S. radar; reflectivity does not identify precipitation type or runway conditions.</div>
+        </div>
+      </div>`;
+    const $ = s => root.querySelector(s);
+    const view = $('.wr-view'), base = $('.wr-base'), pan = $('.wr-pan'), layer = $('.wr-layer'), pin = $('.wr-pin');
+    const status = $('.wr-status'), range = $('.wr-range'), controls = $('.wr-controls'), play = $('.wr-play');
+    const zoomIn = $('.wr-in'), zoomOut = $('.wr-out');
+    let z=7, center, site, visible=false, requestCtl, viewKey='', lastFrame='', loadId=0, retryId, resizeId, refreshId, playId;
+    let frames=[], index=-1, cacheAt=0, playing=false, tileGeneration=0, baseNotice='', radarNotice='', wanted='';
+    const tiles=new Map(), pointers=new Map(), frameImages=new Map();
+    let gesture;
+    const viewport = () => {
+      const w=view.clientWidth,h=view.clientHeight;
+      return {w,h,z,left:Math.floor(center.x-w/2),top:Math.floor(center.y-h/2)};
+    };
+    function writeStatus() {
+      status.textContent = [radarNotice, baseNotice].filter(Boolean).join(' · ');
+    }
+    function renderBase(v) {
+      const found=new Set(), generation=++tileGeneration;
+      let total=0, failed=0;
+      const tall=2 ** z;
+      for(let x=Math.floor(v.left/256); x<=Math.floor((v.left+v.w-1)/256); x++) {
+        for(let y=Math.floor(v.top/256);y<=Math.floor((v.top+v.h-1)/256);y++) {
+          if(y<0||y>=tall||x<0||x>=tall) continue;
+          const id=z+'/'+x+'/'+y;
+          let img=tiles.get(id);
+          if(!img) {
+            img=new Image();
+            img.alt=''; img.draggable=false; img.decoding='async';
+            img.src='https://tile.openstreetmap.org/'+id+'.png';
+            tiles.set(id,img); base.append(img);
+          }
+          total++; found.add(id);
+          img.style.left=x*256-v.left+'px';img.style.top=y*256-v.top+'px';
+          const markFailure=()=>{if(generation===tileGeneration&&++failed===total){baseNotice='Street map unavailable';writeStatus();}};
+          img.onerror=markFailure;
+          img.onload=()=>{if(generation===tileGeneration&&baseNotice){baseNotice='';writeStatus();}};
+          if(img.complete&&!img.naturalWidth) queueMicrotask(markFailure);
+        }
+      }
+      for(const [id,img] of tiles) if(!found.has(id)){img.remove();tiles.delete(id);}
+    }
+    function setPlay(on) {
+      playing=!!on && frames.length > 1;
+      clearTimeout(playId);
+      play.textContent=playing?'Ⅱ Pause':'▶ Play';
+      play.setAttribute('aria-label', playing?'Pause radar animation':'Play recent radar frames');
+      play.setAttribute('aria-pressed', String(playing));
+      if(playing) scheduleFrame();
+    }
+    function scheduleFrame() {
+      clearTimeout(playId);
+      if(playing&&visible) playId=setTimeout(()=>select((index+1)%frames.length),index===frames.length-1?1450:STEP);
+    }
+    function renderFrame(v=viewport()) {
+      if(!visible||!v.w||!v.h) return;
+      const frame=frames[index] || {bucket: Math.floor(Date.now()/300000)};
+      const key=viewKey+'|'+(frame.id ?? 'latest:'+frame.bucket);
+      if(wanted===key) { if(lastFrame===key) scheduleFrame(); return; }
+      wanted=key;
+      const id=++loadId;
+      clearTimeout(retryId);
+      let img=frameImages.get(key);
+      const label = frame.t ? 'Observed '+textTime(frame.t) : 'Latest available image · observation time unavailable';
+      function ready(){
+        if(id!==loadId||!visible) return;
+        clearTimeout(retryId);
+        layer.replaceChildren(img);
+        lastFrame=key;
+        radarNotice=frame.t && Date.now()-frame.t>20*60000?label+' · delayed':label;
+        range.setAttribute('aria-valuetext',label);
+        writeStatus();
+        scheduleFrame();
+      }
+      function fail(){
+        if(id!==loadId||!visible) return;
+        clearTimeout(retryId);
+        frameImages.delete(key);layer.replaceChildren();lastFrame='';wanted='';
+        radarNotice='Radar image unavailable. Open official NWS radar.';writeStatus();
+        setPlay(false);
+      }
+      if(!img) {
+        img=new Image();img.alt='';img.draggable=false;img.decoding='async';
+        frameImages.set(key,img);
+        while(frameImages.size>12) frameImages.delete(frameImages.keys().next().value);
+        img.src=imageRequest(v,frame);
+      }
+      if(img.complete&&img.naturalWidth) { ready();return; }
+      if(!lastFrame) {radarNotice='Loading radar image…';writeStatus();}
+      img.onload=ready;img.onerror=fail;
+      if(img.complete&&!img.naturalWidth) queueMicrotask(fail);
+      retryId=setTimeout(fail,12500);
+    }
+    function boundCenter() {
+      const size=world(z);
+      center.x=clamp(center.x,view.clientWidth/2,size-view.clientWidth/2);
+      center.y=clamp(center.y,view.clientHeight/2,size-view.clientHeight/2);
+    }
+    function draw() {
+      if(!visible||!center) return;
+      boundCenter();
+      const v=viewport();
+      if(!v.w||!v.h) return;
+      pan.style.transform='';
+      const k=[v.z,v.left,v.top,v.w,v.h].join('|');
+      if(k!==viewKey) {
+        viewKey=k; lastFrame=''; wanted=''; radarNotice='Loading radar image…';baseNotice='';
+        layer.replaceChildren();frameImages.clear();renderBase(v);writeStatus();
+      }
+      const p=point(site.lat,site.lon,z);
+      pin.style.left=p.x-v.left+'px';pin.style.top=p.y-v.top+'px';
+      zoomIn.disabled=z>=11;zoomOut.disabled=z<=4;
+      renderFrame(v);
+    }
+    function centerOnSite() { z=7;center=point(site.lat,site.lon,z);draw(); }
+    function zoom(delta,x=view.clientWidth/2,y=view.clientHeight/2) {
+      const next=clamp(z+delta,4,11);
+      if(next===z) return;
+      const factor=2 ** (next-z), dx=x-view.clientWidth/2,dy=y-view.clientHeight/2;
+      center={x:(center.x+dx)*factor-dx,y:(center.y+dy)*factor-dy};
+      z=next;draw();
+    }
+    function select(next) { index=clamp(next,0,frames.length-1);range.value=String(index);renderFrame(); }
+    async function refresh() {
+      if(!visible) return;
+      cacheAt=Date.now();
+      requestCtl?.abort();
+      const ctl=new AbortController();requestCtl=ctl;
+      const timeout=setTimeout(()=>ctl.abort(),12000);
+      try {
+        const res=await fetch(CATALOG,{signal:ctl.signal,cache:'no-cache'});
+        if(!res.ok) throw Error('catalog unavailable');
+        const next=framesOf(await res.json(),Date.now());
+        if(!visible||ctl!==requestCtl) return;
+        if(!next.length){
+          if(frames.length){setPlay(false);frames=[];index=-1;controls.hidden=true;renderFrame();}
+          return;
+        }
+        const old=frames[index];
+        const onLatest=index===frames.length-1;
+        frames=next;range.max=String(next.length-1);controls.hidden=next.length<2;
+        const keep=next.findIndex(f=>old&&f.id===old.id);
+        select(!onLatest&&keep>=0?keep:next.length-1);
+      } catch {
+        // The service's default export remains usable even if the time catalog is down.
+      } finally { clearTimeout(timeout); }
+    }
+    function open(cfg) {
+      const latitude=typeof cfg?.lat==='number'&&Number.isFinite(cfg.lat)?clamp(cfg.lat,-84,84):38.17406;
+      const longitude=typeof cfg?.lon==='number'&&Number.isFinite(cfg.lon)?clamp(cfg.lon,-180,180):-85.73650;
+      const station=String(cfg?.station || 'KSDF').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)||'KSDF';
+      visible=true;
+      const changed=!site||site.lat!==latitude||site.lon!==longitude||site.station!==station;
+      site={lat:latitude,lon:longitude,station};
+      pin.textContent=station;
+      if(changed||!center) centerOnSite(); else draw();
+      if(Date.now()-cacheAt>240000||!frames.length) refresh();
+      clearInterval(refreshId);refreshId=setInterval(()=>{refresh();if(!frames.length)renderFrame();},300000);
+    }
+    function close() {
+      visible=false;requestCtl?.abort();clearInterval(refreshId);clearTimeout(retryId);++loadId;
+      pointers.clear();gesture=null;pan.style.transform='';setPlay(false);wanted='';
+    }
+    zoomIn.onclick=()=>zoom(1);
+    zoomOut.onclick=()=>zoom(-1);
+    $('.wr-home').onclick=centerOnSite;
+    $('.wr-latest').onclick=()=>{setPlay(false);select(frames.length-1);};
+    play.onclick=()=>setPlay(!playing);
+    range.oninput=()=>{setPlay(false);select(+range.value);};
+    view.addEventListener('keydown', e=>{
+      if(e.key==='+'||e.key==='=')zoom(1);
+      else if(e.key==='-')zoom(-1);
+      else if(e.key==='Home')centerOnSite();
+      else if(e.key==='ArrowLeft'){center.x-=100;draw();}
+      else if(e.key==='ArrowRight'){center.x+=100;draw();}
+      else if(e.key==='ArrowUp'){center.y-=100;draw();}
+      else if(e.key==='ArrowDown'){center.y+=100;draw();}
+      else return;
+      e.preventDefault();
+    });
+    view.addEventListener('wheel',e=>{
+      if(document.activeElement!==view&&!e.ctrlKey) return;
+      e.preventDefault();
+      if(!e.deltaY) return;
+      const rect=view.getBoundingClientRect();
+      zoom(e.deltaY<0?1:-1,e.clientX-rect.left,e.clientY-rect.top);
+    },{passive:false});
+    function gesturePoint() {
+      const [a,b]=pointers.values();
+      return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}:{...a,d:0};
+    }
+    function beginGesture() {
+      if(!pointers.size) {gesture=null;return;}
+      gesture={start:gesturePoint(), last:gesturePoint()};
+    }
+    function finishGesture(allowZoom) {
+      if(!gesture) return;
+      const {start,last}=gesture;
+      let dz=0;
+      if(allowZoom&&start.d&&last.d) {
+        const change=Math.log2(last.d/start.d);
+        if(Math.abs(change)>.25) dz=Math.sign(change)*Math.max(1,Math.round(Math.abs(change)));
+      }
+      center.x-=last.x-start.x;center.y-=last.y-start.y;
+      const r=view.getBoundingClientRect();
+      if(dz) zoom(dz,last.x-r.left,last.y-r.top);
+      draw();
+    }
+    view.addEventListener('pointerdown',e=>{
+      if((e.pointerType==='mouse'&&e.button!==0)||pointers.size>=2) return;
+      if(pointers.size) finishGesture(false);
+      view.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});beginGesture();
+    });
+    view.addEventListener('pointermove',e=>{
+      if(!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});gesture.last=gesturePoint();
+      const {start,last}=gesture,q=start.d&&last.d?clamp(last.d/start.d,.5,2.4):1;
+      const rect=view.getBoundingClientRect();
+      pan.style.transformOrigin=(start.x-rect.left)+'px '+(start.y-rect.top)+'px';
+      pan.style.transform='translate('+(last.x-start.x)+'px,'+(last.y-start.y)+'px) scale('+q+')';
+    });
+    const release=e=>{
+      if(!pointers.has(e.pointerId)) return;
+      finishGesture(e.type==='pointerup');pointers.delete(e.pointerId);beginGesture();
+    };
+    view.addEventListener('pointerup',release);
+    view.addEventListener('pointercancel',release);
+    view.addEventListener('lostpointercapture',release);
+    const observer=new ResizeObserver(()=>{clearTimeout(resizeId);if(visible)resizeId=setTimeout(draw,150);});
+    observer.observe(view);
+    return {open,close,destroy(){close();clearTimeout(resizeId);observer.disconnect();}};
+  }
+  window.WCRadar={
+    open(cfg){
+      const target=document.getElementById('radarMap');
+      if(!target) return;
+      if(app?.root!==target){app?.api.destroy();app={root:target,api:mount(target)};}
+      app.api.open(cfg);
+    },
+    close(){app?.api.close();}
+  };
+})();
