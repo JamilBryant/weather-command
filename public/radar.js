@@ -25,14 +25,16 @@
     return SERVICE + '/exportImage?' + query;
   }
   const CATALOG = SERVICE + '/query?' + new URLSearchParams({
-    where:"category=1 AND idp_subset='CONUS'", outFields:'objectid,idp_validtime', orderByFields:'idp_validtime DESC',
-    returnGeometry:'false', resultRecordCount:36, f:'json'
+    where:'category=1', outFields:'objectid,idp_validtime,idp_subset', orderByFields:'idp_validtime DESC',
+    returnGeometry:'false', resultRecordCount:72, f:'json'
   });
   const getAttr = (row,k) => Object.entries(row?.attributes || {}).find(([name]) => name.toLowerCase() === k)?.[1];
   function framesOf(data, now) {
     const known = new Map();
     for (const row of data?.features || []) {
-      const id = getAttr(row, 'objectid'), t = getAttr(row, 'idp_validtime');
+      // The catalog interleaves geographic mosaics; only CONUS rasters cover KSDF.
+      if(getAttr(row,'idp_subset')!=='CONUS') continue;
+      const id = getAttr(row,'objectid'), t = getAttr(row,'idp_validtime');
       if (Number.isInteger(id) && Number.isFinite(t) && t <= now + 120000 && t >= now - 4 * 3600000 && !known.has(t)) known.set(t,{id,t});
     }
     const frames = [...known.values()].sort((a,b) => a.t-b.t);
@@ -197,7 +199,7 @@
       cacheAt=Date.now();
       requestCtl?.abort();
       const ctl=new AbortController();requestCtl=ctl;
-      const timeout=setTimeout(()=>ctl.abort(),8000);
+      const timeout=setTimeout(()=>ctl.abort(),12000);
       try {
         const res=await fetch(CATALOG,{signal:ctl.signal,cache:'no-cache'});
         if(!res.ok) throw Error('catalog unavailable');
