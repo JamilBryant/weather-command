@@ -22,7 +22,8 @@ button.active{color:var(--deep);border-color:var(--accent);background:var(--tint
 :where(button,input,select,a,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 input[type=checkbox]{min-height:auto;accent-color:var(--accent)}
 main>header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;align-items:center;gap:2px 20px;padding:14px 0 8px}
-.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand{display:flex;align-items:center;gap:8px;min-width:0;width:fit-content;color:var(--ink);text-decoration:none}
+.brand:hover{color:var(--ink)}
 .station-chip{justify-self:end;min-width:0;max-width:min(100%,34ch);border:0;display:flex;align-items:center;gap:8px;padding:4px 5px;color:var(--accent);line-height:1.2;font-size:16px}
 #location{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .location-caret{width:6px;height:6px;flex:0 0 6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
@@ -277,3 +278,8 @@ canvas{width:100%;height:250px}
 
 .frostHour[data-no-frost] .frostBar{background:var(--accent)}
 .frostLegend .frost-none-key{color:var(--accent)}
+
+#deiceStamp{margin-bottom:3px}
+#deiceLastChecked{font-size:13px;color:var(--muted);margin-bottom:8px}
+.deice-raw{border-top:1px solid var(--line);padding:8px 0;margin-top:12px;font-size:14px}
+.deice-raw pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;margin:4px 0 7px}

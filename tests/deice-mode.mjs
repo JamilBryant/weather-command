@@ -6,7 +6,7 @@ const deiceMode = html.slice(html.indexOf('<div id="deice-mode"'), html.indexOf(
 assert.match(overview, /Right Now[\s\S]+id="hourlySection"[\s\S]+id="dailySection"[\s\S]+id="mapSection"/);
 assert.doesNotMatch(overview, /Deice Conditions|Frost Outlook/);
 assert.match(deiceMode, /hidden>[\s\S]*<h2[^>]*>Deice Mode<\/h2>[\s\S]*Deice Conditions[\s\S]*Frost Outlook/);
-assert.match(deiceMode, /airport observation[\s\S]*Follow approved procedures/);
+assert.match(deiceMode, /Awaiting airport METAR[\s\S]*Follow approved procedures/);
 assert.match(deiceMode, /Experimental · Planning only[\s\S]*data-frost="24"[\s\S]*data-frost="72"/);
 for (const id of ['deiceStamp','details','frostHero','frostTitle','frostStrip','hourlySection','dailySection','mapSection']) {
   assert.equal(html.split('id="'+id+'"').length-1, 1, id);
