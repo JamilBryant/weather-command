@@ -20,12 +20,12 @@
   <button class="station-chip" onclick="show('settings')" aria-label="Change airport or location" aria-describedby="location"><span id="location">Louisville, KY</span><span class="location-caret" aria-hidden="true"></span></button>
   <button class="refresh" onclick="refresh()" aria-label="Refresh weather"><span aria-hidden="true">↻</span><span class="refresh-label">Refresh</span></button>
 </header>
-<nav aria-label="Weather dashboard">
-  <button data-page="home" class="active" aria-current="page"><span aria-hidden="true">⌂</span>Overview</button>
-  <button data-page="deice-mode" aria-controls="deice-mode">Deice Mode</button>
-  <button data-page="radar"><span aria-hidden="true">◉</span>Radar</button>
-  <button data-page="observations"><span aria-hidden="true">≋</span>History</button>
-  <button data-page="settings"><span aria-hidden="true">⚙</span>Settings</button>
+<nav class="weather-nav" aria-label="Weather dashboard">
+  <button type="button" data-page="home" aria-controls="home" class="active" aria-current="page"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</button>
+  <button type="button" data-page="deice-mode" aria-controls="deice-mode"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 2v20M3.4 7l17.2 10M3.4 17 20.6 7M9 4l3 3 3-3M9 20l3-3 3 3M4.5 10.5l4-.5-.8-4M16.3 18l-.8-4 4-.5M4.5 13.5l4 .5-.8 4M16.3 6l-.8 4 4 .5"/></svg>Deice Mode</button>
+  <button type="button" data-page="radar" aria-controls="radar"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6.3 13a6 6 0 0 1 4.7-6.9m6.4 4.7a6 6 0 0 1-5.5 7.2M12 12l5.5-5.5"/><circle cx="12" cy="12" r="1"/></svg>Radar</button>
+  <button type="button" data-page="observations" aria-controls="observations"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>History</button>
+  <button type="button" data-page="settings" aria-controls="settings"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 6h4m4 0h8M4 12h9m4 0h3M4 18h4m4 0h8"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>Settings</button>
 </nav>
 <p class="muted" id="status" role="status">Connecting to weather sources…</p><p id="lastChecked" class="muted" role="status">Checking airport reports…</p><div id="home">
 <div class="overview-column">
@@ -37,7 +37,14 @@
     <button type="button" id="hourNext" aria-label="Later forecast hours" aria-controls="hourly" aria-disabled="true">→</button>
   </div>
 </div>
-<div id="hourly" class="hour-strip" role="region" aria-label="Hourly forecast" aria-describedby="hourTimeNote">Loading…</div><p><button onclick="$('comparePanel').hidden=!$('comparePanel').hidden;if(!$('comparePanel').hidden)compareLoad()">Compare forecasts ↗</button></p><div id="comparePanel" hidden><div id="compareTabs" class="compare-tabs"></div><div class="controls"><select id="compareRange"><option>12</option><option selected>24</option><option>48</option><option>72</option></select><select id="compareStep"><option value="1">Hourly</option><option value="3" selected>Every 3 hours</option></select><button onclick="compareLoad()">Refresh</button></div><p id="compareStatus" class="muted"></p><div id="compareCards"></div><details><summary>Hourly values</summary><div class="scroll"><table id="compareTable"></table></div></details><p><small>Forecast models, not observations. Some hourly values are interpolated by the provider. Missing values are not filled. Times use your device time zone. <a href="https://open-meteo.com/">Model data: Open-Meteo</a> · non-commercial use.</small></p></div></section><section id="dailySection"><h2>Daily Forecast <small class="daily-source">NWS · °F</small></h2><p class="daily-intro">Daytime highs and overnight lows. Tap a date for details.</p><div id="daily">Loading…</div></section>
+<div class="hour-risk-key" id="hourRiskKey" hidden><strong>Precipitation chance</strong><span><i></i>Lower <i></i>Higher</span></div>
+<div id="hourly" class="hour-strip" role="region" aria-label="Hourly forecast" aria-describedby="hourTimeNote">Loading…</div>
+<div id="hourPlotLegend" class="hour-plot-legend" hidden>
+  <span class="main-line-key">NWS forecast</span>
+  <button id="hourModels" type="button" aria-pressed="false">Model lines</button>
+  <small id="hourModelStatus" role="status"></small>
+</div>
+<p><button onclick="$('comparePanel').hidden=!$('comparePanel').hidden;if(!$('comparePanel').hidden)compareLoad()">Compare forecasts ↗</button></p><div id="comparePanel" hidden><div id="compareTabs" class="compare-tabs"></div><div class="controls"><select id="compareRange"><option>12</option><option selected>24</option><option>48</option><option>72</option></select><select id="compareStep"><option value="1">Hourly</option><option value="3" selected>Every 3 hours</option></select><button onclick="compareLoad()">Refresh</button></div><p id="compareStatus" class="muted"></p><div id="compareCards"></div><details><summary>Hourly values</summary><div class="scroll"><table id="compareTable"></table></div></details><p><small>Forecast models, not observations. Some hourly values are interpolated by the provider. Missing values are not filled. Times use your device time zone. <a href="https://open-meteo.com/">Model data: Open-Meteo</a> · non-commercial use.</small></p></div></section><section id="dailySection"><h2>Daily Forecast <small class="daily-source">NWS · °F</small></h2><p class="daily-intro">Daytime highs and overnight lows. Tap a date for details.</p><div class="daily-views" aria-label="Daily forecast layout"><button type="button" id="dailyCalendar" aria-pressed="true">Calendar</button><button type="button" id="dailyRanges" aria-pressed="false">High / Low</button></div><div id="daily">Loading…</div></section>
 </div><div class="overview-column">
 <section id="mapSection"><div class="home-radar-heading"><div><h2>Interactive Radar</h2></div><button type="button" onclick="show('radar')">Open Radar tab →</button></div><div id="homeRadarSlot"><div id="radarSurface"><div id="radarMap" data-station="KSDF"><p class="muted">Loading radar map…</p></div><p id="radarFallback" hidden>Map unavailable. <a href="https://radar.weather.gov/" target="_blank" rel="noopener">Open official NOAA radar ↗</a></p></div></div></section><section><h2>Sun & daylight</h2><div id="sunInfo">Loading…</div><small>Sunrise and sunset: Open-Meteo astronomical data</small></section><section><h2>Air quality</h2><div id="airInfo">Loading…</div><small>US AQI · Open-Meteo / CAMS modeled estimate, not a station measurement</small></section><section id="alertsSection"><h2>Weather alerts</h2><div id="alerts">Loading…</div></section></div></div><div id="deice-mode" aria-labelledby="deiceModeTitle" hidden>
   <div class="deice-mode-intro">
@@ -104,7 +111,7 @@ if(typeof window.IntersectionObserver==='function'){
   },{rootMargin:'150px 0px',threshold:0});
   radarObserver.observe($('mapSection'));
 }
-async function weatherFetch(url){let opts={signal:AbortSignal.timeout(25000),cache:"no-store"};if(location.protocol==="https:"||location.protocol==="http:"){try{let r=await fetch("/api/weather?url="+encodeURIComponent(url),opts);if(!r.ok)throw Error('Backend HTTP '+r.status+': '+(await r.text()).slice(0,150));if(r.headers.get('content-type')?.includes('text/html'))throw Error('Backend route returned HTML; check Pages Functions deployment');return r}catch(e){throw e}}return fetch(url,opts)};async function get(url){let r=await weatherFetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r.json()};function metric(n,v){return `<div><small>${esc(n)}</small><b>${esc(v)}</b></div>`};let forecastGeneration=0;async function weather(){const generation=++forecastGeneration,location={...config};try{let p=(await get(`https://api.weather.gov/points/${location.lat.toFixed(4)},${location.lon.toFixed(4)}`)).properties;if(generation!==forecastGeneration)return;setHistoryClock(p.timeZone||defaultHistoryZone());let [h,d]=await Promise.all([get(p.forecastHourly),get(p.forecast)]);if(generation!==forecastGeneration)return;nwsHours=Array.isArray(h.properties.periods)?h.properties.periods.filter(Boolean):[];nwsZone=p.timeZone;$('outlookText').textContent=d.properties.periods[0]?.detailedForecast||'Forecast unavailable';if(!$('comparePanel').hidden)compareRender();homeChart();window.WCDaily.render($('daily'),d.properties.periods,p.timeZone);$('highlow').textContent='NWS forecast · '+d.properties.periods.slice(0,2).map(x=>x.name+' '+x.temperature+'°').join(' / ')}catch(e){if(generation!==forecastGeneration)return;nwsHours=[];homeChart();$('outlookText').textContent='Official forecast unavailable.';$('highlow').textContent='NWS forecast unavailable.';$('daily').onclick=null;$('daily').textContent='Daily forecast unavailable.'}try{let a=await get(`https://api.weather.gov/alerts/active?point=${location.lat},${location.lon}`);if(generation!==forecastGeneration)return;$('alerts').innerHTML=a.features.length?a.features.map(x=>`<p>${esc(x.properties.headline)}</p>`).join(''):'No active NWS alerts returned.'}catch{if(generation===forecastGeneration)$('alerts').textContent='Alert feed unavailable.'}};
+async function weatherFetch(url){let opts={signal:AbortSignal.timeout(25000),cache:"no-store"};if(location.protocol==="https:"||location.protocol==="http:"){try{let r=await fetch("/api/weather?url="+encodeURIComponent(url),opts);if(!r.ok)throw Error('Backend HTTP '+r.status+': '+(await r.text()).slice(0,150));if(r.headers.get('content-type')?.includes('text/html'))throw Error('Backend route returned HTML; check Pages Functions deployment');return r}catch(e){throw e}}return fetch(url,opts)};async function get(url){let r=await weatherFetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r.json()};function metric(n,v){return `<div><small>${esc(n)}</small><b>${esc(v)}</b></div>`};let forecastGeneration=0;async function weather(){const generation=++forecastGeneration,location={...config};try{let p=(await get(`https://api.weather.gov/points/${location.lat.toFixed(4)},${location.lon.toFixed(4)}`)).properties;if(generation!==forecastGeneration)return;setHistoryClock(p.timeZone||defaultHistoryZone());let [h,d]=await Promise.all([get(p.forecastHourly),get(p.forecast)]);if(generation!==forecastGeneration)return;nwsHours=Array.isArray(h.properties.periods)?h.properties.periods.filter(Boolean):[];nwsZone=p.timeZone;$('outlookText').textContent=d.properties.periods[0]?.detailedForecast||'Forecast unavailable';if(!$('comparePanel').hidden)compareRender();homeChart();window.WCDaily.render($('daily'),d.properties.periods,p.timeZone);$('highlow').textContent='NWS forecast · '+d.properties.periods.slice(0,2).map(x=>x.name+' '+x.temperature+'°').join(' / ')}catch(e){if(generation!==forecastGeneration)return;nwsHours=[];homeChart();$('outlookText').textContent='Official forecast unavailable.';$('highlow').textContent='NWS forecast unavailable.';window.WCDaily.clear($('daily'));$('daily').textContent='Daily forecast unavailable.'}try{let a=await get(`https://api.weather.gov/alerts/active?point=${location.lat},${location.lon}`);if(generation!==forecastGeneration)return;$('alerts').innerHTML=a.features.length?a.features.map(x=>`<p>${esc(x.properties.headline)}</p>`).join(''):'No active NWS alerts returned.'}catch{if(generation===forecastGeneration)$('alerts').textContent='Alert feed unavailable.'}};
 let currentGeneration=0, previousObservation=null, observationKey=null;
 function renderCurrent(report, station){
   const r=report;
@@ -205,7 +212,8 @@ function clearPlaceForecast(){
   nwsZone=config.timeZone;
   for(const [id,caption] of Object.entries({hourly:'Loading local forecast…',outlookText:'Loading official forecast…',highlow:'NWS forecast loading…',daily:'Loading local forecast…',alerts:'Checking alerts…'}))$(id).textContent=caption;
   resetHourlyStrip();
-  $('daily').onclick=null;
+  clearHourModels();
+  window.WCDaily.clear($('daily'));
 }
 </script><script src="compare.js"></script><script src="home.js"></script><script>
 let frostGeneration=0,frostRows=[],frostRange=24,frostZone='America/Kentucky/Louisville';
@@ -302,6 +310,13 @@ $('saveLocation').addEventListener('click',async()=>{
 window.addEventListener('popstate',()=>show(pageFromURL(),true));
 window.addEventListener('hashchange',()=>{const page=pageFromURL();if(page!==currentPage)show(page,true)});
 if(pageFromURL()!=='home')show(pageFromURL(),true);
+for(const [id,mode] of [['dailyCalendar','calendar'],['dailyRanges','ranges']]){
+  $(id).onclick=()=>{
+    $('dailyCalendar').setAttribute('aria-pressed',String(mode==='calendar'));
+    $('dailyRanges').setAttribute('aria-pressed',String(mode==='ranges'));
+    window.WCDaily.setMode($('daily'),mode);
+  };
+}
 refresh();
 </script>
 </body>

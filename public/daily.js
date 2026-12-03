@@ -75,13 +75,36 @@
     if(!p)return 'Not available';
     return [p.short||'Condition not available',p.pop===null?'':p.pop+'% precipitation chance'].filter(Boolean).join(' · ');
   }
+  const dailyState=new WeakMap();
+  function rangeList(days,today){
+    const temps=days.flatMap(d=>[d.day?.temp,d.night?.temp]).filter(Number.isFinite);
+    const min=Math.min(...temps),span=Math.max(1,Math.max(...temps)-min);
+    return '<div class="daily-range-list">'+days.map(d=>{
+      const high=d.day?.temp,low=d.night?.temp,w=usable(d);
+      const name=d.date===today?'Today':dateText(d,{weekday:'short'})+' '+Number(d.date.slice(-2));
+      const caption=[dateText(d,{weekday:'long',month:'long',day:'numeric'}),w?.short,
+        'High '+degrees(high),'Low '+degrees(low)].filter(Boolean).join(', ');
+      const len=Number.isFinite(low)&&Number.isFinite(high)?
+        '<i style="left:'+((Math.min(low,high)-min)*100/span).toFixed(2)+'%;width:'+(Math.abs(high-low)*100/span).toFixed(2)+'%"></i>':'';
+      return '<button type="button" class="daily-range-row" data-date="'+d.date+'" aria-pressed="false" aria-label="'+escape(caption)+'">'+
+        '<span>'+escape(name)+'</span>'+icon(w?.short||'',w===d.night)+'<span class="daily-range-low">'+degrees(low)+'</span>'+
+        '<span class="daily-range-track" aria-hidden="true">'+len+'</span><span class="daily-range-high">'+degrees(high)+'</span></button>';
+    }).join('')+'</div>';
+  }
+  function setMode(host,mode){
+    const state=dailyState.get(host)||{mode:'calendar',periods:[],zone:undefined};
+    dailyState.set(host,{...state,mode:mode==='ranges'?'ranges':'calendar'});
+    if(Array.isArray(state.periods)&&state.periods.length)render(host,state.periods,state.zone,state.now);
+  }
   function render(host, periods, zone, now=Date.now()){
     if(!host)return;
+    const mode=dailyState.get(host)?.mode||'calendar';
+    dailyState.set(host,{mode,periods,zone,now});
     const prior=host.querySelector?.('[aria-pressed="true"]')?.dataset?.date;
     const {today,days}=combine(periods,zone,now);
     if(!days.length){host.innerHTML='<p class="daily-empty">Daily forecast unavailable.</p>';host.onclick=null;return;}
     const weekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-    host.innerHTML=layout(days).map(group=>'<div class="daily-month"><h3>'+escape(group.label)+'</h3><div class="daily-weekdays" aria-hidden="true">'+weekdays.map(w=>'<span>'+w+'</span>').join('')+'</div><div class="daily-grid">'+group.cells.map(d=>cell(d,today)).join('')+'</div></div>').join('')+'<div class="daily-selection" aria-live="polite"><strong data-daily-detail></strong><span data-daily-day></span><span data-daily-night></span></div>';
+    host.innerHTML=(mode==='ranges'?rangeList(days,today):layout(days).map(group=>'<div class="daily-month"><h3>'+escape(group.label)+'</h3><div class="daily-weekdays" aria-hidden="true">'+weekdays.map(w=>'<span>'+w+'</span>').join('')+'</div><div class="daily-grid">'+group.cells.map(d=>cell(d,today)).join('')+'</div></div>').join(''))+'<div class="daily-selection" aria-live="polite"><strong data-daily-detail></strong><span data-daily-day></span><span data-daily-night></span></div>';
     const select=date=>{
       const d=days.find(x=>x.date===date);
       if(!d)return;
@@ -93,5 +116,10 @@
     host.onclick=event=>{const b=event.target.closest?.('button[data-date]');if(b&&host.contains(b))select(b.dataset.date);};
     select((days.find(d=>d.date===prior)||days.find(d=>d.date===today)||days[0]).date);
   }
-  root.WCDaily={combine,layout,render,icon};
+  function clear(host){
+    const mode=dailyState.get(host)?.mode||'calendar';
+    dailyState.set(host,{mode,periods:[]});
+    host.onclick=null;
+  }
+  root.WCDaily={combine,layout,render,icon,setMode,clear};
 })(typeof window==='object'?window:globalThis);

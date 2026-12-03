@@ -11,6 +11,6 @@ assert.match(deiceMode, /Experimental · Planning only[\s\S]*data-frost="24"[\s\
 for (const id of ['deiceStamp','details','frostHero','frostTitle','frostStrip','hourlySection','dailySection','mapSection']) {
   assert.equal(html.split('id="'+id+'"').length-1, 1, id);
 }
-assert.match(html, /data-page="deice-mode" aria-controls="deice-mode">Deice Mode/);
+assert.match(html, /data-page="deice-mode" aria-controls="deice-mode">[\s\S]*?<\/svg>Deice Mode/);
 assert.match(html, /'deice-mode':'#deice-mode'/);
 console.log('Deice Mode: navigation, unique tool instances, warnings and forecast order passed.');
