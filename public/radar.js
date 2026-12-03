@@ -1,7 +1,7 @@
 /* DE-ICE WEATHER COMMAND · interactive NOAA/NWS radar */
 (function RadarApp() {
   'use strict';
-  const {products,overlayRequest,forecastTiles,forecastHour}=window.WCMapProducts;
+  const {products,overlayRequest,forecastTiles,forecastHour,futureMetadata,futureFrames,futureTiles}=window.WCMapProducts;
   const SERVICE = 'https://mapservices.weather.noaa.gov/eventdriven/rest/services/radar/radar_base_reflectivity_time/ImageServer';
   const ORIGIN = 20037508.342789244;
   const STEP = 900;
@@ -81,7 +81,7 @@
     const zoomIn = $('.wr-in'), zoomOut = $('.wr-out'), picker=$('.wr-product');
     let product='radar',manualProduct=false,snowCache,snowRequest;
     let z=7, center, site, visible=false, requestCtl, viewKey='', lastFrame='', loadId=0, retryId, resizeId, refreshId, playId;
-    let frames=[], index=-1, cacheAt=0, playing=false, tileGeneration=0, baseNotice='', radarNotice='', wanted='';
+    let frames=[], index=-1, future=[], futureIndex=0, futureUnavailable=false, cacheAt=0, playing=false, tileGeneration=0, baseNotice='', radarNotice='', wanted='';
     const tiles=new Map(), pointers=new Map(), frameImages=new Map();
     let gesture,tap,tapReady=false;
     const viewport = () => {
@@ -116,20 +116,24 @@
       }
       for(const [id,img] of tiles) if(!found.has(id)){img.remove();tiles.delete(id);}
     }
+    const sequence=()=>product==='futurecast'?future:product==='radar'?frames:[];
+    const frameIndex=()=>product==='futurecast'?futureIndex:index;
+    const earliest=()=>product==='futurecast'?0:Math.max(0,frames.length-1);
     function setPlay(on) {
-      playing=!!on && frames.length > 1;
+      playing=!!on && sequence().length > 1;
       clearTimeout(playId);
       play.textContent=playing?'Ⅱ Pause':'▶ Play';
-      play.setAttribute('aria-label', playing?'Pause radar animation':'Play recent radar frames');
+      play.setAttribute('aria-label', playing?'Pause radar animation':product==='futurecast'?'Play forecast frames':'Play recent radar frames');
       play.setAttribute('aria-pressed', String(playing));
       if(playing) scheduleFrame();
     }
     function scheduleFrame() {
       clearTimeout(playId);
-      if(playing&&visible) playId=setTimeout(()=>select((index+1)%frames.length),index===frames.length-1?1450:STEP);
+      if(playing&&visible) playId=setTimeout(()=>select((frameIndex()+1)%sequence().length),frameIndex()===sequence().length-1?1450:STEP);
     }
     function renderFrame(v=viewport()) {
       if(!visible||!v.w||!v.h) return;
+      if(product==='futurecast'){renderFuture(v);return;}
       if(product!=='radar'){renderOverlay(v);return;}
 
       const frame=frames[index] || {bucket: Math.floor(Date.now()/300000)};
@@ -169,6 +173,46 @@
       if(img.complete&&!img.naturalWidth) queueMicrotask(fail);
       retryId=setTimeout(fail,12500);
     }
+    function renderFuture(v){
+      const frame=future[futureIndex];
+      if(!frame){
+        radarNotice=futureUnavailable?'A current Futurecast run is unavailable. Switch to Radar for observations.':'Loading Futurecast…';
+        writeStatus();return;
+      }
+      const key='futurecast|'+viewKey+'|'+frame.key+'|'+frame.lead;
+      if(wanted===key){if(lastFrame===key)scheduleFrame();return;}
+      wanted=key;
+      const id=++loadId;
+      clearTimeout(retryId);
+      const caption='Forecast valid '+textTime(frame.t)+' · HRRR run '+textTime(frame.run);
+      const tiles=futureTiles(frame,v);
+      layer.replaceChildren();lastFrame='';range.setAttribute('aria-valuetext',caption);
+      renderTileLayer(tiles,key,id,caption);
+    }
+    async function refreshFuture(){
+      if(!visible||product!=='futurecast')return;
+      futureUnavailable=false;
+      requestCtl?.abort();
+      const ctl=new AbortController();requestCtl=ctl;
+      const timeout=setTimeout(()=>ctl.abort(),12000);
+      try{
+        const res=await fetch(futureMetadata,{signal:ctl.signal,cache:'no-cache'});
+        if(!res.ok)throw Error('No forecast metadata');
+        const next=futureFrames(await res.json());
+        if(!next.length)throw Error('No current forecast frames');
+        if(!visible||product!=='futurecast'||requestCtl!==ctl)return;
+        const old=future[futureIndex];
+        future=next;
+        updateTimeline();
+        const keep=next.findIndex(f=>f.t===old?.t);
+        select(keep<0?0:keep);
+      }catch{
+        if(!visible||product!=='futurecast'||requestCtl!==ctl)return;
+        future=[];futureIndex=0;futureUnavailable=true;setPlay(false);updateTimeline();
+        clearTimeout(retryId);++loadId;wanted='';lastFrame='';layer.replaceChildren();
+        radarNotice='A current Futurecast run is unavailable. Switch to Radar for observations.';writeStatus();
+      }finally{clearTimeout(timeout);}
+    }
     function renderOverlay(v){
       const spec=products[product], now=Date.now(), key=product+'|'+viewKey+'|'+(spec.tile?forecastHour(now):Math.floor(now/300000));
       if(wanted===key)return;
@@ -196,20 +240,25 @@
       retryId=setTimeout(fail,12500);
     }
     function renderForecastTiles(v,now,key,id){
-      const spec=products[product], tiles=forecastTiles(product,v,now);
+      const spec=products[product];
+      renderTileLayer(forecastTiles(product,v,now),key,id,spec.badge+' · valid '+textTime(forecastHour(now)));
+    }
+    function renderTileLayer(tiles,key,id,caption){
+      const spec=products[product];
       let good=0, pending=tiles.length;
       const readyLayer=document.createDocumentFragment();
       const failed=()=>{if(id!==loadId||!visible)return;clearTimeout(retryId);++loadId;layer.replaceChildren();lastFrame='';wanted='';
-        radarNotice=spec.label+' forecast unavailable here. Check the source below.';writeStatus();};
+        radarNotice=spec.label+' imagery unavailable here. Check the source below.';writeStatus();setPlay(false);};
       function settle(){
         if(id!==loadId||!visible||--pending>0)return;
         clearTimeout(retryId);
         if(!good){failed();return;}
         layer.replaceChildren(readyLayer);lastFrame=key;
-        radarNotice=spec.badge+' · valid '+textTime(forecastHour(now))+(good<tiles.length?' · partial map coverage':'');
+        radarNotice=caption+(good<tiles.length?' · partial map coverage':'');
+        if(product==='futurecast'){range.setAttribute('aria-valuetext',caption);scheduleFrame();}
         writeStatus();
       }
-      radarNotice='Loading '+spec.label.toLowerCase()+' forecast…';writeStatus();
+      radarNotice=product==='futurecast'?'Loading '+caption.toLowerCase()+'…':'Loading '+spec.label.toLowerCase()+' imagery…';writeStatus();
       if(!pending){failed();return;}
       retryId=setTimeout(failed,12000);
       for(const t of tiles){
@@ -274,7 +323,19 @@
       $('.wr-note').textContent=p.note;
       const a=$('.wr-source-link');a.href=p.url;a.textContent=p.link+' ↗';
       const key=$('.wr-layer-key');key.hidden=!p.legend;key.innerHTML=p.legend||'';
-      controls.hidden=product!=='radar'||frames.length<2;
+      updateTimeline();
+    }
+    function updateTimeline(){
+      const forecast=product==='futurecast';
+      controls.hidden=sequence().length<2;
+      range.max=String(Math.max(0,sequence().length-1));
+      range.value=String(Math.max(0,frameIndex()));
+      range.removeAttribute('aria-valuetext');
+      range.setAttribute('aria-label',forecast?'Futurecast forecast frame':'Radar observation frame');
+      $('.wr-range-label span').textContent=forecast?'Next 6 hours · forecast':'Recent observations';
+      const latest=$('.wr-latest');
+      latest.textContent=forecast?'First':'Latest';
+      latest.setAttribute('aria-label',forecast?'Show the first forecast frame':'Show the latest radar frame');
     }
     function chooseProduct(key,manual){
       if(!Object.hasOwn(products,key))return;
@@ -284,6 +345,7 @@
       layer.replaceChildren();lastFrame='';wanted='';
       updateProduct();draw();
       if(product==='radar'&&(Date.now()-cacheAt>240000||!frames.length))refresh();
+      if(product==='futurecast')refreshFuture();
     }
     picker.onchange=()=>chooseProduct(picker.value,true);
     function boundCenter() {
@@ -315,7 +377,11 @@
       center={x:(center.x+dx)*factor-dx,y:(center.y+dy)*factor-dy};
       z=next;draw();
     }
-    function select(next) { index=clamp(next,0,frames.length-1);range.value=String(index);renderFrame(); }
+    function select(next) {
+      const selected=clamp(next,0,Math.max(0,sequence().length-1));
+      if(product==='futurecast')futureIndex=selected;else index=selected;
+      range.value=String(selected);renderFrame();
+    }
     async function refresh() {
       if(!visible||product!=='radar')return;
       cacheAt=Date.now();
@@ -353,7 +419,8 @@
       if(cfg?.autoProduct)chooseProduct(cfg.autoProduct,false);
       if(changed||!center) centerOnSite(); else draw();
       if(product==='radar'&&(Date.now()-cacheAt>240000||!frames.length))refresh();
-      clearInterval(refreshId);refreshId=setInterval(()=>{if(product==='radar')refresh();if(product!=='radar'||!frames.length)renderFrame();},300000);
+      if(product==='futurecast')refreshFuture();
+      clearInterval(refreshId);refreshId=setInterval(()=>{if(product==='radar'){refresh();if(!frames.length)renderFrame();}else if(product==='futurecast'){refreshFuture();}else renderFrame();},300000);
     }
     function close() {
       visible=false;requestCtl?.abort();clearInterval(refreshId);clearTimeout(retryId);++loadId;
@@ -362,7 +429,7 @@
     zoomIn.onclick=()=>zoom(1);
     zoomOut.onclick=()=>zoom(-1);
     $('.wr-home').onclick=centerOnSite;
-    $('.wr-latest').onclick=()=>{setPlay(false);select(frames.length-1);};
+    $('.wr-latest').onclick=()=>{setPlay(false);select(earliest());};
     play.onclick=()=>setPlay(!playing);
     range.oninput=()=>{setPlay(false);select(+range.value);};
     view.addEventListener('keydown', e=>{
