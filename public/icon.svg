@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#754a33"/><circle cx="116" cy="69" r="34" fill="#f9bd77"/><path d="M49 136a28 28 0 0 1-4-56 39 39 0 0 1 73 10 23 23 0 1 1 13 46Z" fill="#ffedd6"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">The Frocast</title>
+  <rect width="128" height="128" rx="26" fill="#101720"/>
+  <path fill="#9ed4ff" d="M42 34h48l-9 11H53v13h29l-8 10h-8l12 12h-14L53 69v16L42 96z"/>
+</svg>

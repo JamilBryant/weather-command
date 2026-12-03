@@ -9,14 +9,16 @@ assert.equal(manifest.start_url,'./');
 assert.match(html,/id="appearanceMode"/);
 assert.ok(html.indexOf('<script src="theme.js">') < html.indexOf('href="dashboard.css"'));
 function setup(saved,system=true,blocked=false){
+  const cache=new Map(), events={};
+  let now=Date.parse('2026-12-02T22:22:00Z'),wake,delay;
   const palette={}, selector={}, attributes={}, media={matches:system,addEventListener(_,f){this.change=f}};
   selector.addEventListener=(_,f)=>{selector.change=f};
   const doc={documentElement:{dataset:palette},querySelector:()=>({setAttribute:(name,value)=>{attributes[name]=value}}),getElementById:()=>selector,addEventListener(_,f){this.ready=f}};
-  const window={matchMedia:()=>media,localStorage:{getItem(){if(blocked)throw Error();return saved},setItem(_,v){if(blocked)throw Error();saved=v}},dispatchEvent(){}};
-  new Function('window','document',module)(window,doc);doc.ready();
-  return {palette,selector,media,attributes,read:()=>saved,select(v){selector.value=v;selector.change()}};
+  const window={matchMedia:()=>media,localStorage:{getItem(k){if(blocked)throw Error();return k==='frocast-appearance'?saved:cache.get(k)},setItem(k,v){if(blocked)throw Error();if(k==='frocast-appearance')saved=v;else cache.set(k,v)}},addEventListener:(e,fn)=>events[e]=fn,dispatchEvent(){}};
+  new Function('window','document','Date','setTimeout','clearTimeout',module)(window,doc,{now:()=>now},(fn,wait)=>{wake=fn;delay=wait;return 1},()=>{wake=null});doc.ready();
+  return {palette,selector,media,attributes,events,getDelay:()=>delay,onTime(ms){now=ms;wake?.()},theme:window.WCTheme,read:()=>saved,select(v){selector.value=v;selector.change()}};
 }
-const first=setup('no-such-theme');
+const first=setup('no-such-theme',false);
 assert.equal(first.palette.theme,'light');
 first.select('dark');assert.equal(first.palette.theme,'dark');assert.equal(first.read(),'dark');
 assert.equal(first.attributes.content,'#101720');
@@ -25,6 +27,22 @@ first.media.matches=false;first.media.change();assert.equal(first.palette.theme,
 first.select('system');assert.equal(first.palette.theme,'light');
 first.media.matches=true;first.media.change();assert.equal(first.palette.theme,'dark');
 first.select('light');first.media.change();assert.equal(first.palette.theme,'light');
-const noStorage=setup('dark',true,true);
+const noStorage=setup('dark',false,true);
 assert.equal(noStorage.palette.theme,'light');noStorage.select('dark');assert.equal(noStorage.palette.theme,'dark');
+const auto=setup(null,false);
+assert.equal(auto.selector.value,'solar');
+const lville={lat:38.17406,lon:-85.7365}, chicago={lat:41.8781,lon:-87.6298};
+const louisvilleTimes={timezone:'America/Kentucky/Louisville',daily:{sunrise:[1796215303,1796301759],sunset:[1796250184,1796336575]}};
+assert.deepEqual(auto.theme.setSolar(lville,louisvilleTimes),{sunrise:'7:41 AM',sunset:'5:23 PM'});
+assert.equal(auto.palette.theme,'light');
+assert.ok(auto.getDelay()>0&&auto.getDelay()<900000);
+auto.onTime(1796250184000);assert.equal(auto.palette.theme,'dark');
+auto.onTime(1796301759000);assert.equal(auto.palette.theme,'light');
+auto.theme.setPlace(chicago);
+auto.theme.setSolar(lville,louisvilleTimes);
+auto.onTime(1796336575000);assert.equal(auto.palette.theme,'light'); // wrong place ignored, device fallback
+const chicagoTimes={timezone:'America/Chicago',daily:{sunrise:[1796302500],sunset:[1796336000]}};
+assert.ok(auto.theme.setSolar(chicago,chicagoTimes));
+assert.equal(auto.palette.theme,'dark');
+auto.select('light');assert.equal(auto.palette.theme,'light');
 console.log('Appearance: default light, saved Night mode, system behavior, blocked storage and app name passed.');
