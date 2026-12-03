@@ -5,7 +5,31 @@
   const location=by('location'), temp=by('temperature'), obs=by('status');
   const locationPanel=dialog?.querySelector('.radar-screen-location');
   const moreSources=dialog?.querySelector('.radar-screen-sources');
-  if(!map||!obs||!location||!temp||!locationPanel||!moreSources)return;
+  const toggler=by('radarMetarToggle'), panel=by('radarMetarDetails');
+  const stamp=by('deiceStamp'), raw=by('deiceRawMetar'), readings=by('details');
+  if(!map||!obs||!location||!temp||!locationPanel||!moreSources||!toggler||!panel||!stamp||!raw||!readings)return;
+  const fields=new Set(['Air temperature','Dew point','Wind','Wind gusts','Visibility','Ceiling (AGL)']);
+  function updateMetar(){
+    by('radarMetarStamp').textContent=stamp.textContent;
+    by('radarMetarRaw').textContent=raw.textContent;
+    const items=[];
+    for(const item of readings.children){
+      const caption=item.querySelector('small')?.textContent,value=item.querySelector('b')?.textContent;
+      if(!fields.has(caption)||!value)continue;
+      const pair=document.createElement('div'),label=document.createElement('dt'),result=document.createElement('dd');
+      label.textContent=caption;result.textContent=value;pair.append(label,result);items.push(pair);
+    }
+    by('radarMetarReadings').replaceChildren(...items);
+  }
+  function expandMetar(open){
+    panel.hidden=!open;
+    toggler.setAttribute('aria-expanded',String(open));
+    if(open){moreSources.open=false;updateMetar();}
+  }
+  toggler.addEventListener('click',()=>expandMetar(panel.hidden));
+  moreSources.addEventListener('toggle',()=>{if(moreSources.open&&!panel.hidden)expandMetar(false);});
+  const metarChanges=new MutationObserver(()=>{if(!panel.hidden)updateMetar();});
+  for(const el of [stamp,raw,readings])metarChanges.observe(el,{childList:true,characterData:true,subtree:true});
   let shell;
   function mount(){
     const next=map.querySelector('.wr-shell');
@@ -32,6 +56,6 @@
   new MutationObserver(mount).observe(map,{childList:true});
   const changes=new MutationObserver(updateLocation);
   for(const el of [location,temp,obs])changes.observe(el,{childList:true,subtree:true,characterData:true,attributes:el===obs,attributeFilter:el===obs?['data-observation-status']:undefined});
-  dialog.addEventListener('close',()=>{moreSources.open=false});
+  dialog.addEventListener('close',()=>{moreSources.open=false;expandMetar(false);});
   mount();updateLocation();
 })();

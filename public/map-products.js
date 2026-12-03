@@ -6,6 +6,7 @@
   const coastGuide='https://nowcoast.noaa.gov/';
   const products=Object.freeze({
     radar:{label:'Radar',badge:'Observed reflectivity',eyebrow:'NOAA / NWS · CONUS MRMS',url:'https://radar.weather.gov/',link:'Official NWS radar',note:'Reflectivity alone does not identify precipitation type or runway conditions.'},
+    futurecast:{label:'Futurecast',badge:'Forecast reflectivity',eyebrow:'NOAA HRRR · Iowa Environmental Mesonet',url:'https://mesonet.agron.iastate.edu/GIS/model.phtml',link:'HRRR forecast source',note:'Simulated reflectivity over the contiguous U.S., not observed radar. Blank areas do not establish dry conditions.',opacity:.80},
     temperature:{label:'Temperature',badge:'Hourly forecast',eyebrow:'WeatherAPI.com · 2 m air temperature',tile:'tmp2m',legend:'<img src="https://weathermaps.weatherapi.com/img/legend_temp_gradient.png" alt="Temperature color legend in degrees Celsius">',url:'https://www.weatherapi.com/docs/weather-maps/',link:'WeatherAPI.com',note:'Forecast, not a surface reading. For general information only, not for aviation or safety decisions.',opacity:.72},
     wind:{label:'Wind',badge:'Hourly wind-speed forecast',eyebrow:'WeatherAPI.com · Wind speed',tile:'wind',legend:'<img src="https://weathermaps.weatherapi.com/img/legend_wind_ms_gradient.png" alt="Wind speed color legend in meters per second">',url:'https://www.weatherapi.com/docs/weather-maps/',link:'WeatherAPI.com',note:'Forecast wind speed, not reported wind gusts. For general information only, not for aviation or safety decisions.',opacity:.72},
     clouds:{label:'Satellite clouds',badge:'Observed infrared',eyebrow:'NOAA nowCOAST · GOES',wms:'satellite:goes_longwave_imagery',url:coastGuide,link:'NOAA nowCOAST',note:'Infrared satellite imagery, not a forecast or a cloud-cover percentage.',opacity:.6},
@@ -41,6 +42,32 @@
       }
     return tiles;
   }
+  const futureMetadata='https://mesonet.agron.iastate.edu/data/gis/images/4326/hrrr/refd_1080.json';
+  function futureFrames(meta,now=Date.now()){
+    const stamp=meta?.model_init_utc;
+    if(typeof stamp!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:00:00Z$/.test(stamp))return [];
+    const run=Date.parse(stamp);
+    if(!Number.isFinite(run)||run>now||now-run>4*3600000)return [];
+    const key=new Date(run).toISOString().slice(0,16).replace(/\D/g,'');
+    const frames=[];
+    for(let lead=30;lead<=1080;lead+=30){
+      const t=run+lead*60000;
+      if(t>now&&t<=now+6.5*3600000)frames.push({run,key,lead,t});
+    }
+    return frames.slice(0,12);
+  }
+  function futureTiles(frame,v){
+    if(!frame||!v?.w||!v.h)return [];
+    const z=Math.min(v.z,8),size=256*2**(v.z-z),world=2**z,result=[];
+    for(let x=Math.floor(v.left/size);x<=Math.floor((v.left+v.w-1)/size);x++)
+      for(let y=Math.floor(v.top/size);y<=Math.floor((v.top+v.h-1)/size);y++){
+        if(x<0||y<0||x>=world||y>=world)continue;
+        const lead=String(frame.lead).padStart(4,'0');
+        result.push({left:x*size-v.left,top:y*size-v.top,size,
+          url:'https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/hrrr::REFD-F'+lead+'-'+frame.key+'/'+z+'/'+x+'/'+(world-y-1)+'.png'});
+      }
+    return result;
+  }
   function suggestProduct(hours,now=Date.now()){
     const next=(Array.isArray(hours)?hours:[]).filter(p=>Date.parse(p?.endTime)>now&&Date.parse(p?.startTime)<now+6*3_600_000);
     if(next.some(p=>p.probabilityOfPrecipitation?.value>=50))return 'radar';
@@ -49,5 +76,5 @@
     if(next.some(p=>typeof p.windSpeed==='string'&&/mph$/i.test(p.windSpeed)&&Math.max(...(p.windSpeed.match(/\d+/g)||[]).map(Number))>=20))return 'wind';
     return 'radar';
   }
-  root.WCMapProducts={products,overlayRequest,forecastTiles,forecastHour,suggestProduct};
+  root.WCMapProducts={products,overlayRequest,forecastTiles,forecastHour,suggestProduct,futureMetadata,futureFrames,futureTiles};
 })(typeof window==='object'?window:globalThis);
