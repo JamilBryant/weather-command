@@ -34,6 +34,21 @@ assert('start at current hour and represent entire 72-hour horizon', rows.length
 assert('precipitation and freezing-rain code use hour ending not starting', rows[0].level===2 && rows[1].kind==='icing');
 assert('a missing hour stays in place and does not stitch windows together', rows[3].level===null && rows[3].ts===start+3*hr && frostSummarize(rows.slice(0,5)).windows.length===2);
 assert('partial and all-missing counts retained', frostSummarize(rows).unassessed===70 && frostSummarize(rows.slice(5)).peak===null);
+// Tonight’s Louisville fixture: overcast and well above freezing through dawn.
+const warmNight=[8.9,8.6,8.1,7.8,7.5,7.1,6.6,6.4].map((t,i)=>({ts:start+i*hr,t,day:0,...f(t,3,98,8)}));
+const morning={ts:start+8*hr,day:1,...f(6.2,4.2,100,8,1)};
+const nextNightRain={ts:start+18*hr,day:0,...f(11,8,100,8,0,2,3,61)};
+const later=[...warmNight,morning,nextNightRain];
+assert('warm overcast night earns a complete no-signal outlook', frostHeadline(later).title==='No frost expected');
+assert('later rain does not change the current-night headline', frostHeadline(later).night.hours.length===8);
+const replace=(index,values)=>later.map((r,i)=>i===index?{...r,...values}:r);
+assert('a cold hour with low potential does not become no frost expected', frostHeadline(replace(4,f(1,-15,100,8))).title==='Low frost potential');
+assert('dry clear 44F is not enough without a cloud buffer',f(6.4,3,10,8).noSignal===false);
+assert('a missing hour prevents a no-frost headline',frostHeadline(replace(4,{level:null,noSignal:false})).state==='unknown');
+assert('fog and freezing precipitation prevent a no-frost headline',frostHeadline(replace(4,f(6.6,3,100,8,0,0,45))).state==='unknown'&&frostHeadline(replace(4,f(6.6,3,100,8,0,1,3,66))).state==='unknown');
+assert('a nighttime forecast must include the transition into daytime',frostHeadline(warmNight).state==='unknown');
+assert('during daytime use next night, not daylight lows',frostHeadline([{...morning,ts:start-hr},...warmNight,morning]).state==='none');
+assert('high potential remains visible with partial coverage',frostHeadline(replace(4,f(1,-2)).slice(0,7)).state==='high');
 return done;
 `;
 
