@@ -46,7 +46,37 @@
 </div>
 <p><button onclick="$('comparePanel').hidden=!$('comparePanel').hidden;if(!$('comparePanel').hidden)compareLoad()">Compare forecasts ↗</button></p><div id="comparePanel" hidden><div id="compareTabs" class="compare-tabs"></div><div class="controls"><select id="compareRange"><option>12</option><option selected>24</option><option>48</option><option>72</option></select><select id="compareStep"><option value="1">Hourly</option><option value="3" selected>Every 3 hours</option></select><button onclick="compareLoad()">Refresh</button></div><p id="compareStatus" class="muted"></p><div id="compareCards"></div><details><summary>Hourly values</summary><div class="scroll"><table id="compareTable"></table></div></details><p><small>Forecast models, not observations. Some hourly values are interpolated by the provider. Missing values are not filled. Times use your device time zone. <a href="https://open-meteo.com/">Model data: Open-Meteo</a> · non-commercial use.</small></p></div></section><section id="dailySection"><h2>Daily Forecast <small class="daily-source">NWS · °F</small></h2><p class="daily-intro">Daytime highs and overnight lows. Tap a date for details.</p><div class="daily-views" aria-label="Daily forecast layout"><button type="button" id="dailyCalendar" aria-pressed="true">Calendar</button><button type="button" id="dailyRanges" aria-pressed="false">High / Low</button></div><div id="daily">Loading…</div></section>
 </div><div class="overview-column">
-<section id="mapSection"><div class="home-radar-heading"><div><h2>Interactive Radar</h2></div><button type="button" onclick="show('radar')">Open Radar tab →</button></div><div id="homeRadarSlot"><div id="radarSurface"><div id="radarMap" data-station="KSDF"><p class="muted">Loading radar map…</p></div><p id="radarFallback" hidden>Map unavailable. <a href="https://radar.weather.gov/" target="_blank" rel="noopener">Open official NOAA radar ↗</a></p></div></div></section><section><h2>Sun & daylight</h2><div id="sunInfo">Loading…</div><small>Sunrise and sunset: Open-Meteo astronomical data</small></section><section><h2>Air quality</h2><div id="airInfo">Loading…</div><small>US AQI · Open-Meteo / CAMS modeled estimate, not a station measurement</small></section><section id="alertsSection"><h2>Weather alerts</h2><div id="alerts">Loading…</div></section></div></div><div id="deice-mode" aria-labelledby="deiceModeTitle" hidden>
+<section id="mapSection"><div class="home-radar-heading"><div><h2>Interactive Radar</h2></div><button type="button" onclick="show('radar')">Open Radar tab →</button></div><div id="homeRadarSlot"><div id="radarSurface"><div id="radarMap" data-station="KSDF"><p class="muted">Loading radar map…</p></div><p id="radarFallback" hidden>Map unavailable. <a href="https://radar.weather.gov/" target="_blank" rel="noopener">Open official NOAA radar ↗</a></p></div></div></section><section class="sun-moon" id="sunMoon">
+  <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>Sun and Moon</h2>
+  <p class="muted sky-status" data-sky-status role="status">Calculating local sun and moon times…</p>
+  <div data-sky-content hidden>
+    <div class="sky-solar">
+      <div class="sky-golden sky-morning"><b data-sky="morningUpper">—</b><span>Golden hour</span><b data-sky="morningLower">—</b></div>
+      <div class="sky-middle">
+        <div class="sky-arc"><div><b data-sky="period">—</b><span data-sky="duration">—</span></div></div>
+        <div class="sky-horizon">
+          <div><b data-sky="dawn">—</b><span>Sunrise</span></div><div><b data-sky="dusk">—</b><span>Sunset</span></div>
+        </div>
+      </div>
+      <div class="sky-golden sky-evening"><b data-sky="eveningUpper">—</b><span>Golden hour</span><b data-sky="eveningLower">—</b></div>
+    </div>
+    <div class="sky-lunar">
+      <div class="sky-moon-art" data-moon-art></div>
+      <div class="sky-moon-facts">
+        <p class="sky-phase" data-sky="phase">—</p>
+        <div class="sky-moon-times">
+          <div><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5a7 7 0 1 0 7 11 7 7 0 0 1-7-11ZM3 22h18M18 13V3m-4 4 4-4 4 4"/></svg><span>Moonrise</span><b data-sky="moonrise">—</b></div>
+          <div><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="12" r="9" opacity=".3"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1"/></svg><span>New moon</span><b data-sky="newMoon">—</b></div>
+        </div>
+      </div>
+    </div>
+    <details class="sky-details"><summary aria-label="Sun and moon details"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14m-6-6 6 6-6 6"/></svg></summary>
+      <p><strong>Next moonset:</strong> <span data-sky="moonset">—</span> · <span data-sky="zone">Local time</span></p>
+      <p>Moonrise shows the next occurrence. Golden hour covers the time when the Sun is between 4° below and 6° above the horizon. Times are estimates for the selected location; hills and weather can affect what you see. Calculated with <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a>.</p>
+    </details>
+  </div>
+</section>
+<section><h2>Air quality</h2><div id="airInfo">Loading…</div><small>US AQI · Open-Meteo / CAMS modeled estimate, not a station measurement</small></section><section id="alertsSection"><h2>Weather alerts</h2><div id="alerts">Loading…</div></section></div></div><div id="deice-mode" aria-labelledby="deiceModeTitle" hidden>
   <div class="deice-mode-intro">
     <h2 id="deiceModeTitle">Deice Mode</h2>
     <p class="muted">Current airport readings and a frost outlook for planning.</p>
@@ -111,7 +141,7 @@ if(typeof window.IntersectionObserver==='function'){
   },{rootMargin:'150px 0px',threshold:0});
   radarObserver.observe($('mapSection'));
 }
-async function weatherFetch(url){let opts={signal:AbortSignal.timeout(25000),cache:"no-store"};if(location.protocol==="https:"||location.protocol==="http:"){try{let r=await fetch("/api/weather?url="+encodeURIComponent(url),opts);if(!r.ok)throw Error('Backend HTTP '+r.status+': '+(await r.text()).slice(0,150));if(r.headers.get('content-type')?.includes('text/html'))throw Error('Backend route returned HTML; check Pages Functions deployment');return r}catch(e){throw e}}return fetch(url,opts)};async function get(url){let r=await weatherFetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r.json()};function metric(n,v){return `<div><small>${esc(n)}</small><b>${esc(v)}</b></div>`};let forecastGeneration=0;async function weather(){const generation=++forecastGeneration,location={...config};try{let p=(await get(`https://api.weather.gov/points/${location.lat.toFixed(4)},${location.lon.toFixed(4)}`)).properties;if(generation!==forecastGeneration)return;setHistoryClock(p.timeZone||defaultHistoryZone());let [h,d]=await Promise.all([get(p.forecastHourly),get(p.forecast)]);if(generation!==forecastGeneration)return;nwsHours=Array.isArray(h.properties.periods)?h.properties.periods.filter(Boolean):[];nwsZone=p.timeZone;$('outlookText').textContent=d.properties.periods[0]?.detailedForecast||'Forecast unavailable';if(!$('comparePanel').hidden)compareRender();homeChart();window.WCDaily.render($('daily'),d.properties.periods,p.timeZone);$('highlow').textContent='NWS forecast · '+d.properties.periods.slice(0,2).map(x=>x.name+' '+x.temperature+'°').join(' / ')}catch(e){if(generation!==forecastGeneration)return;nwsHours=[];homeChart();$('outlookText').textContent='Official forecast unavailable.';$('highlow').textContent='NWS forecast unavailable.';window.WCDaily.clear($('daily'));$('daily').textContent='Daily forecast unavailable.'}try{let a=await get(`https://api.weather.gov/alerts/active?point=${location.lat},${location.lon}`);if(generation!==forecastGeneration)return;$('alerts').innerHTML=a.features.length?a.features.map(x=>`<p>${esc(x.properties.headline)}</p>`).join(''):'No active NWS alerts returned.'}catch{if(generation===forecastGeneration)$('alerts').textContent='Alert feed unavailable.'}};
+async function weatherFetch(url){let opts={signal:AbortSignal.timeout(25000),cache:"no-store"};if(location.protocol==="https:"||location.protocol==="http:"){try{let r=await fetch("/api/weather?url="+encodeURIComponent(url),opts);if(!r.ok)throw Error('Backend HTTP '+r.status+': '+(await r.text()).slice(0,150));if(r.headers.get('content-type')?.includes('text/html'))throw Error('Backend route returned HTML; check Pages Functions deployment');return r}catch(e){throw e}}return fetch(url,opts)};async function get(url){let r=await weatherFetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r.json()};function metric(n,v){return `<div><small>${esc(n)}</small><b>${esc(v)}</b></div>`};let forecastGeneration=0;async function weather(){const generation=++forecastGeneration,location={...config};try{let p=(await get(`https://api.weather.gov/points/${location.lat.toFixed(4)},${location.lon.toFixed(4)}`)).properties;if(generation!==forecastGeneration)return;setHistoryClock(p.timeZone||defaultHistoryZone());renderSkyForZone(location,p.timeZone);let [h,d]=await Promise.all([get(p.forecastHourly),get(p.forecast)]);if(generation!==forecastGeneration)return;nwsHours=Array.isArray(h.properties.periods)?h.properties.periods.filter(Boolean):[];nwsZone=p.timeZone;$('outlookText').textContent=d.properties.periods[0]?.detailedForecast||'Forecast unavailable';if(!$('comparePanel').hidden)compareRender();homeChart();window.WCDaily.render($('daily'),d.properties.periods,p.timeZone);$('highlow').textContent='NWS forecast · '+d.properties.periods.slice(0,2).map(x=>x.name+' '+x.temperature+'°').join(' / ')}catch(e){if(generation!==forecastGeneration)return;nwsHours=[];homeChart();$('outlookText').textContent='Official forecast unavailable.';$('highlow').textContent='NWS forecast unavailable.';window.WCDaily.clear($('daily'));$('daily').textContent='Daily forecast unavailable.'}try{let a=await get(`https://api.weather.gov/alerts/active?point=${location.lat},${location.lon}`);if(generation!==forecastGeneration)return;$('alerts').innerHTML=a.features.length?a.features.map(x=>`<p>${esc(x.properties.headline)}</p>`).join(''):'No active NWS alerts returned.'}catch{if(generation===forecastGeneration)$('alerts').textContent='Alert feed unavailable.'}};
 let currentGeneration=0, previousObservation=null, observationKey=null;
 function renderCurrent(report, station){
   const r=report;
@@ -215,7 +245,7 @@ function clearPlaceForecast(){
   clearHourModels();
   window.WCDaily.clear($('daily'));
 }
-</script><script src="compare.js"></script><script src="home.js"></script><script>
+</script><script src="compare.js"></script><script src="vendor/astronomy-engine-2.1.19.min.js"></script><script src="sun-moon.js"></script><script src="home.js"></script><script>
 let frostGeneration=0,frostRows=[],frostRange=24,frostZone='America/Kentucky/Louisville';
 function frostPointC(d) {
   if (!Number.isFinite(d) || d < -90 || d > 0) return null;

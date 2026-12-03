@@ -65,7 +65,7 @@ section{background:none;border:0;border-top:1px solid var(--line);padding:21px 0
 .controls button{min-height:44px}
 .scroll,#frostStrip,.forecast-scroll{max-width:100%;overflow:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
 .forecast-scroll svg{display:block;max-width:none}
-#airInfo,#sunInfo{font-size:17px;font-weight:700}
+#airInfo{font-size:17px;font-weight:700}
 #frostTitle{font-family:Lato,system-ui,sans-serif;font-size:18px;margin:0 0 6px}
 #frostWindow{margin-bottom:5px}
 .planning-label{color:#873e21;font-size:13px;font-weight:700}
@@ -237,3 +237,39 @@ canvas{width:100%;height:250px}
 .brand-mark{display:block;flex:none;border-radius:21%}
 .brand h1{margin:0}
 [data-theme="dark"] .brand-mark{outline:1px solid #3a4a5b;outline-offset:1px}
+
+.sun-moon{position:relative;--sky-surface:#f0f4f8;--sky-quiet:#4d6170;--sky-night-top:#d2dce9;--sky-night-low:#b7c8df;--sky-morning:#f7d8a4;--sky-day-low:#d9e7f2;background:var(--sky-surface);border:1px solid var(--line);border-radius:18px;margin:0 0 12px;padding:15px 10px 12px}
+.sun-moon h2{display:flex;align-items:center;gap:7px;padding-inline:3px 40px;font:600 clamp(18px,4.4vw,23px)/1.2 Lato,system-ui,sans-serif;letter-spacing:-.02em;margin-bottom:20px}
+.sun-moon h2 svg{width:22px;height:22px;flex:0 0 22px}
+.sky-status{margin:0 4px 8px;font-size:13px}
+.sky-solar{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.75fr) minmax(0,.93fr);align-items:center;gap:clamp(4px,1.3vw,10px);min-width:0;margin-bottom:19px}
+.sky-middle{min-width:0;text-align:center}
+.sky-arc{width:86%;aspect-ratio:2;margin-inline:auto;border-radius:99rem 99rem 0 0;background:linear-gradient(var(--sky-night-top),var(--sky-night-low));display:grid;place-items:end center;padding:5px 1px clamp(5px,2vw,12px);overflow:hidden}
+.sky-arc[data-day=true]{background:linear-gradient(var(--sky-morning),var(--sky-day-low))}
+.sky-arc b,.sky-arc span{display:block;font-size:clamp(10px,2.65vw,15px);line-height:1.25}
+.sky-arc b{font-weight:700;margin-bottom:2px}
+.sky-horizon{display:flex;justify-content:space-between;gap:3px;border-top:2px solid var(--line);padding:4px 2px 0}
+.sky-horizon>div,.sky-golden{display:grid;align-content:center;gap:1px}
+.sky-horizon span,.sky-golden span,.sky-moon-times span{color:var(--sky-quiet);font-size:clamp(9px,2.5vw,13px);line-height:1.25}
+.sky-horizon b,.sky-golden b,.sky-moon-times b{white-space:nowrap;font-size:clamp(12px,3.5vw,19px);font-weight:400;font-variant-numeric:tabular-nums;line-height:1.25}
+.sky-golden{position:relative;text-align:center;gap:5px;min-height:84px}
+.sky-morning{padding-left:8px}.sky-evening{padding-right:8px}
+.sky-golden::before{content:"";position:absolute;inset:5px auto 3px 0;width:9px;border-radius:100% 0 0 100%/60% 0 0 60%;background:linear-gradient(transparent,#e59432 25%,#d85179 52%,#6857d5 73%,transparent);transform:rotate(-6deg)}
+.sky-evening::before{inset-inline:auto 0;transform:scaleX(-1) rotate(-6deg)}
+.sky-lunar{display:grid;grid-template-columns:minmax(64px,.85fr) minmax(0,1.8fr);gap:clamp(10px,4vw,20px);align-items:center;max-width:390px;margin:auto;padding:0 5px 3px}
+.sky-moon-art{width:100%;max-width:126px;justify-self:center;line-height:0}
+.sky-moon-art svg{width:100%;height:auto}
+.sky-moon-facts{text-align:center;min-width:0}
+.sky-phase{font-size:clamp(12px,3.8vw,19px);line-height:1.25;margin:0 0 7px;text-wrap:balance}
+.sky-moon-times{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.sky-moon-times>div{display:grid;justify-items:center;gap:3px}
+.sky-moon-times svg{width:24px;height:24px;color:var(--sky-quiet)}
+.sky-moon-times b{font-size:clamp(10px,3.05vw,16px);white-space:normal;text-align:center}
+.sky-details summary{list-style:none;position:absolute;top:10px;right:9px;display:grid;place-items:center;width:44px;height:44px;padding:0;background:var(--tint);color:var(--accent);border-radius:50%}
+.sky-details summary::-webkit-details-marker{display:none}
+.sky-details summary svg{width:22px;height:22px}
+.sky-details[open] summary svg{transform:rotate(90deg)}
+.sky-details[open]{padding:10px 4px 0;margin-top:10px;border-top:1px solid var(--line)}
+.sky-details p{font-size:12px;margin:0 0 6px;color:var(--sky-quiet)}
+[data-theme=dark] .sun-moon{--sky-surface:#10151e;--sky-quiet:#aebbc9;--sky-night-top:#303743;--sky-night-low:#252d44;--sky-morning:#765739;--sky-day-low:#3e4e6a}
+@media(max-width:380px){.sun-moon{padding-inline:8px}.sky-golden::before{width:6px}.sky-morning{padding-left:5px}.sky-evening{padding-right:5px}}
