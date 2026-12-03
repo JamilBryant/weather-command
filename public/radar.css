@@ -38,3 +38,21 @@
 
 /* Theme the controls and basemap separately; NOAA precipitation colors are unchanged. */
 #radarMap .wr-controls button:first-child { background:#efd8be; color:#503221; border-radius:999px; }
+
+/* One framed map, with controls and attribution on the page rather than in a card. */
+#radarMap{color:var(--ink)}
+.wr-shell{background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.wr-bar,.wr-controls,.wr-meta{background:none;border:0;padding-inline:0}
+.wr-bar{padding-block:0 7px}
+.wr-bar strong{font-size:14px;color:var(--ink)}
+.wr-eyebrow{color:var(--muted)}
+.wr-data-badge{color:var(--muted);background:none;border-color:var(--line)}
+.wr-stage{border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.wr-view{background:#e5e8e6}
+.wr-base{filter:saturate(.58)}
+#radarMap button,#radarMap .wr-zoom button{background:var(--paper);color:var(--ink);border-color:var(--line);border-radius:5px;font-family:Lato,system-ui,sans-serif}
+#radarMap button:not(:disabled):hover,#radarMap button[aria-pressed="true"]{background:var(--tint);border-color:var(--accent)}
+#radarMap .wr-controls button:first-child{background:var(--accent);border-color:var(--accent);color:#fff;border-radius:5px}
+.wr-range-label,.wr-meta{color:var(--muted);font-family:Lato,system-ui,sans-serif}
+.wr-meta{padding-top:2px}
+.wr-bar strong{display:none}
