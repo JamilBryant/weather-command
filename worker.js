@@ -1,3 +1,5 @@
+import { publicTelegramBanner, telegramBannerWebhook } from './telegram-banner.js';
+
 function exactParams(query, keys) {
  const got=[...query.keys()];
  return got.length===keys.length && keys.every(key=>query.has(key));
@@ -28,6 +30,8 @@ export async function onRequestGet({request}) {
 
 export default { async fetch(request, env) {
  const path = new URL(request.url).pathname;
+ if (path === '/api/deice-update') return publicTelegramBanner(request, env);
+ if (path === '/api/telegram/banner') return telegramBannerWebhook(request, env);
  if (path === '/api/weather') {
   if (request.method !== 'GET') return new Response('Method not allowed', {status:405,headers:{Allow:'GET'}});
   return onRequestGet({request});
