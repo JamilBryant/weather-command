@@ -6,11 +6,11 @@ assert.doesNotMatch(html,/id="homeRadar"|KLVX_loop\.gif/);
 assert.match(html,/<div id="homeRadarSlot"><div id="radarSurface"><div id="radarMap"/);
 assert.match(html,/<div id="radarPageSlot"><\/div>/);
 
-const entry=html.slice(html.indexOf('function show(p)'),html.indexOf('async function weatherFetch'));
+const entry=html.slice(html.indexOf('const pageHashes='),html.indexOf('async function weatherFetch'));
 function fixture(observerAvailable=true, available=true){
   const calls=[];
   let observe,notify;
-  const pages=['home','radar','observations','settings'].map(id=>({id,hidden:id!=='home'}));
+  const pages=['home','deice-mode','radar','observations','settings'].map(id=>({id,hidden:id!=='home'}));
   const home={},dedicated={},map={hidden:false},fallback={hidden:true},section={};
   const surface={parentElement:home},widget={frame:4};
   for(const s of [home,dedicated])s.append=e=>{assert.equal(e,surface);e.parentElement=s;};
@@ -48,7 +48,7 @@ assert.equal(f.surface.parentElement,f.home);
 assert.deepEqual(f.calls.at(-1),['close']);
 f.intersect(true);
 assert.equal(f.calls.at(-1)[2],f.home);
-f.api.show('settings');
+f.api.show('deice-mode');
 assert.deepEqual(f.calls.at(-1),['close']);
 f.config.station='KCVG';
 f.api.show('radar');
