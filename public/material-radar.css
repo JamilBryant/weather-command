@@ -1,0 +1,361 @@
+/* Material preview only. The basemap and controls are styled independently
+   from the meteorological overlays, whose colors remain unmodified. */
+:root[data-material] #radarMap {
+  color:var(--on-surface);
+  --map-border:color-mix(in srgb,var(--outline) 38%,transparent);
+  --map-control:var(--surface-low);
+}
+:root[data-material] #radarMap .wr-shell {
+  border:1px solid var(--map-border);
+  border-radius:22px;
+  overflow:hidden;
+  background:var(--surface-low);
+}
+:root[data-material] #radarMap .wr-bar {
+  align-items:center;
+  gap:6px 12px;
+  padding:10px 12px;
+  background:var(--surface-low);
+  border-bottom:1px solid var(--map-border);
+}
+:root[data-material] #radarMap .wr-bar>div {min-width:0}
+:root[data-material] #radarMap .wr-eyebrow {
+  color:var(--on-surface-variant);
+  font-size:10px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  overflow-wrap:anywhere;
+}
+:root[data-material] #radarMap .wr-picker {
+  gap:8px;
+  color:var(--on-surface-variant);
+  font-size:11px;
+}
+:root[data-material] #radarMap .wr-product {
+  min-height:44px;
+  min-width:0;
+  max-width:min(52vw,190px);
+  padding:5px 9px 5px 11px;
+  border:1px solid var(--map-border);
+  border-radius:999px;
+  color:var(--on-secondary-container);
+  background:var(--secondary-container);
+  font-size:12px;
+  font-weight:700;
+}
+:root[data-material] #radarMap .wr-stage {border:0;border-radius:0}
+:root[data-material] #radarMap .wr-view {
+  border-radius:0;
+  background:#e5eae6;
+}
+:root[data-material] #radarMap .wr-base {
+  filter:saturate(.52) brightness(1.01) contrast(1.05);
+}
+:root[data-material="night"] #radarMap .wr-view,
+:root[data-material="rain"] #radarMap .wr-view {background:#cdd7d9}
+:root[data-material="night"] #radarMap .wr-base,
+:root[data-material="rain"] #radarMap .wr-base {
+  filter:saturate(.45) brightness(.92) contrast(1.09);
+}
+:root[data-material] #radarMap .wr-pin {
+  padding:5px 7px;
+  border:2px solid #fff;
+  border-radius:999px;
+  background:#203640;
+  color:#fff;
+  box-shadow:0 1px 5px #152b4552;
+}
+:root[data-material] #radarMap .wr-pin::before {background:#d1f6eb}
+:root[data-material] #radarMap .wr-zoom {
+  right:10px;
+  top:10px;
+  gap:2px;
+  padding:3px;
+  border:1px solid #819294;
+  border-radius:22px;
+  background:#f2f7f6;
+  box-shadow:0 2px 8px #15343e24;
+}
+:root[data-material] #radarMap .wr-zoom button {
+  width:44px;
+  height:44px;
+  min-height:44px;
+  padding:0;
+  border:0;
+  border-radius:17px;
+  background:#fff;
+  color:#203740;
+  box-shadow:none;
+}
+:root[data-material] #radarMap .wr-zoom button:hover:not(:disabled) {background:#d8e8e7}
+:root[data-material] #radarMap .wr-zoom button:focus-visible,
+:root[data-material] #radarMap .wr-view:focus-visible {
+  outline:3px solid #173f43;
+  outline-offset:-3px;
+}
+:root[data-material] #radarMap .wr-controls {
+  gap:7px 9px;
+  padding:7px 9px;
+  background:var(--surface-high);
+}
+:root[data-material] #radarMap :is(.wr-controls,.wr-meta) {
+  color:var(--on-surface);
+  border-top:1px solid var(--map-border);
+}
+:root[data-material] #radarMap .wr-controls button {
+  padding-inline:11px;
+  border:1px solid var(--map-border);
+  border-radius:999px;
+  background:var(--map-control);
+  color:var(--on-surface);
+  font-family:inherit;
+  font-size:12px;
+}
+:root[data-material] #radarMap .wr-controls .wr-play {
+  border-color:var(--primary);
+  background:var(--primary);
+  color:var(--on-primary);
+}
+:root[data-material] #radarMap .wr-controls .wr-play[aria-pressed="true"] {
+  border-color:var(--outline);
+  background:var(--secondary-container);
+  color:var(--on-secondary-container);
+}
+:root[data-material] #radarMap .wr-controls .wr-latest:not(:disabled):hover {
+  background:var(--secondary-container);
+  color:var(--on-secondary-container);
+}
+:root[data-material] #radarMap .wr-range-label {
+  gap:2px;
+  color:var(--on-surface-variant);
+  font-family:inherit;
+  font-size:11px;
+}
+:root[data-material] #radarMap .wr-range {
+  min-height:32px;
+  padding:0;
+  accent-color:var(--primary);
+}
+:root[data-material] #radarMap .wr-meta {
+  padding:8px 12px 10px;
+  background:var(--surface-low);
+  color:var(--on-surface-variant);
+  font-family:inherit;
+  font-size:11px;
+}
+:root[data-material] #radarMap .wr-status {
+  width:fit-content;
+  max-width:100%;
+  margin:0 0 5px;
+  padding:4px 8px;
+  border-radius:9px;
+  color:var(--on-tertiary-container);
+  background:var(--tertiary-container);
+  font-size:12px;
+  font-weight:800;
+  overflow-wrap:anywhere;
+}
+:root[data-material] #radarMap .wr-layer-key {margin:4px 0 6px}
+:root[data-material] #radarMap .wr-layer-key img {border:1px solid var(--map-border)}
+:root[data-material] #radarMap .wr-links {
+  display:flex;
+  gap:2px 5px;
+  flex-wrap:wrap;
+  align-items:baseline;
+  margin:0 0 3px;
+}
+:root[data-material] #radarMap .wr-links a {color:var(--primary)}
+:root[data-material] #radarMap .wr-note {line-height:1.35}
+:root[data-material] .radar-expanded-header {
+  background:var(--surface-container);
+  border-color:var(--line);
+}
+:root[data-material] .radar-expanded-header button {
+  background:var(--secondary-container);
+  color:var(--on-secondary-container);
+}
+:root[data-material] #radarExpandedSlot #radarMap .wr-shell {
+  border:0;
+  border-radius:0;
+  grid-template-rows:auto minmax(0,1fr) auto auto;
+}
+:root[data-material] #radarExpandedSlot #radarMap .wr-bar,
+:root[data-material] #radarExpandedSlot #radarMap .wr-controls,
+:root[data-material] #radarExpandedSlot #radarMap .wr-meta {
+  padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px));
+}
+:root[data-material] #radarExpandedSlot #radarMap .wr-meta {
+  padding-bottom:max(8px,env(safe-area-inset-bottom,0px));
+}
+@media(max-width:480px) {
+  :root[data-material] #radarMap .wr-shell {border-radius:17px}
+  :root[data-material] #radarMap .wr-bar {padding:7px 9px}
+  :root[data-material] #radarMap .wr-picker {width:auto;margin-left:auto}
+  :root[data-material] #radarMap .wr-eyebrow {max-width:25ch}
+  :root[data-material] #radarMap .wr-meta {padding-inline:9px}
+}
+@media(max-height:470px) and (orientation:landscape) {
+  :root[data-material] #radarExpandedSlot #radarMap .wr-bar,
+  :root[data-material] #radarExpandedSlot #radarMap .wr-controls,
+  :root[data-material] #radarExpandedSlot #radarMap .wr-meta {padding-block:3px}
+  :root[data-material] #radarExpandedSlot #radarMap .wr-zoom {gap:2px;top:5px}
+}
+:root[data-material="sunny"] #radarMap,
+:root[data-material="cloud"] #radarMap,
+:root[data-material="snow"] #radarMap {color-scheme:light}
+:root[data-material="night"] #radarMap,
+:root[data-material="rain"] #radarMap {color-scheme:dark}
+
+/* Dedicated Radar page. Keep the map prominent; provenance and tools remain visible. */
+:root[data-material] main #radar .radar-page-frame {
+  padding:clamp(10px,1.7vw,18px);
+  margin:0 0 12px;
+  background:var(--surface-container);
+  border-radius:29px;
+}
+:root[data-material] #radar .radar-tab-heading {
+  margin:0;
+  padding:5px 5px 13px;
+  gap:8px 15px;
+  align-items:flex-end;
+}
+:root[data-material] #radar .radar-tab-heading h2 {
+  margin:0;
+  font:800 clamp(26px,4vw,40px)/1 var(--head);
+  letter-spacing:-.035em;
+}
+:root[data-material] #radar .radar-page-kicker {
+  margin:0 0 5px;
+  font-size:10px;
+  font-weight:800;
+  color:var(--primary);
+  letter-spacing:.13em;
+}
+:root[data-material] #radar .radar-page-place {
+  width:fit-content;
+  max-width:100%;
+  margin:7px 0 0;
+  padding:3px 8px 3px 7px;
+  border-radius:999px;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  overflow-wrap:anywhere;
+  background:var(--secondary-container);
+  color:var(--on-secondary-container);
+  font-size:12px;
+  font-weight:750;
+}
+.radar-page-place::before {
+  content:'';
+  width:6px;
+  height:6px;
+  flex:none;
+  border:1.5px solid currentColor;
+  border-radius:50%;
+}
+:root[data-material] #radar .radar-tab-heading #expandRadar {
+  min-height:44px;
+  padding:6px 12px;
+  border-radius:999px;
+  border:0;
+  background:var(--primary);
+  color:var(--on-primary);
+  white-space:nowrap;
+  font-size:13px;
+}
+:root[data-material] #radar #expandRadar:hover {
+  outline:1px solid var(--primary);
+  outline-offset:2px;
+}
+:root[data-material] #radar #radarMap .wr-view {height:clamp(330px,63svh,760px)}
+:root[data-material] #radarMap .wr-bar>div {
+  display:flex;
+  flex-direction:column;
+  flex:1 1 auto;
+}
+:root[data-material] #radarMap .wr-identity {
+  order:-1;
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:2px 7px;
+}
+:root[data-material] #radarMap .wr-identity strong {
+  display:block;
+  color:var(--on-surface);
+  font:800 16px/1.2 var(--head);
+}
+:root[data-material] #radarMap .wr-kind {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:2px 6px;
+  border-radius:999px;
+  background:var(--tertiary-container);
+  color:var(--on-tertiary-container);
+  font-size:10px;
+  font-weight:800;
+  white-space:nowrap;
+}
+:root[data-material] #radarMap .wr-kind[data-kind="observed"] {
+  background:var(--secondary-container);
+  color:var(--on-secondary-container);
+}
+:root[data-material] #radarMap .wr-kind[data-kind="observed"]::before {
+  content:'';
+  width:5px;
+  height:5px;
+  flex:none;
+  border-radius:50%;
+  background:currentColor;
+}
+:root[data-material] #radarMap .wr-eyebrow {
+  margin-top:3px;
+  font-size:9px;
+}
+:root[data-material] .radar-page-sources {
+  background:var(--surface-container);
+  color:var(--on-surface);
+  border-radius:18px;
+  padding:0 14px;
+}
+:root[data-material] .radar-page-sources summary {
+  display:list-item;
+  cursor:pointer;
+  min-height:44px;
+  padding:11px 0;
+  font-weight:800;
+}
+:root[data-material] .radar-page-source-links {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  padding:0 0 11px;
+}
+:root[data-material] .radar-page-source-links a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  padding:4px 11px;
+  background:var(--surface-low);
+  color:var(--primary);
+  border:1px solid var(--line);
+  border-radius:999px;
+  font-size:13px;
+  font-weight:700;
+  text-decoration:none;
+}
+:root[data-material] .radar-page-source-links a:hover {text-decoration:underline}
+@media(max-width:450px) {
+  :root[data-material] main #radar .radar-page-frame {padding:8px;border-radius:21px}
+  :root[data-material] #radar .radar-tab-heading {padding:4px 3px 9px}
+  :root[data-material] #radar .radar-tab-heading #expandRadar {padding-inline:9px;font-size:12px}
+  :root[data-material] #radar #radarMap .wr-view {height:clamp(300px,54svh,540px)}
+  :root[data-material] #radarMap .wr-bar > div {flex:1 1 132px}
+  :root[data-material] #radarMap .wr-identity strong {font-size:14px}
+}
+@media(max-width:335px) {
+  :root[data-material] #radarMap .wr-picker {gap:4px}
+  :root[data-material] #radarMap .wr-picker>span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}

@@ -1,0 +1,131 @@
+@font-face{font-family:Newsreader;src:url("fonts/newsreader-latin.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{
+ color-scheme:light;
+ --paper:#fbfcfe;--ink:#142332;--muted:#526476;--line:#d9e0e8;--tint:#edf3f9;
+ --accent:#1c57a2;--deep:#184c88;--chart:#2865ac;
+ --surface:var(--paper);--surface-low:#f6f9fc;--surface-container:#f0f4f9;--surface-high:#e7eef6;--outline:#718195;
+ --primary:#164b8d;--on-primary:#fff;--primary-container:var(--tint);--on-primary-container:var(--ink);
+ --secondary-container:#e9f0f8;--on-secondary-container:#203d60;--on-surface:var(--ink);--on-surface-variant:var(--muted);
+ --head:Newsreader,"Iowan Old Style",Georgia,serif;
+ font-family:"DM Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;
+}
+:root[data-theme=dark]{
+ color-scheme:dark;
+ --paper:#111a25;--ink:#edf3fa;--muted:#adbccd;--line:#334456;--tint:#1d3045;
+ --accent:#a0c6f5;--deep:#b7d7fb;--chart:#8cbae9;
+ --surface-low:#162334;--surface-container:#1b2a3a;--surface-high:#22364b;--outline:#9bafc4;
+ --primary:#a7cef8;--on-primary:#122b49;--primary-container:#223b56;
+ --secondary-container:#2a425b;--on-secondary-container:#e5f1ff;
+}
+:root[data-theme=light][data-weather-ink=rain]{--chart:#2b5996}
+:root[data-theme=light][data-weather-ink=snow]{--chart:#235d7d}
+body{font-size:16px;line-height:1.55;transition:background-color .25s,color .25s}
+main{width:min(1164px,100%);padding-inline:clamp(15px,4.6vw,48px);padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+main>header{padding-block:17px 12px;gap:7px 15px}
+.brand{gap:9px}
+.brand h1{font:600 clamp(28px,4vw,36px)/1 var(--head);letter-spacing:-.065em;padding-top:4px;white-space:nowrap}
+.brand-mark{width:29px;height:29px;border-radius:9px}
+.station-chip{gap:8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);padding-inline:10px;max-width:min(100%,26ch);font-size:13px}
+.refresh{border:1px solid transparent;border-radius:8px;font-size:12px;min-width:44px;justify-content:center;padding-inline:7px}
+.desk-mast{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-block:1px solid var(--line);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.desk-brandline{display:flex;gap:7px;align-items:center;color:var(--ink)}
+.desk-brandline>span:first-child,.desk-preview{color:var(--muted)}
+.desk-preview{font-size:9px;text-align:right;white-space:nowrap;letter-spacing:.08em}
+.desk-status{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;padding:9px 0 0}
+.desk-status #status,.desk-status #lastChecked{margin:0;color:var(--muted);font-size:11px}
+.desk-status #status:is([data-observation-status=stale],[data-observation-status=unavailable]){color:var(--accent);font-weight:800}
+#home{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.95fr);gap:0 clamp(22px,4vw,50px);align-items:start}
+.m3-lead{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.95fr);gap:0 clamp(22px,4vw,50px);align-items:center;padding:20px 0 24px;border-bottom:1px solid var(--line)}
+main h2{font:550 clamp(27px,4vw,40px)/1.03 var(--head);letter-spacing:-.039em;margin-bottom:5px}
+main h3{font:600 clamp(21px,3vw,30px)/1.08 var(--head);letter-spacing:-.025em}
+.m3-lead .hero{padding:8px 0 4px;border:0;position:relative;isolation:isolate;min-width:0}
+.eyebrow{display:block;font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--accent);margin-bottom:8px}
+.hero h2{font-size:clamp(27px,4.1vw,45px);max-width:68%;overflow-wrap:anywhere}
+.hero-reading{display:block;padding:0 0 3px}
+.hero .temp{font:550 clamp(84px,12vw,144px)/.9 var(--head);letter-spacing:-.085em;margin:12px 0 0;color:var(--ink);min-height:.84em}
+.hero #condition{font-size:clamp(15px,2.3vw,20px);font-weight:700;max-width:72%;line-height:1.22;margin-top:5px}
+.hero #highlow,.hero #stationContext{font-size:12px;color:var(--muted);margin:6px 0 0;max-width:76%;overflow-wrap:anywhere}
+.material-art{position:absolute;right:0;top:55%;transform:translateY(-50%);width:min(41%,210px);height:auto;z-index:-1;pointer-events:none}
+.m3-lead .m3-glance{border:0;border-inline-start:2px solid var(--accent);padding:5px 0 6px 17px;min-width:0}
+.m3-glance h2{font-size:clamp(29px,4vw,45px);margin-bottom:8px}
+.m3-glance p{font-size:clamp(14px,1.8vw,16px);line-height:1.52;margin:0 0 9px}
+.m3-glance small{font-size:11px}
+.m3-glance small span{display:inline-block;width:5px;height:5px;background:var(--accent);border-radius:50%;vertical-align:2px;margin-right:2px}
+:root[data-material] main #hourlySection{background:none;padding:19px 0 15px;border-block-start:0;border-block-end:1px solid var(--line);margin:0 0 15px}
+#hourlySection .m3-hour-heading{margin-bottom:6px}
+#hourlySection #homeTabs{border:0}
+#hourlySection #homeTabs button{border:0;border-bottom:2px solid transparent;border-radius:0;font-size:13px;padding:0 10px;font-weight:800}
+#hourlySection #homeTabs button.active{color:var(--accent);border-bottom-color:var(--accent);background:none}
+.m3-hour-heading button{width:44px;border-radius:8px;background:transparent;border:1px solid var(--line)}
+.m3-hour-board .hour-graph .m3-hour-fill{opacity:.065}
+.m3-hour-board .hour-main-line{stroke-width:2.25}
+.m3-hour-board .hour-alt-line{opacity:.54}
+.m3-hour-item{padding-inline:2px}
+main .m3-hour-pill{border-radius:7px;background:transparent;min-height:96px;font-size:11px;color:var(--ink);border-block-start:2px solid transparent}
+main .m3-hour-pill[aria-pressed=true]{border-radius:7px;background:var(--tint);color:var(--deep);border-block-start-color:var(--primary)}
+main .m3-hour-pill:hover:not([aria-pressed=true]){background:var(--surface-low)}
+main .m3-hour-pill[aria-pressed=true]:focus-visible{outline-color:var(--accent)}
+.m3-hour-board.has-plot .m3-hour-pill .hour-value,.m3-hour-pill .hour-value{font:800 18px/1 "DM Sans",system-ui,sans-serif;letter-spacing:-.04em}
+.m3-hour-board .hour-list[data-metric=wind] .hour-value{font-size:11px}
+.m3-hour-secondary{color:var(--accent)}
+.m3-hour-detail{margin:6px 0 9px}
+#hourlySection .hour-plot-legend{font-size:11px;margin-bottom:3px}
+#hourlySection>p:last-of-type{margin-bottom:0}
+#hourlySection>p button,#hourModels{border:0;background:transparent;color:var(--accent);font-size:12px;padding-inline:2px;min-height:38px;text-decoration:underline;text-underline-offset:.2em}
+#hourModels[aria-pressed=true]{font-weight:800}
+#dailySection,.m3-metrics{padding-top:9px}
+#dailySection .daily-intro,#m3MetricsStamp{font-size:12px;margin-bottom:6px}
+.daily-views button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:4px 8px;font-size:12px;font-weight:800}
+.daily-views button[aria-pressed=true]{background:none;color:var(--accent);border-color:var(--accent)}
+.daily-range-row{min-height:48px}
+.daily-range-row[aria-pressed=true]{background:var(--surface-low)}
+.daily-range-track{height:5px}
+.daily-selection{font-size:12px}
+.m3-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.m3-metric{display:grid;gap:3px;padding:9px 0;border-bottom:1px solid var(--line);min-width:0}
+.m3-metric small,.m3-metric span{font-size:11px;line-height:1.25;color:var(--muted)}
+.m3-metric strong,.m3-metric b{font:600 25px/.93 var(--head);line-height:1.05;letter-spacing:-.025em;overflow-wrap:anywhere}
+.m3-metric svg,.m3-metric .fluid{display:none}
+main #sunMoon{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding-inline:0}
+#sunMoon h2{font:550 clamp(26px,4vw,34px)/1.03 var(--head);padding-left:0}
+#airInfo{font-size:16px}
+.weather-nav{border:1px solid var(--line);background:var(--paper);box-shadow:0 4px 20px #12223a19;backdrop-filter:none}
+.weather-nav button.active{background:var(--tint);color:var(--deep);border-radius:22px}
+#radar .radar-page-frame{background:none}
+.radar-page-kicker{letter-spacing:.14em}
+@media(max-width:760px){
+ #home{display:block}
+ .m3-lead{grid-template-columns:minmax(0,1fr);gap:10px;padding:11px 0 17px}
+ .m3-lead .hero{padding-bottom:9px}
+ .material-art{width:min(40%,153px);right:2%}
+ .m3-lead .m3-glance{padding-inline-start:11px}
+ .m3-glance h2{margin-bottom:3px;font-size:30px}
+ .m3-glance p{margin-bottom:4px}
+ #dailySection{padding-bottom:18px}
+}
+@media(max-width:468px){
+ main>header{gap:6px}
+ .brand{gap:5px}
+ .brand h1{font-size:25px}
+ .brand-mark{width:26px;height:26px}
+ .station-chip{font-size:12px;padding-inline:6px;max-width:123px}
+ .refresh-label{display:none}
+ .desk-mast{font-size:9px;letter-spacing:.08em}
+ .desk-preview{font-size:8px;letter-spacing:.045em}
+ .desk-status{display:grid;gap:0;padding-top:7px}
+ .desk-status #lastChecked{font-size:10px}
+ .hero #highlow{font-size:11px}
+ #hourlySection #homeTabs button{font-size:12px;padding-inline:7px}
+}
+@media(max-width:355px){.brand h1{font-size:22px}.station-chip{font-size:11px;max-width:105px}.brand-mark{width:23px;height:23px}}
+@media(prefers-reduced-motion:reduce){body,main .m3-hour-pill{transition:none!important}}
+
+/* The Forecast Mark: an F cut like a rising chart, paired with a degree ring. */
+.brand .forecast-glyph{color:var(--primary);display:block;flex:none;width:31px;height:31px}
+@media(max-width:468px){.brand .forecast-glyph{width:27px;height:27px}}
+@media(max-width:355px){.brand .forecast-glyph{width:24px;height:24px}}
+
+/* The hairline silhouette becomes the mark; the F and degree sign are cutouts. */
+.brand .afro-glyph{width:39px;height:39px}
+@media(max-width:468px){.brand .afro-glyph{width:34px;height:34px}}
+@media(max-width:355px){.brand .afro-glyph{width:29px;height:29px}}
