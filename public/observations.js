@@ -101,7 +101,7 @@
     }, timestampMs, nowMs, 'NWS');
   }
 
-  function latestMetar(rows, nowMs = Date.now(), expectedStation = '') {
+  function metarCandidate(rows, nowMs, expectedStation) {
     if (!Array.isArray(rows) || !Number.isFinite(nowMs)) return null;
     let latest = null;
     for (const row of rows) {
@@ -112,12 +112,51 @@
       if (age < -5 || !metarHeader(row.rawOb, timestampMs, expectedStation) || (latest && latest.timestampMs > timestampMs)) continue;
       if (latest && latest.timestampMs === timestampMs && !/\bCOR\b/.test(row.rawOb)) continue;
       latest = {
-        rawMessage:row.rawOb, timestampMs, ageMinutes:Math.max(0, age),
+        row, rawMessage:row.rawOb, timestampMs, ageMinutes:Math.max(0, age),
         status:age > MAX_AGE_MINUTES ? 'stale' : 'fresh'
       };
     }
     return latest;
   }
 
-  root.WCObservations = Object.freeze({normalize, parseMetarWind, latestMetar, MAX_AGE_MINUTES});
+  function latestMetar(rows, nowMs = Date.now(), expectedStation = '') {
+    const candidate = metarCandidate(rows, nowMs, expectedStation);
+    if (!candidate) return null;
+    const {row, ...raw} = candidate;
+    return raw;
+  }
+
+  function normalizeAWC(candidate, nowMs, station) {
+    const {row, timestampMs, rawMessage} = candidate;
+    const q = (value, unitCode) => ({value, unitCode});
+    const visibility = row.visib;
+    const visText = typeof visibility === 'string' ? visibility.trim() : '';
+    const visNumber = /^\d+(?:\.\d+)?\+?$/.test(visText) ? Number(visText.replace('+','')) : number(visibility);
+    const textDescription = {SKC:'Clear',CLR:'Clear',NSC:'No significant clouds',FEW:'Mostly clear',SCT:'Partly cloudy',BKN:'Mostly cloudy',OVC:'Overcast',VV:'Sky obscured'}[row.cover] || '';
+    const result = normalize({
+      stationId:station, timestamp:new Date(timestampMs).toISOString(), rawMessage, textDescription,
+      temperature:q(row.temp,'degC'), dewpoint:q(row.dewp,'degC'), visibility:q(visNumber,'mi'),
+      cloudLayers:Array.isArray(row.clouds) ? row.clouds.map(layer=>({amount:layer?.cover,base:q(layer?.base,'ft')})) : [],
+      presentWeather:typeof row.wxString==='string' && row.wxString.trim() ? [{rawString:row.wxString.trim()}] : []
+    }, nowMs, station);
+    return {...result, source:'AWC', visibilityAtLeast:result.visibilityMi!==null&&visText.endsWith('+')};
+  }
+
+  function chooseObservation(nws, rows, nowMs = Date.now(), station = '', previous = null) {
+    const fromNWS = normalize(nws, nowMs, station);
+    const metar = metarCandidate(rows, nowMs, station);
+    const correction = metar && /\bCOR\b/.test(metar.rawMessage);
+    // Keep every displayed field in the same report. Prefer richer NWS data on ordinary ties.
+    const result = metar && (fromNWS.timestampMs === null || metar.timestampMs > fromNWS.timestampMs ||
+      (metar.timestampMs === fromNWS.timestampMs && correction))
+      ? normalizeAWC(metar, nowMs, station) : fromNWS;
+    if (previous?.timestampMs != null && (result.timestampMs === null || previous.timestampMs > result.timestampMs ||
+      (previous.timestampMs===result.timestampMs && /\bCOR\b/.test(previous.rawMessage) && !/\bCOR\b/.test(result.rawMessage)))) {
+      const ageMinutes = Math.max(0,(nowMs-previous.timestampMs)/60000);
+      return {...previous, ageMinutes, status:ageMinutes > MAX_AGE_MINUTES?'stale':'fresh', retained:true};
+    }
+    return result;
+  }
+
+  root.WCObservations = Object.freeze({normalize, parseMetarWind, latestMetar, chooseObservation, MAX_AGE_MINUTES});
 })(typeof window === 'undefined' ? globalThis : window);

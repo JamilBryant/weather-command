@@ -41,7 +41,7 @@ test('dashboard only exposes hourly/SPECI and daily history',async()=>{
   assert.match(html,/data-i="60"/);
   assert.match(html,/data-i="day"/);
   assert.match(html,/q\.append\('report_type','3'\);q\.append\('report_type','4'\)/);
-  assert.match(html,/setInterval\(refresh,1800000\)/);
+  assert.match(html,/const REFRESH_INTERVAL=30\*60\*1000/);
   assert.match(html,/class="deice"[\s\S]+id="frostHero"/);
   assert.match(html,/id="radarMap"/);
   const manifest=JSON.parse(await readFile(new URL('../public/manifest.json',import.meta.url),'utf8'));

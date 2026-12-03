@@ -39,7 +39,7 @@ function hourTime(p,zone){
   catch{return new Intl.DateTimeFormat('en-US',{timeZone:'UTC',hour:'numeric'}).format(date)}
 }
 function homeChart(){
-  const hours=Array.isArray(nwsHours)?nwsHours.slice(0,24).filter(Boolean):[];
+  const hours=Array.isArray(nwsHours)?nwsHours.filter(p=>p&&(!Number.isFinite(Date.parse(p.endTime))||Date.parse(p.endTime)>Date.now())).slice(0,24):[];
   const toggle=$('hourlyToggle');
   toggle.hidden=hours.length<=5;
   $('hourly').textContent='';
