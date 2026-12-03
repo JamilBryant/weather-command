@@ -1,7 +1,7 @@
 /* DE-ICE WEATHER COMMAND · interactive NOAA/NWS radar */
 (function RadarApp() {
   'use strict';
-  const {products,overlayRequest,forecastTiles,forecastHour,futureMetadata,futureFrames,futureTiles}=window.WCMapProducts;
+  const {products,overlayRequest,forecastTiles,forecastHour,futureMetadata,futureFrames,futureTiles,futureCrop,futureCoverage}=window.WCMapProducts;
   const SERVICE = 'https://mapservices.weather.noaa.gov/eventdriven/rest/services/radar/radar_base_reflectivity_time/ImageServer';
   const ORIGIN = 20037508.342789244;
   const STEP = 900;
@@ -187,7 +187,7 @@
       const caption='Forecast valid '+textTime(frame.t)+' · HRRR run '+textTime(frame.run);
       const tiles=futureTiles(frame,v);
       layer.replaceChildren();lastFrame='';range.setAttribute('aria-valuetext',caption);
-      renderTileLayer(tiles,key,id,caption);
+      renderTileLayer(tiles,key,id,caption,v);
     }
     async function refreshFuture(){
       if(!visible||product!=='futurecast')return;
@@ -243,28 +243,50 @@
       const spec=products[product];
       renderTileLayer(forecastTiles(product,v,now),key,id,spec.badge+' · valid '+textTime(forecastHour(now)));
     }
-    function renderTileLayer(tiles,key,id,caption){
+    function renderTileLayer(tiles,key,id,caption,futureView){
       const spec=products[product];
-      let good=0, pending=tiles.length;
+      let good=0, pending=tiles.length, closed=false, readable=0, echoes=false, ctx=null;
+      if(futureView)ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+      function inspect(img,t){
+        if(!ctx||echoes)return;
+        try{
+          const w=img.naturalWidth,h=img.naturalHeight,crop=futureCrop(t,futureView,w,h);
+          if(!crop)return;
+          if(ctx.canvas.width!==w||ctx.canvas.height!==h){ctx.canvas.width=w;ctx.canvas.height=h;}
+          else ctx.clearRect(0,0,w,h);
+          ctx.drawImage(img,0,0);
+          const rgba=ctx.getImageData(...crop).data;
+          readable++;
+          for(let p=3;p<rgba.length;p+=4)if(rgba[p]>0){echoes=true;break;}
+        }catch{/* Unreadable imagery is never treated as a clear map. */}
+      }
       const readyLayer=document.createDocumentFragment();
       const failed=()=>{if(id!==loadId||!visible)return;clearTimeout(retryId);++loadId;layer.replaceChildren();lastFrame='';wanted='';
         radarNotice=spec.label+' imagery unavailable here. Check the source below.';writeStatus();setPlay(false);};
-      function settle(){
-        if(id!==loadId||!visible||--pending>0)return;
+      function finish(){
+        if(id!==loadId||!visible||closed)return;
+        closed=true;
         clearTimeout(retryId);
         if(!good){failed();return;}
         layer.replaceChildren(readyLayer);lastFrame=key;
-        radarNotice=caption+(good<tiles.length?' · partial map coverage':'');
+        radarNotice=forecastCoverage()+caption;
+        function forecastCoverage(){
+          if(futureView)return futureCoverage(tiles.length,good,readable,echoes)+' · ';
+          if(good<tiles.length)return 'Partial map coverage · ';
+          return '';
+        }
         if(product==='futurecast'){range.setAttribute('aria-valuetext',caption);scheduleFrame();}
         writeStatus();
       }
       radarNotice=product==='futurecast'?'Loading '+caption.toLowerCase()+'…':'Loading '+spec.label.toLowerCase()+' imagery…';writeStatus();
       if(!pending){failed();return;}
-      retryId=setTimeout(failed,12000);
+      retryId=setTimeout(finish,12000);
+      const settle=()=>{if(--pending===0)finish();};
       for(const t of tiles){
         const img=new Image();img.alt='';img.draggable=false;img.decoding='async';img.className='wr-forecast-tile';
+        if(futureView)img.crossOrigin='anonymous';
         Object.assign(img.style,{left:t.left+'px',top:t.top+'px',width:t.size+'px',height:t.size+'px',opacity:String(spec.opacity)});
-        img.onload=()=>{if(id!==loadId||!visible)return;readyLayer.append(img);good++;settle();};
+        img.onload=()=>{if(id!==loadId||!visible||closed)return;if(futureView)inspect(img,t);readyLayer.append(img);good++;settle();};
         img.onerror=settle;img.src=t.url;
       }
     }

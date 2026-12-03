@@ -5,6 +5,7 @@
   if (!map || !location) return;
   const layerKinds = Object.freeze({
     radar:['Observed radar','observed'],
+    futurecast:['Modeled forecast','forecast'],
     temperature:['Hourly forecast','forecast'],
     wind:['Hourly forecast','forecast'],
     clouds:['Satellite observation','observed'],

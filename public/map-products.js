@@ -64,9 +64,23 @@
         if(x<0||y<0||x>=world||y>=world)continue;
         const lead=String(frame.lead).padStart(4,'0');
         result.push({left:x*size-v.left,top:y*size-v.top,size,
-          url:'https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/hrrr::REFD-F'+lead+'-'+frame.key+'/'+z+'/'+x+'/'+(world-y-1)+'.png'});
+          url:'https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/hrrr::REFD-F'+lead+'-'+frame.key+'/'+z+'/'+x+'/'+y+'.png'});
       }
     return result;
+  }
+  function futureCrop(t,v,w,h){
+    if(!w||!h||!v?.w||!v.h||!t?.size)return null;
+    const sx=w/t.size,sy=h/t.size;
+    const x=Math.max(0,Math.floor(-t.left*sx)),y=Math.max(0,Math.floor(-t.top*sy));
+    const endX=Math.min(w,Math.ceil((v.w-t.left)*sx)),endY=Math.min(h,Math.ceil((v.h-t.top)*sy));
+    return endX>x&&endY>y?[x,y,endX-x,endY-y]:null;
+  }
+  function futureCoverage(total,loaded,readable,echoes){
+    if(!loaded)return 'Forecast imagery unavailable';
+    if(loaded<total)return 'Partial forecast coverage'+(!echoes&&readable===loaded?' · No echoes on loaded tiles':'');
+    if(echoes)return 'Forecast echoes in view';
+    if(readable===loaded)return 'No forecast echoes in this view';
+    return 'Forecast loaded · Echo coverage could not be checked';
   }
   function suggestProduct(hours,now=Date.now()){
     const next=(Array.isArray(hours)?hours:[]).filter(p=>Date.parse(p?.endTime)>now&&Date.parse(p?.startTime)<now+6*3_600_000);
@@ -76,5 +90,5 @@
     if(next.some(p=>typeof p.windSpeed==='string'&&/mph$/i.test(p.windSpeed)&&Math.max(...(p.windSpeed.match(/\d+/g)||[]).map(Number))>=20))return 'wind';
     return 'radar';
   }
-  root.WCMapProducts={products,overlayRequest,forecastTiles,forecastHour,suggestProduct,futureMetadata,futureFrames,futureTiles};
+  root.WCMapProducts={products,overlayRequest,forecastTiles,forecastHour,suggestProduct,futureMetadata,futureFrames,futureTiles,futureCrop,futureCoverage};
 })(typeof window==='object'?window:globalThis);
