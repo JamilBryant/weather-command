@@ -31,7 +31,9 @@ nav{display:flex;align-items:center;gap:clamp(2px,2vw,22px);position:sticky;top:
 nav button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 12px 8px;color:var(--muted);min-width:0;white-space:nowrap}
 nav button span[aria-hidden]{display:none}
 nav button.active{background:none;color:var(--accent);border-bottom-color:var(--accent)}
-#status{font-size:12px;margin:12px 0;color:var(--muted)}
+#status,#lastChecked{font-size:12px;color:var(--muted)}
+#status{margin:12px 0 2px}
+#lastChecked{margin:0 0 13px}
 #status[data-observation-status="stale"],#status[data-observation-status="unavailable"],[data-observation-status="stale"],[data-observation-status="unavailable"]{color:#874216;font-weight:700}
 #home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,67px);align-items:start}
 .overview-column{min-width:0}

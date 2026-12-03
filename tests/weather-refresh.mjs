@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import '../public/observations.js';
+const {chooseObservation}=globalThis.WCObservations;
+const now=Date.parse('2026-12-03T01:19:14Z');
+const row={icaoId:'KSDF',obsTime:1796259360,rawOb:'METAR KSDF 030056Z 15005G16KT 10SM BKN250 11/04 A3016 RMK AO2',temp:11.1,dewp:4.4,visib:'10+',cover:'BKN',clouds:[{cover:'BKN',base:25000}]};
+const nws={stationId:'KSDF',timestamp:'2026-12-02T23:56:00Z',temperature:{unitCode:'wmoUnit:degC',value:12.8},relativeHumidity:{unitCode:'wmoUnit:percent',value:51}};
+const current=chooseObservation(nws,[row],now,'KSDF');
+assert.equal(current.source,'AWC');
+assert.equal(Math.round(current.temperatureF),52);
+assert.equal(Math.round(current.dewpointF),40);
+assert.equal(current.humidityPct,null);
+assert.equal(current.windGustKt,16);
+assert.equal(current.visibilityAtLeast,true);
+assert.equal(current.visibilityMi,10);
+assert.equal(current.ceilingFt,25000);
+assert.equal(current.status,'fresh');
+assert.equal(chooseObservation({...nws,timestamp:'2026-12-03T00:56:00Z'},[row],now,'KSDF').source,'NWS');
+assert.equal(chooseObservation(nws,[{...row,icaoId:'KCVG'}],now,'KSDF').source,'NWS');
+assert.equal(chooseObservation(nws,[{...row,obsTime:row.obsTime+9600}],now,'KSDF').source,'NWS');
+assert.equal(chooseObservation(null,[{...row,rawOb:row.rawOb.replace('G16','')}],now,'KSDF').gustState,'not-reported');
+const saved=chooseObservation(nws,[],now+2*3600e3,'KSDF',current);
+assert.equal(saved.source,'AWC');
+assert.equal(saved.timestampMs,current.timestampMs);
+assert.equal(saved.status,'stale');
+assert.equal(saved.retained,true);
+assert.equal(chooseObservation(null,null,now,'KSDF').status,'unavailable');
+
+const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
+const scheduler=html.slice(html.indexOf('function scheduleRefresh'),html.indexOf("if(location.protocol==='https:'&&'serviceWorker'"));
+let t=0, pending=null, calls=0;
+const doc={hidden:false,addEventListener(_,f){this.visible=f}};
+const win={addEventListener(k,f){this[k]=f}};
+const boot=new Function('document','window','setTimeout','clearTimeout','Date','onRefresh',`
+ const REFRESH_INTERVAL=1800000;
+ let lastRefreshStarted=0,refreshTimer;
+ function refresh(){lastRefreshStarted=Date.now();onRefresh();scheduleRefresh()}
+ ${scheduler}
+ return {refresh,refreshIfDue};`);
+const api=boot(doc,win,(f,delay)=>{pending={f,delay};return 1},()=>{pending=null},{now:()=>t},()=>calls++);
+api.refresh();
+assert.equal(pending.delay,1800000);
+t=1800000;doc.hidden=true;pending.f();
+assert.equal(calls,1);
+assert.equal(pending,null);
+t+=120000;doc.hidden=false;doc.visible();
+assert.equal(calls,2);
+assert.equal(pending.delay,1800000);
+win.pageshow();assert.equal(calls,2);
+t+=300000;api.refresh();assert.equal(pending.delay,1800000);
+win.online();assert.equal(calls,4);
+console.log('Observation freshness: newer feed, source isolation, rollover protection and foreground refresh passed.');
