@@ -13,4 +13,5 @@ for (const id of ['deiceStamp','details','frostHero','frostTitle','frostStrip','
 }
 assert.match(html, /data-page="deice-mode" aria-controls="deice-mode">[\s\S]*?<\/svg>Deice Mode/);
 assert.match(html, /'deice-mode':'#deice-mode'/);
+assert.match(html, /data-page="home"[^>]*>[\s\S]*?<\/svg>Frocast<\/button>/);
 console.log('Deice Mode: navigation, unique tool instances, warnings and forecast order passed.');
