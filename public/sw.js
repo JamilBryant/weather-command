@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-futurecast-26';
+const CACHE='wc-frocast-futurecast-27';
 const ASSETS=[
   "./",
   "./index.html",
@@ -17,11 +17,11 @@ const ASSETS=[
   "./editorial.js",
   "./radar-screen.js?v=2",
   "./material-deice.js?v=1",
-  "./material-radar-page.js?v=2",
+  "./material-radar-page.js?v=3",
   "./locations.js",
   "./observations.js",
-  "./map-products.js?v=future1",
-  "./radar.js?v=future1",
+  "./map-products.js?v=future2",
+  "./radar.js?v=future2",
   "./daily.js",
   "./compare.js",
   "./vendor/astronomy-engine-2.1.19.min.js",
