@@ -1,6 +1,7 @@
 /* DE-ICE WEATHER COMMAND · interactive NOAA/NWS radar */
 (function RadarApp() {
   'use strict';
+  const {products,overlayRequest,forecastTiles,forecastHour}=window.WCMapProducts;
   const SERVICE = 'https://mapservices.weather.noaa.gov/eventdriven/rest/services/radar/radar_base_reflectivity_time/ImageServer';
   const ORIGIN = 20037508.342789244;
   const STEP = 900;
@@ -49,11 +50,11 @@
     root.innerHTML = `
       <div class="wr-shell">
         <div class="wr-bar">
-          <div><span class="wr-eyebrow">NOAA / NWS · CONUS MRMS</span><strong>Interactive Radar</strong></div>
-          <span class="wr-data-badge">Observed reflectivity</span>
+          <div><span class="wr-eyebrow">NOAA / NWS · CONUS MRMS</span><strong>Weather Maps</strong></div>
+          <label class="wr-picker"><span>Map layer</span><select class="wr-product">${Object.entries(products).map(([key,p])=>'<option value="'+key+'">'+p.label+'</option>').join('')}</select></label>
         </div>
         <div class="wr-stage">
-          <div class="wr-view" role="region" aria-label="Interactive radar map. Arrow keys to pan, plus and minus to zoom." tabindex="0">
+          <div class="wr-view" role="region" aria-label="Interactive weather map. Arrow keys to pan, plus and minus to zoom." tabindex="0">
             <div class="wr-pan"><div class="wr-base" aria-hidden="true"></div><div class="wr-layer" aria-hidden="true"></div><div class="wr-pin" aria-hidden="true"></div></div>
           </div>
           <div class="wr-zoom">
@@ -68,15 +69,17 @@
           <button type="button" class="wr-latest" aria-label="Show the latest radar frame">Latest</button>
         </div>
         <div class="wr-meta">
-          <p class="wr-status" role="status">Loading radar…</p>
-          <div class="wr-links"><a href="https://radar.weather.gov/" target="_blank" rel="noopener">Open official NWS radar ↗</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
-          <div>Continental U.S. radar; reflectivity does not identify precipitation type or runway conditions.</div>
+          <p class="wr-status" role="status">Loading map…</p>
+          <div class="wr-layer-key" hidden></div>
+          <div class="wr-links"><a class="wr-source-link" href="https://radar.weather.gov/" target="_blank" rel="noopener">Open official NWS radar ↗</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+          <div class="wr-note">Continental U.S. radar; reflectivity does not identify precipitation type or runway conditions.</div>
         </div>
       </div>`;
     const $ = s => root.querySelector(s);
     const view = $('.wr-view'), base = $('.wr-base'), pan = $('.wr-pan'), layer = $('.wr-layer'), pin = $('.wr-pin');
     const status = $('.wr-status'), range = $('.wr-range'), controls = $('.wr-controls'), play = $('.wr-play');
-    const zoomIn = $('.wr-in'), zoomOut = $('.wr-out');
+    const zoomIn = $('.wr-in'), zoomOut = $('.wr-out'), picker=$('.wr-product');
+    let product='radar',manualProduct=false,snowCache,snowRequest;
     let z=7, center, site, visible=false, requestCtl, viewKey='', lastFrame='', loadId=0, retryId, resizeId, refreshId, playId;
     let frames=[], index=-1, cacheAt=0, playing=false, tileGeneration=0, baseNotice='', radarNotice='', wanted='';
     const tiles=new Map(), pointers=new Map(), frameImages=new Map();
@@ -127,6 +130,8 @@
     }
     function renderFrame(v=viewport()) {
       if(!visible||!v.w||!v.h) return;
+      if(product!=='radar'){renderOverlay(v);return;}
+
       const frame=frames[index] || {bucket: Math.floor(Date.now()/300000)};
       const key=viewKey+'|'+(frame.id ?? 'latest:'+frame.bucket);
       if(wanted===key) { if(lastFrame===key) scheduleFrame(); return; }
@@ -164,6 +169,123 @@
       if(img.complete&&!img.naturalWidth) queueMicrotask(fail);
       retryId=setTimeout(fail,12500);
     }
+    function renderOverlay(v){
+      const spec=products[product], now=Date.now(), key=product+'|'+viewKey+'|'+(spec.tile?forecastHour(now):Math.floor(now/300000));
+      if(wanted===key)return;
+      wanted=key;
+      const id=++loadId;
+      clearTimeout(retryId);
+      if(spec.tile){renderForecastTiles(v,now,key,id);return}
+      if(spec.geo){void renderSnow(v,key,id);return}
+      const img=new Image();img.alt='';img.draggable=false;img.decoding='async';
+      img.style.opacity=String(spec.opacity||.7);
+      function fail(){
+        if(id!==loadId||!visible)return;
+        clearTimeout(retryId);++loadId;layer.replaceChildren();lastFrame='';wanted='';
+        radarNotice=spec.label+' unavailable here. Check the official source below.';writeStatus();
+      }
+      function ready(){
+        if(id!==loadId||!visible)return;
+        clearTimeout(retryId);
+        layer.replaceChildren(img);lastFrame=key;
+        radarNotice=spec.label+' · '+spec.badge;writeStatus();
+      }
+      radarNotice='Loading '+spec.label.toLowerCase()+'…';writeStatus();
+      img.onload=ready;img.onerror=fail;
+      img.src=overlayRequest(product,v,now);
+      retryId=setTimeout(fail,12500);
+    }
+    function renderForecastTiles(v,now,key,id){
+      const spec=products[product], tiles=forecastTiles(product,v,now);
+      let good=0, pending=tiles.length;
+      const readyLayer=document.createDocumentFragment();
+      const failed=()=>{if(id!==loadId||!visible)return;clearTimeout(retryId);++loadId;layer.replaceChildren();lastFrame='';wanted='';
+        radarNotice=spec.label+' forecast unavailable here. Check the source below.';writeStatus();};
+      function settle(){
+        if(id!==loadId||!visible||--pending>0)return;
+        clearTimeout(retryId);
+        if(!good){failed();return;}
+        layer.replaceChildren(readyLayer);lastFrame=key;
+        radarNotice=spec.badge+' · valid '+textTime(forecastHour(now))+(good<tiles.length?' · partial map coverage':'');
+        writeStatus();
+      }
+      radarNotice='Loading '+spec.label.toLowerCase()+' forecast…';writeStatus();
+      if(!pending){failed();return;}
+      retryId=setTimeout(failed,12000);
+      for(const t of tiles){
+        const img=new Image();img.alt='';img.draggable=false;img.decoding='async';img.className='wr-forecast-tile';
+        Object.assign(img.style,{left:t.left+'px',top:t.top+'px',width:t.size+'px',height:t.size+'px',opacity:String(spec.opacity)});
+        img.onload=()=>{if(id!==loadId||!visible)return;readyLayer.append(img);good++;settle();};
+        img.onerror=settle;img.src=t.url;
+      }
+    }
+    async function renderSnow(v,key,id){
+      const spec=products[product];
+      radarNotice='Loading snowfall analysis…';writeStatus();
+      try{
+        if(!snowCache||Date.now()-snowCache.checked>3*3_600_000){
+          if(!snowRequest)snowRequest=Promise.all([
+            fetch(spec.geo,{credentials:'omit',signal:AbortSignal.timeout(14000)}).then(r=>{if(!r.ok)throw Error();return r.json();}),
+            fetch(spec.period,{credentials:'omit',signal:AbortSignal.timeout(12000)}).then(r=>r.ok?r.json():null).catch(()=>null)
+          ]).then(([geo,date])=>{
+            if(!Array.isArray(geo?.features))throw Error();
+            return {geo,date,checked:Date.now()};
+          }).finally(()=>{snowRequest=null});
+          snowCache=await snowRequest;
+        }
+        if(id!==loadId||!visible)return;
+        const canvas=document.createElement('canvas');
+        const fit=Math.min(1,1300/Math.max(v.w,v.h));
+        canvas.width=Math.ceil(v.w*fit);canvas.height=Math.ceil(v.h*fit);canvas.style.opacity=String(spec.opacity);
+        const ctx=canvas.getContext('2d');ctx.scale(fit,fit);
+        const groups=snowCache.geo.features.slice().sort((a,b)=>Number(a.properties?.snowfall)-Number(b.properties?.snowfall));
+        for(const feature of groups){
+          const {geometry,properties}=feature;
+          const color=properties?.color;
+          if(!/^rgb\(\s*\d{1,3},\s*\d{1,3},\s*\d{1,3}\s*\)$/.test(color||''))continue;
+          const polygons=geometry?.type==='MultiPolygon'?geometry.coordinates:geometry?.type==='Polygon'?[geometry.coordinates]:[];
+          for(const rings of polygons){
+            ctx.beginPath();
+            for(const ring of rings){
+              let start=true;
+              for(const [lon,lat] of ring){
+                if(!Number.isFinite(lon)||!Number.isFinite(lat))continue;
+                const p=point(lat,lon,v.z);
+                if(start){ctx.moveTo(p.x-v.left,p.y-v.top);start=false;}
+                else ctx.lineTo(p.x-v.left,p.y-v.top);
+              }
+              ctx.closePath();
+            }
+            ctx.fillStyle=color;ctx.fill('evenodd');
+          }
+        }
+        layer.replaceChildren(canvas);lastFrame=key;
+        const period=snowCache.date?.valid_time;
+        radarNotice=spec.badge+(typeof period==='string'?' · period ending '+period.trim():' · period end unavailable');
+        writeStatus();
+      }catch{
+        if(id!==loadId||!visible)return;
+        layer.replaceChildren();lastFrame='';wanted='';radarNotice='Snowfall analysis unavailable. Check the official source below.';writeStatus();
+      }
+    }
+    function updateProduct(){
+      const p=products[product];
+      $('.wr-eyebrow').textContent=p.eyebrow;
+      $('.wr-note').textContent=p.note;
+      const a=$('.wr-source-link');a.href=p.url;a.textContent=p.link+' ↗';
+      const key=$('.wr-layer-key');key.hidden=!p.legend;key.innerHTML=p.legend||'';
+      controls.hidden=product!=='radar'||frames.length<2;
+    }
+    function chooseProduct(key,manual){
+      if(!Object.hasOwn(products,key))return;
+      if(manual)manualProduct=true;
+      if(key===product||(!manual&&manualProduct))return;
+      product=key;picker.value=key;setPlay(false);requestCtl?.abort();clearTimeout(retryId);++loadId;
+      layer.replaceChildren();lastFrame='';wanted='';
+      updateProduct();draw();
+      if(product==='radar'&&(Date.now()-cacheAt>240000||!frames.length))refresh();
+    }
+    picker.onchange=()=>chooseProduct(picker.value,true);
     function boundCenter() {
       const size=world(z);
       center.x=clamp(center.x,view.clientWidth/2,size-view.clientWidth/2);
@@ -177,7 +299,7 @@
       pan.style.transform='';
       const k=[v.z,v.left,v.top,v.w,v.h].join('|');
       if(k!==viewKey) {
-        viewKey=k; lastFrame=''; wanted=''; radarNotice='Loading radar image…';baseNotice='';
+        viewKey=k; lastFrame=''; wanted=''; radarNotice='Loading '+products[product].label.toLowerCase()+'…';baseNotice='';
         layer.replaceChildren();frameImages.clear();renderBase(v);writeStatus();
       }
       const p=point(site.stationLat,site.stationLon,z);
@@ -195,7 +317,7 @@
     }
     function select(next) { index=clamp(next,0,frames.length-1);range.value=String(index);renderFrame(); }
     async function refresh() {
-      if(!visible) return;
+      if(!visible||product!=='radar')return;
       cacheAt=Date.now();
       requestCtl?.abort();
       const ctl=new AbortController();requestCtl=ctl;
@@ -204,7 +326,7 @@
         const res=await fetch(CATALOG,{signal:ctl.signal,cache:'no-cache'});
         if(!res.ok) throw Error('catalog unavailable');
         const next=framesOf(await res.json(),Date.now());
-        if(!visible||ctl!==requestCtl) return;
+        if(!visible||product!=='radar'||ctl!==requestCtl) return;
         if(!next.length){
           if(frames.length){setPlay(false);frames=[];index=-1;controls.hidden=true;renderFrame();}
           return;
@@ -228,9 +350,10 @@
       const changed=!site||site.lat!==latitude||site.lon!==longitude||site.station!==station||site.stationLat!==stationLat||site.stationLon!==stationLon;
       site={lat:latitude,lon:longitude,station,stationLat,stationLon};
       pin.textContent=station;
+      if(cfg?.autoProduct)chooseProduct(cfg.autoProduct,false);
       if(changed||!center) centerOnSite(); else draw();
-      if(Date.now()-cacheAt>240000||!frames.length) refresh();
-      clearInterval(refreshId);refreshId=setInterval(()=>{refresh();if(!frames.length)renderFrame();},300000);
+      if(product==='radar'&&(Date.now()-cacheAt>240000||!frames.length))refresh();
+      clearInterval(refreshId);refreshId=setInterval(()=>{if(product==='radar')refresh();if(product!=='radar'||!frames.length)renderFrame();},300000);
     }
     function close() {
       visible=false;requestCtl?.abort();clearInterval(refreshId);clearTimeout(retryId);++loadId;
@@ -304,7 +427,8 @@
     view.addEventListener('lostpointercapture',release);
     const observer=new ResizeObserver(()=>{clearTimeout(resizeId);if(visible)resizeId=setTimeout(draw,150);});
     observer.observe(view);
-    return {open,close,destroy(){close();clearTimeout(resizeId);observer.disconnect();}};
+    updateProduct();
+    return {open,close,suggest(key){if(visible)chooseProduct(key,false)},destroy(){close();clearTimeout(resizeId);observer.disconnect();}};
   }
   window.WCRadar={
     open(cfg){
@@ -313,6 +437,7 @@
       if(app?.root!==target){app?.api.destroy();app={root:target,api:mount(target)};}
       app.api.open(cfg);
     },
-    close(){app?.api.close();}
+    close(){app?.api.close();},
+    suggest(key){app?.api.suggest(key);}
   };
 })();
