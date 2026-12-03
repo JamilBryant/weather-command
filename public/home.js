@@ -51,7 +51,7 @@ function homeChart(){
       : '<span class="hour-no-time">Time unavailable</span>';
     return `<li class="hour-row" data-sky="${hourCondition(description)}">${time}<span class="hour-condition"><span class="hour-icon" aria-hidden="true">${description?(window.WCDaily?.icon(description,p.isDaytime===false)||''):''}</span><span>${esc(description||'Conditions unavailable')}</span></span><strong class="hour-value">${esc(hourValue(p,homeMetric))}</strong></li>`;
   });
-  $('hourly').innerHTML=`<ol class="hour-list" aria-label="Airport local time, ${{temp:'temperature in Fahrenheit',pop:'precipitation chance in percent',wind:'wind in miles per hour'}[homeMetric]}">${rows.slice(0,5).join('')}</ol><ol class="hour-list" id="hourlyMore" start="6"${hourlyExpanded?'':' hidden'} aria-label="Later forecast hours">${rows.slice(5).join('')}</ol>`;
+  $('hourly').innerHTML=`<ol class="hour-list" aria-label="Local time at selected location, ${{temp:'temperature in Fahrenheit',pop:'precipitation chance in percent',wind:'wind in miles per hour'}[homeMetric]}">${rows.slice(0,5).join('')}</ol><ol class="hour-list" id="hourlyMore" start="6"${hourlyExpanded?'':' hidden'} aria-label="Later forecast hours">${rows.slice(5).join('')}</ol>`;
   syncHourlyToggle();
 }
 function syncHourlyToggle(){
