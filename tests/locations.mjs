@@ -24,8 +24,7 @@ const vals=new Map(), store={getItem:key=>vals.get(key),setItem:(key,value)=>val
 remember(city,store);remember(airport,store);remember(city,store);
 assert.deepEqual(readSaved(store).map(x=>x.station),['KLUK','KCVG']);
 
-const workerFile=await readFile(new URL('../worker.js',import.meta.url),'utf8');
-const {default:worker}=await import('data:application/javascript,'+encodeURIComponent(workerFile));
+import worker from "../worker.js";
 const transport=globalThis.fetch;
 globalThis.fetch=async()=>new Response('[]',{headers:{'Content-Type':'application/json'}});
 const proxy=url=>worker.fetch(new Request('https://weather.test/api/weather?url='+encodeURIComponent(url)),{});
