@@ -5,16 +5,18 @@ assert.equal((html.match(/id="radarMap"/g)||[]).length,1);
 assert.doesNotMatch(html,/id="homeRadar"|KLVX_loop\.gif/);
 assert.match(html,/<div id="homeRadarSlot"><div id="radarSurface"><div id="radarMap"/);
 assert.match(html,/<div id="radarPageSlot"><\/div>/);
+assert.match(html,/<dialog[^>]+id="radarExpandedDialog"[\s\S]*id="closeRadarExpanded"[\s\S]*id="radarExpandedSlot"/);
+assert.match(html,/history\.pushState\(\{frocastExpandedRadar:true\}/);
 
 const entry=html.slice(html.indexOf('const pageHashes='),html.indexOf('async function weatherFetch'));
 function fixture(observerAvailable=true, available=true){
   const calls=[];
   let observe,notify;
   const pages=['home','deice-mode','radar','observations','settings'].map(id=>({id,hidden:id!=='home'}));
-  const home={},dedicated={},map={hidden:false},fallback={hidden:true},section={};
+  const home={},dedicated={},expanded={},dialog={open:false},map={hidden:false},fallback={hidden:true},section={};
   const surface={parentElement:home},widget={frame:4};
-  for(const s of [home,dedicated])s.append=e=>{assert.equal(e,surface);e.parentElement=s;};
-  const nodes={homeRadarSlot:home,radarPageSlot:dedicated,radarSurface:surface,radarMap:map,radarFallback:fallback,mapSection:section};
+  for(const s of [home,dedicated,expanded])s.append=e=>{assert.equal(e,surface);e.parentElement=s;};
+  const nodes={homeRadarSlot:home,radarPageSlot:dedicated,radarExpandedSlot:expanded,radarExpandedDialog:dialog,radarSurface:surface,radarMap:map,radarFallback:fallback,mapSection:section};
   const window={
     scrollTo(){},
     IntersectionObserver:observerAvailable?class {constructor(cb){notify=cb;}observe(el){observe=el;}}:undefined
@@ -25,7 +27,7 @@ function fixture(observerAvailable=true, available=true){
   const config={lat:38.17,lon:-85.74,station:'KSDF'};
   const api=new Function('document','window','$','config','draw','scheduleDeiceCheck',entry+';return {show,syncRadar};')(document,window,id=>nodes[id],config,()=>{},()=>{});
   const intersect=isIntersecting=>notify([{isIntersecting}]);
-  return {api,calls,observe,intersect,home,dedicated,map,fallback,section,surface,controller,window,config};
+  return {api,calls,observe,intersect,home,dedicated,expanded,dialog,map,fallback,section,surface,controller,window,config};
 }
 
 const f=fixture();
@@ -41,6 +43,14 @@ f.api.show('radar');
 assert.equal(f.calls.length,2);
 assert.equal(f.calls[1][2],f.dedicated);
 assert.equal(f.surface.parentElement,f.dedicated);
+f.dialog.open=true;
+f.api.syncRadar();
+assert.equal(f.surface.parentElement,f.expanded);
+assert.equal(f.calls.length,2); // expand moves the live map without restarting it
+f.dialog.open=false;
+f.api.syncRadar();
+assert.equal(f.surface.parentElement,f.dedicated);
+assert.equal(f.calls.length,2);
 f.intersect(false);
 assert.equal(f.calls.length,2); // a hidden homepage never stops the full tab
 f.api.show('home');
