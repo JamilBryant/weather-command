@@ -55,7 +55,7 @@
         </div>
         <div class="wr-stage">
           <div class="wr-view" role="region" aria-label="Interactive weather map. Arrow keys to pan, plus and minus to zoom." tabindex="0">
-            <div class="wr-pan"><div class="wr-base" aria-hidden="true"></div><div class="wr-layer" aria-hidden="true"></div><div class="wr-pin" aria-hidden="true"></div></div>
+            <div class="wr-pan"><div class="wr-base" aria-hidden="true"></div><div class="wr-layer" aria-hidden="true"></div><canvas class="wr-wind-canvas" aria-hidden="true" hidden></canvas><div class="wr-pin" aria-hidden="true"></div></div>
           </div>
           <div class="wr-zoom">
             <button type="button" class="wr-in" aria-label="Zoom in">+</button>
@@ -70,6 +70,7 @@
         </div>
         <div class="wr-meta">
           <p class="wr-status" role="status">Loading map…</p>
+          <div class="wr-wind-controls" hidden><button type="button" class="wr-wind-animation" disabled>Pause wind</button><span class="wr-wind-status" role="status">Loading modeled wind direction…</span></div>
           <div class="wr-layer-key" hidden></div>
           <div class="wr-links"><a class="wr-source-link" href="https://radar.weather.gov/" target="_blank" rel="noopener">Open official NWS radar ↗</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
           <div class="wr-note">Continental U.S. radar; reflectivity does not identify precipitation type or runway conditions.</div>
@@ -78,6 +79,7 @@
     const $ = s => root.querySelector(s);
     const view = $('.wr-view'), base = $('.wr-base'), pan = $('.wr-pan'), layer = $('.wr-layer'), pin = $('.wr-pin');
     const status = $('.wr-status'), range = $('.wr-range'), controls = $('.wr-controls'), play = $('.wr-play');
+    const windFlow=window.WCWindFlow?.make($('.wr-wind-canvas'),$('.wr-wind-controls'),$('.wr-wind-animation'),$('.wr-wind-status'));
     const zoomIn = $('.wr-in'), zoomOut = $('.wr-out'), picker=$('.wr-product');
     let product='radar',manualProduct=false,snowCache,snowRequest;
     let z=7, center, site, visible=false, requestCtl, viewKey='', lastFrame='', loadId=0, retryId, resizeId, refreshId, playId;
@@ -133,6 +135,7 @@
     }
     function renderFrame(v=viewport()) {
       if(!visible||!v.w||!v.h) return;
+      if(product==='wind')windFlow?.update(v);
       if(product==='futurecast'){renderFuture(v);return;}
       if(product!=='radar'){renderOverlay(v);return;}
 
@@ -363,6 +366,7 @@
       if(!Object.hasOwn(products,key))return;
       if(manual)manualProduct=true;
       if(key===product||(!manual&&manualProduct))return;
+      if(product==='wind')windFlow?.hide();
       product=key;picker.value=key;setPlay(false);requestCtl?.abort();clearTimeout(retryId);++loadId;
       layer.replaceChildren();lastFrame='';wanted='';
       updateProduct();draw();
@@ -445,7 +449,7 @@
       clearInterval(refreshId);refreshId=setInterval(()=>{if(product==='radar'){refresh();if(!frames.length)renderFrame();}else if(product==='futurecast'){refreshFuture();}else renderFrame();},300000);
     }
     function close() {
-      visible=false;requestCtl?.abort();clearInterval(refreshId);clearTimeout(retryId);++loadId;
+      visible=false;windFlow?.hide();requestCtl?.abort();clearInterval(refreshId);clearTimeout(retryId);++loadId;
       pointers.clear();gesture=null;tap=null;tapReady=false;pan.style.transform='';setPlay(false);wanted='';
     }
     zoomIn.onclick=()=>zoom(1);
