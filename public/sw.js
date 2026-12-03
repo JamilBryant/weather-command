@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-wind-28';
+const CACHE='wc-frocast-metar-temp-29';
 const ASSETS=[
   "./",
   "./index.html",
@@ -19,7 +19,7 @@ const ASSETS=[
   "./material-deice.js?v=1",
   "./material-radar-page.js?v=3",
   "./locations.js",
-  "./observations.js",
+  "./observations.js?v=metar-temp1",
   "./map-products.js?v=wind1",
   "./wind-flow.js?v=1",
   "./radar.js?v=wind1",

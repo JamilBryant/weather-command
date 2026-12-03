@@ -47,6 +47,31 @@
     return {directionDeg: wind[1] === 'VRB' ? null : +wind[1], variable: wind[1] === 'VRB', speedKt, gustKt};
   }
 
+  function parseMetarTemperatures(raw, timestampMs, station) {
+    const tokens = metarHeader(raw, timestampMs, station);
+    if (!tokens) return null;
+    const remarks = tokens.indexOf('RMK');
+    const body = tokens.slice(2, remarks < 0 ? undefined : remarks);
+    const pressure = body.findIndex(t => /^[AQ]\d{4}$/.test(t));
+    const groups = body.slice(0, pressure < 0 ? undefined : pressure)
+      .map(t => /^(M?\d{2})\/(M?\d{2}|\/\/)?$/.exec(t)).filter(Boolean);
+    if (groups.length !== 1) return null;
+    const [, air, dew] = groups[0];
+    const whole = t => t && t !== '//' ? (t.startsWith('M') ? -1 : 1) * Number(t.replace('M', '')) : null;
+    const precise = remarks < 0 ? [] : tokens.slice(remarks + 1)
+      .map(t => /^T([01])(\d{3})(?:([01])(\d{3}))?$/.exec(t)).filter(Boolean);
+    const usePrecision = (coarse, sign, digits) => {
+      if (coarse === null || digits === undefined) return coarse;
+      const c = (sign === '1' ? -1 : 1) * Number(digits) / 10;
+      return Math.abs(c - coarse) <= 0.51 ? c : coarse;
+    };
+    const [, airSign, airDigits, dewSign, dewDigits] = precise.length === 1 ? precise[0] : [];
+    return {
+      temperatureC: usePrecision(whole(air), airSign, airDigits),
+      dewpointC: usePrecision(whole(dew), dewSign, dewDigits)
+    };
+  }
+
   function altimeter(raw,timestampMs,station){
     const tokens=metarHeader(raw,timestampMs,station);
     if(!tokens)return null;
@@ -99,9 +124,14 @@
     const textDescription = typeof p.textDescription === 'string' ? p.textDescription : '';
     const weatherText = Array.isArray(p.presentWeather) ? p.presentWeather.map(x => x?.rawString || x?.weather).filter(x => typeof x === 'string' && x).join(', ') : '';
 
+    const rawTemps = parseMetarTemperatures(rawMessage, timestampMs, expectedStation || p.stationId);
+    // NOAA may omit the decoded fields even when the same bulletin reports them.
+    // Do not repair a rejected value, use a different bulletin, or use forecast air temperatures.
+    const reportedTemp = (quantity, rawC) => within(convert(quantity, tempUnits), -150, 150) ??
+      (!suspect(quantity) && quantity?.value == null && Number.isFinite(rawC) ? within(cToF(rawC), -150, 150) : null);
     return finish({
-      temperatureF: within(convert(p.temperature, tempUnits), -150, 150),
-      dewpointF: within(convert(p.dewpoint, tempUnits), -150, 150),
+      temperatureF: reportedTemp(p.temperature, rawTemps?.temperatureC),
+      dewpointF: reportedTemp(p.dewpoint, rawTemps?.dewpointC),
       humidityPct: within(convert(p.relativeHumidity, {percent:fx}), 0, 100),
       windDirectionDeg, windVariable, windSpeedKt, windGustKt, gustState,
       visibilityMi:within(convert(p.visibility, lengthMi), 0, 150), ceilingFt, ceilingState,
