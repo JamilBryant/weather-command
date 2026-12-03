@@ -1,6 +1,6 @@
 {
-  "name": "DE-ICE WEATHER COMMAND",
-  "short_name": "DE-ICE WEATHER",
+  "name": "The Frocast",
+  "short_name": "The Frocast",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#fafaf9",

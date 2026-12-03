@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const module=await readFile(new URL('../public/theme.js',import.meta.url),'utf8');
+const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
+const manifest=JSON.parse(await readFile(new URL('../public/manifest.json',import.meta.url),'utf8'));
+assert.equal(manifest.name,'The Frocast');
+assert.equal(manifest.short_name,'The Frocast');
+assert.equal(manifest.start_url,'./');
+assert.match(html,/id="appearanceMode"/);
+assert.ok(html.indexOf('<script src="theme.js">') < html.indexOf('href="dashboard.css"'));
+function setup(saved,system=true,blocked=false){
+  const palette={}, selector={}, attributes={}, media={matches:system,addEventListener(_,f){this.change=f}};
+  selector.addEventListener=(_,f)=>{selector.change=f};
+  const doc={documentElement:{dataset:palette},querySelector:()=>({setAttribute:(name,value)=>{attributes[name]=value}}),getElementById:()=>selector,addEventListener(_,f){this.ready=f}};
+  const window={matchMedia:()=>media,localStorage:{getItem(){if(blocked)throw Error();return saved},setItem(_,v){if(blocked)throw Error();saved=v}},dispatchEvent(){}};
+  new Function('window','document',module)(window,doc);doc.ready();
+  return {palette,selector,media,attributes,read:()=>saved,select(v){selector.value=v;selector.change()}};
+}
+const first=setup('no-such-theme');
+assert.equal(first.palette.theme,'light');
+first.select('dark');assert.equal(first.palette.theme,'dark');assert.equal(first.read(),'dark');
+assert.equal(first.attributes.content,'#101720');
+assert.equal(setup(first.read(),false).palette.theme,'dark');
+first.media.matches=false;first.media.change();assert.equal(first.palette.theme,'dark');
+first.select('system');assert.equal(first.palette.theme,'light');
+first.media.matches=true;first.media.change();assert.equal(first.palette.theme,'dark');
+first.select('light');first.media.change();assert.equal(first.palette.theme,'light');
+const noStorage=setup('dark',true,true);
+assert.equal(noStorage.palette.theme,'light');noStorage.select('dark');assert.equal(noStorage.palette.theme,'dark');
+console.log('Appearance: default light, saved Night mode, system behavior, blocked storage and app name passed.');
