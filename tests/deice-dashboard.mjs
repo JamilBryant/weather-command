@@ -36,7 +36,7 @@ test('route rejects broad aviation queries and other paths',async(t)=>{
 
 test('dashboard only exposes hourly/SPECI and daily history',async()=>{
   const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
-  assert.match(html,/<title>DE-ICE WEATHER COMMAND<\/title>/);
+  assert.match(html,/<title>The Frocast<\/title>/);
   assert.doesNotMatch(html,/data-i="5"|interval='5'|report_type',\s*'1'/);
   assert.match(html,/data-i="60"/);
   assert.match(html,/data-i="day"/);
@@ -45,5 +45,5 @@ test('dashboard only exposes hourly/SPECI and daily history',async()=>{
   assert.match(html,/class="deice"[\s\S]+id="frostHero"/);
   assert.match(html,/id="radarMap"/);
   const manifest=JSON.parse(await readFile(new URL('../public/manifest.json',import.meta.url),'utf8'));
-  assert.equal(manifest.name,'DE-ICE WEATHER COMMAND');
+  assert.equal(manifest.name,'The Frocast');
 });

@@ -154,3 +154,28 @@ canvas{width:100%;height:250px}
 }
 
 .hour-time-note{font-size:12px;margin:0 0 7px}
+
+/* Keep the existing light palette. Night colors are explicit and independent of weather data. */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#101720;--ink:#e6edf5;--muted:#a6b7c9;--line:#3a4a5b;
+  --tint:#1d2d3d;--accent:#86bfff;--deep:#b5d8ff;
+}
+#appearanceMode{margin:0 0 8px 8px}
+#appearanceNote{font-size:13px}
+[data-theme="dark"] input,[data-theme="dark"] select{border-color:#62778b}
+[data-theme="dark"] :is(input,select,option){background-color:var(--paper)}
+[data-theme="dark"] #status[data-observation-status="stale"],
+[data-theme="dark"] #status[data-observation-status="unavailable"],
+[data-theme="dark"] [data-observation-status="stale"],
+[data-theme="dark"] [data-observation-status="unavailable"],
+[data-theme="dark"] .planning-label{color:#ffc194}
+[data-theme="dark"] .frostLegend span:nth-child(1){color:#81d5b8}
+[data-theme="dark"] .frostLegend span:nth-child(2){color:#f2cc77}
+[data-theme="dark"] .frostLegend span:nth-child(3){color:#ffab88}
+[data-theme="dark"] .frostHour[data-level="0"] .frostBar{background:#5ab99a}
+[data-theme="dark"] .frostHour[data-level="1"] .frostBar{background:#cc9d40}
+[data-theme="dark"] .frostHour[data-level="2"] .frostBar{background:#ee8c60}
+[data-theme="dark"] .forecast-scroll svg text{fill:var(--ink)}
+[data-theme="dark"] .forecast-scroll svg path[stroke="#916440"]{stroke:var(--accent)}
+[data-theme="dark"] .forecast-scroll svg path[stroke="#ceb8a2"]{stroke:var(--line)}
