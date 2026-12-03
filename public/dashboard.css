@@ -179,3 +179,8 @@ canvas{width:100%;height:250px}
 [data-theme="dark"] .forecast-scroll svg text{fill:var(--ink)}
 [data-theme="dark"] .forecast-scroll svg path[stroke="#916440"]{stroke:var(--accent)}
 [data-theme="dark"] .forecast-scroll svg path[stroke="#ceb8a2"]{stroke:var(--line)}
+
+#placeSearch input{width:min(100%,320px)}
+#placeSearchStatus:empty,#placeResults:empty{display:none}
+.saved-place-heading{margin:16px 0 4px}
+#stationContext{font-size:13px;margin:10px 0 0}

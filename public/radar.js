@@ -59,7 +59,7 @@
           <div class="wr-zoom">
             <button type="button" class="wr-in" aria-label="Zoom in">+</button>
             <button type="button" class="wr-out" aria-label="Zoom out">−</button>
-            <button type="button" class="wr-home" aria-label="Center on selected airport" title="Center on selected airport">⌖</button>
+            <button type="button" class="wr-home" aria-label="Center on selected location" title="Center on selected location">⌖</button>
           </div>
         </div>
         <div class="wr-controls" hidden>
@@ -180,7 +180,7 @@
         viewKey=k; lastFrame=''; wanted=''; radarNotice='Loading radar image…';baseNotice='';
         layer.replaceChildren();frameImages.clear();renderBase(v);writeStatus();
       }
-      const p=point(site.lat,site.lon,z);
+      const p=point(site.stationLat,site.stationLon,z);
       pin.style.left=p.x-v.left+'px';pin.style.top=p.y-v.top+'px';
       zoomIn.disabled=z>=11;zoomOut.disabled=z<=4;
       renderFrame(v);
@@ -223,8 +223,10 @@
       const longitude=typeof cfg?.lon==='number'&&Number.isFinite(cfg.lon)?clamp(cfg.lon,-180,180):-85.73650;
       const station=String(cfg?.station || 'KSDF').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)||'KSDF';
       visible=true;
-      const changed=!site||site.lat!==latitude||site.lon!==longitude||site.station!==station;
-      site={lat:latitude,lon:longitude,station};
+      const stationLat=Number.isFinite(cfg?.stationLat)?clamp(cfg.stationLat,-84,84):latitude;
+      const stationLon=Number.isFinite(cfg?.stationLon)?clamp(cfg.stationLon,-180,180):longitude;
+      const changed=!site||site.lat!==latitude||site.lon!==longitude||site.station!==station||site.stationLat!==stationLat||site.stationLon!==stationLon;
+      site={lat:latitude,lon:longitude,station,stationLat,stationLon};
       pin.textContent=station;
       if(changed||!center) centerOnSite(); else draw();
       if(Date.now()-cacheAt>240000||!frames.length) refresh();
