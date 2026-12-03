@@ -64,4 +64,27 @@ $('hourlyToggle').onclick=()=>{
   syncHourlyToggle();
 };
 
-let extraGeneration=0;async function extras(){let id=++extraGeneration;let q=new URLSearchParams({latitude:config.lat,longitude:config.lon,timezone:'auto'});$('sunInfo').textContent=$('airInfo').textContent='Loading…';try{let d=await get('https://api.open-meteo.com/v1/forecast?'+q+'&daily=sunrise,sunset&forecast_days=1');if(id===extraGeneration)$('sunInfo').textContent='Sunrise '+(d.daily.sunrise[0].split('T')[1])+' · Sunset '+d.daily.sunset[0].split('T')[1]+' (local)'}catch{if(id===extraGeneration)$('sunInfo').textContent='Sun data unavailable'}try{let d=await get('https://air-quality-api.open-meteo.com/v1/air-quality?'+q+'&current=us_aqi');let n=d.current.us_aqi;if(id===extraGeneration)$('airInfo').textContent=n==null?'AQI unavailable':n+' AQI · '+(n<=50?'Good':n<=100?'Moderate':n<=150?'Unhealthy for sensitive groups':n<=200?'Unhealthy':n<=300?'Very unhealthy':'Hazardous')}catch{if(id===extraGeneration)$('airInfo').textContent='Air quality unavailable'}}
+let extraGeneration=0;
+async function extras(){
+  const id=++extraGeneration,place={lat:config.lat,lon:config.lon};
+  window.WCTheme?.setPlace(place);
+  const q=new URLSearchParams({latitude:place.lat,longitude:place.lon,timezone:'auto'});
+  $('sunInfo').textContent=$('airInfo').textContent='Loading…';
+  await Promise.all([
+    (async()=>{
+      try{
+        const data=await get('https://api.open-meteo.com/v1/forecast?'+q+'&daily=sunrise,sunset&forecast_days=3&timeformat=unixtime');
+        if(id!==extraGeneration)return;
+        const times=window.WCTheme?.setSolar(place,data);
+        $('sunInfo').textContent=times?'Sunrise '+times.sunrise+' · Sunset '+times.sunset+' (local)':'Sun data unavailable';
+      }catch{if(id===extraGeneration)$('sunInfo').textContent='Sun data unavailable'}
+    })(),
+    (async()=>{
+      try{
+        const data=await get('https://air-quality-api.open-meteo.com/v1/air-quality?'+q+'&current=us_aqi');
+        const n=data.current.us_aqi;
+        if(id===extraGeneration)$('airInfo').textContent=n==null?'AQI unavailable':n+' AQI · '+(n<=50?'Good':n<=100?'Moderate':n<=150?'Unhealthy for sensitive groups':n<=200?'Unhealthy':n<=300?'Very unhealthy':'Hazardous');
+      }catch{if(id===extraGeneration)$('airInfo').textContent='AQI unavailable'}
+    })()
+  ]);
+}
