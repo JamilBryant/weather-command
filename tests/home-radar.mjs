@@ -23,7 +23,7 @@ function fixture(observerAvailable=true, available=true){
   if(available)window.WCRadar=controller;
   const document={querySelectorAll(q){return q==='main>div[id]'?pages:[];}};
   const config={lat:38.17,lon:-85.74,station:'KSDF'};
-  const api=new Function('document','window','$','config','draw',entry+';return {show,syncRadar};')(document,window,id=>nodes[id],config,()=>{});
+  const api=new Function('document','window','$','config','draw','scheduleDeiceCheck',entry+';return {show,syncRadar};')(document,window,id=>nodes[id],config,()=>{},()=>{});
   const intersect=isIntersecting=>notify([{isIntersecting}]);
   return {api,calls,observe,intersect,home,dedicated,map,fallback,section,surface,controller,window,config};
 }

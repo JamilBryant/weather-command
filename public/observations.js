@@ -47,6 +47,14 @@
     return {directionDeg: wind[1] === 'VRB' ? null : +wind[1], variable: wind[1] === 'VRB', speedKt, gustKt};
   }
 
+  function altimeter(raw,timestampMs,station){
+    const tokens=metarHeader(raw,timestampMs,station);
+    if(!tokens)return null;
+    const body=tokens.slice(2,tokens.includes('RMK')?tokens.indexOf('RMK'):undefined);
+    const group=body.find(t=>/^A\d{4}$/.test(t));
+    return group?within(Number(group.slice(1))/100,20,35):null;
+  }
+
   function finish(values, timestampMs, nowMs, source) {
     const candidateAge = (nowMs - timestampMs) / 60000;
     const validTime = Number.isFinite(timestampMs) && Number.isFinite(nowMs) && candidateAge >= -5;
@@ -57,7 +65,7 @@
       ...(validTime ? values : {
         temperatureF:null, dewpointF:null, humidityPct:null, windDirectionDeg:null, windVariable:false,
         windSpeedKt:null, windGustKt:null, gustState:'unavailable', visibilityMi:null,
-        ceilingFt:null, ceilingState:'unavailable', textDescription:'', weatherText:'', rawMessage:''
+        ceilingFt:null, ceilingState:'unavailable', altimeterInHg:null, textDescription:'', weatherText:'', rawMessage:''
       }),
       status: !validTime ? 'unavailable' : ageMinutes > MAX_AGE_MINUTES ? 'stale' : 'fresh',
       timestampMs: validTime ? timestampMs : null, ageMinutes, source
@@ -97,7 +105,7 @@
       humidityPct: within(convert(p.relativeHumidity, {percent:fx}), 0, 100),
       windDirectionDeg, windVariable, windSpeedKt, windGustKt, gustState,
       visibilityMi:within(convert(p.visibility, lengthMi), 0, 150), ceilingFt, ceilingState,
-      textDescription, weatherText, rawMessage
+      textDescription, weatherText, rawMessage, altimeterInHg:altimeter(rawMessage,timestampMs,expectedStation)
     }, timestampMs, nowMs, 'NWS');
   }
 
@@ -150,6 +158,10 @@
     const result = metar && (fromNWS.timestampMs === null || metar.timestampMs > fromNWS.timestampMs ||
       (metar.timestampMs === fromNWS.timestampMs && correction))
       ? normalizeAWC(metar, nowMs, station) : fromNWS;
+    return retainNewer(result,previous,nowMs);
+  }
+
+  function retainNewer(result,previous,nowMs){
     if (previous?.timestampMs != null && (result.timestampMs === null || previous.timestampMs > result.timestampMs ||
       (previous.timestampMs===result.timestampMs && /\bCOR\b/.test(previous.rawMessage) && !/\bCOR\b/.test(result.rawMessage)))) {
       const ageMinutes = Math.max(0,(nowMs-previous.timestampMs)/60000);
@@ -158,5 +170,25 @@
     return result;
   }
 
-  root.WCObservations = Object.freeze({normalize, parseMetarWind, latestMetar, chooseObservation, MAX_AGE_MINUTES});
+  function chooseMetar(nws,rows,nowMs=Date.now(),station='',previous=null){
+    const fromNWS=normalize(nws,nowMs,station);
+    const nwsValid=fromNWS.timestampMs!==null&&!!metarHeader(fromNWS.rawMessage,fromNWS.timestampMs,station);
+    const awc=metarCandidate(rows,nowMs,station);
+    const nwsCorrection=nwsValid&&/\bCOR\b/.test(fromNWS.rawMessage.split(' RMK ')[0]);
+    const awcCorrection=awc&&/\bCOR\b/.test(awc.rawMessage.split(' RMK ')[0]);
+    // Deice displays one validated bulletin. A timestamp-only NWS observation
+    // cannot replace a complete AWC METAR, even if it is newer.
+    const result=awc&&(!nwsValid||awc.timestampMs>fromNWS.timestampMs||
+      (awc.timestampMs===fromNWS.timestampMs&&(!nwsCorrection||awcCorrection)))?
+      normalizeAWC(awc,nowMs,station):nwsValid?fromNWS:normalize(null,nowMs,station);
+    return retainNewer(result,previous,nowMs);
+  }
+
+  function derivedHumidity(tempF,dewF){
+    if(!Number.isFinite(tempF)||!Number.isFinite(dewF)||dewF>tempF+1)return null;
+    const exponent=f=>{const t=(f-32)*5/9;return 17.625*t/(243.04+t);};
+    return Math.min(100,Math.round(100*Math.exp(exponent(dewF)-exponent(tempF))));
+  }
+
+  root.WCObservations = Object.freeze({normalize, parseMetarWind, latestMetar, chooseObservation, chooseMetar, derivedHumidity, MAX_AGE_MINUTES});
 })(typeof window === 'undefined' ? globalThis : window);
