@@ -21,10 +21,11 @@ button:hover{background:var(--tint)}
 button.active{color:var(--deep);border-color:var(--accent);background:var(--tint)}
 :where(button,input,select,a,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 input[type=checkbox]{min-height:auto;accent-color:var(--accent)}
-main>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 0 6px}
-.brand{min-width:0}
-.station-chip{border:0;border-radius:0;display:flex;align-items:center;gap:.45em;padding:4px 5px;margin-left:-5px;color:var(--accent);text-align:left;line-height:1.2}
-#location{overflow-wrap:anywhere}
+main>header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;align-items:center;gap:2px 20px;padding:14px 0 8px}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.station-chip{justify-self:end;min-width:0;max-width:min(100%,34ch);border:0;display:flex;align-items:center;gap:8px;padding:4px 5px;color:var(--accent);line-height:1.2;font-size:14px}
+#location{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.location-caret{width:6px;height:6px;flex:0 0 6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 .refresh{white-space:nowrap;display:inline-flex;align-items:center;gap:7px;color:var(--accent);border:0;padding-inline:10px}
 .refresh span[aria-hidden]{font-size:22px;line-height:1}
 nav{display:flex;align-items:center;gap:clamp(2px,2vw,22px);position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--line)}
@@ -144,7 +145,10 @@ canvas{width:100%;height:250px}
   .refresh-label{display:none}
   nav{gap:1px}
   nav button{flex:1;padding-inline:4px;font-size:13px}
-  main>header{padding-top:12px}
+  main>header{padding:9px 0 3px;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand refresh" "location location";gap:0 4px}
+  main>header .brand{grid-area:brand}
+  main>header .refresh{grid-area:refresh;min-width:44px;justify-content:center}
+  main>header .station-chip{grid-area:location;justify-self:start;margin-left:-5px}
 }
 @media(max-width:380px){
   .metrics{column-gap:12px}
@@ -185,7 +189,6 @@ canvas{width:100%;height:250px}
 .saved-place-heading{margin:16px 0 4px}
 #stationContext{font-size:13px;margin:10px 0 0}
 
-.brand{display:flex;align-items:center;gap:11px}
 .brand-mark{display:block;flex:none;border-radius:21%}
-.brand-copy{min-width:0}
+.brand h1{margin:0}
 [data-theme="dark"] .brand-mark{outline:1px solid #3a4a5b;outline-offset:1px}
