@@ -222,19 +222,33 @@ function homeChart(){
 }
 
 let extraGeneration=0;
+let skyPlace='',skyZone;
+function renderSkyForZone(place,zone){
+  if(!zone)return;
+  if(window.WCSky?.render($('sunMoon'),place,zone))skyZone=zone;
+}
+
 async function extras(){
   const id=++extraGeneration,place={lat:config.lat,lon:config.lon};
   window.WCTheme?.setPlace(place);
   const q=new URLSearchParams({latitude:place.lat,longitude:place.lon,timezone:'auto'});
-  $('sunInfo').textContent=$('airInfo').textContent='Loading…';
+  const key=place.lat+':'+place.lon;
+  if(key!==skyPlace){
+    skyPlace=key;
+    skyZone=config.timeZone||(config.station==='KSDF'&&config.kind!=='custom'?'America/Kentucky/Louisville':null);
+  }
+  if(skyZone)renderSkyForZone(place,skyZone);
+  else window.WCSky?.clear($('sunMoon'));
+  $('airInfo').textContent='Loading…';
   await Promise.all([
     (async()=>{
       try{
         const data=await get('https://api.open-meteo.com/v1/forecast?'+q+'&daily=sunrise,sunset&forecast_days=3&timeformat=unixtime');
         if(id!==extraGeneration)return;
-        const times=window.WCTheme?.setSolar(place,data);
-        $('sunInfo').textContent=times?'Sunrise '+times.sunrise+' · Sunset '+times.sunset+' (local)':'Sun data unavailable';
-      }catch{if(id===extraGeneration)$('sunInfo').textContent='Sun data unavailable'}
+        window.WCTheme?.setSolar(place,data);
+        if(data?.timezone)renderSkyForZone(place,data.timezone);
+        else if(!skyZone)window.WCSky?.clear($('sunMoon'),'Local time zone is unavailable.');
+      }catch{if(id===extraGeneration&&!skyZone)window.WCSky?.clear($('sunMoon'),'Local time zone is unavailable.')}
     })(),
     (async()=>{
       try{
