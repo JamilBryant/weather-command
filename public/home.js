@@ -1,4 +1,4 @@
-let homeMetric='temp', nwsZone, hourlyExpanded=false;
+let homeMetric='temp', nwsZone;
 const hourlyTabs=[...document.querySelectorAll('#homeTabs button')];
 function syncHourlyTabs(){
   hourlyTabs.forEach(tab=>{
@@ -7,7 +7,7 @@ function syncHourlyTabs(){
     tab.setAttribute('aria-pressed',String(active));
   });
 }
-hourlyTabs.forEach(tab=>tab.onclick=()=>{homeMetric=tab.dataset.m;syncHourlyTabs();homeChart()});
+hourlyTabs.forEach(tab=>tab.onclick=()=>{homeMetric=tab.dataset.m;syncHourlyTabs();updateHourlyValues()});
 syncHourlyTabs();
 
 function hourCondition(text){
@@ -38,31 +38,69 @@ function hourTime(p,zone){
   try{return new Intl.DateTimeFormat('en-US',{timeZone:zone||'UTC',hour:'numeric'}).format(date)}
   catch{return new Intl.DateTimeFormat('en-US',{timeZone:'UTC',hour:'numeric'}).format(date)}
 }
+const hourStrip=$('hourly'), hourControls=$('hourScrollControls');
+const hourLabels={temp:'temperature in Fahrenheit',pop:'precipitation chance in percent',wind:'wind in miles per hour'};
+let renderedHours=[];
+function updateHourlyValues(){
+  if(!renderedHours.length)return;
+  const list=hourStrip.querySelector('.hour-list');
+  list.setAttribute('aria-label','Forecast: '+hourLabels[homeMetric]);
+  list.querySelectorAll('.hour-value').forEach((value,index)=>{value.textContent=hourValue(renderedHours[index],homeMetric)});
+}
+const hourPrev=$('hourPrev'), hourNext=$('hourNext');
+function syncHourlyScroll(){
+  const remaining=hourStrip.scrollWidth-hourStrip.clientWidth-hourStrip.scrollLeft;
+  hourControls.hidden=!hourStrip.clientWidth || hourStrip.scrollWidth-hourStrip.clientWidth<=2;
+  hourPrev.setAttribute('aria-disabled',String(hourStrip.scrollLeft<=2));
+  hourNext.setAttribute('aria-disabled',String(remaining<=2));
+}
+function scrollHours(direction){
+  if((direction<0?hourPrev:hourNext).getAttribute('aria-disabled')==='true')return;
+  hourStrip.scrollBy({left:direction*Math.floor(hourStrip.clientWidth*.8),
+    behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?'instant':'smooth'});
+}
+hourPrev.onclick=()=>scrollHours(-1);
+hourNext.onclick=()=>scrollHours(1);
+hourStrip.addEventListener('scroll',syncHourlyScroll,{passive:true});
+window.addEventListener('resize',syncHourlyScroll);
+if(window.ResizeObserver)new window.ResizeObserver(syncHourlyScroll).observe(hourStrip);
+
+function resetHourlyStrip(){
+  renderedHours=[];
+  hourStrip.scrollLeft=0;
+  hourStrip.removeAttribute('tabindex');
+  hourControls.hidden=true;
+}
+function hourDay(p,zone){
+  const stamp=Date.parse(p.startTime);
+  if(!Number.isFinite(stamp))return '';
+  const format=timeZone=>new Intl.DateTimeFormat('en-US',{timeZone,weekday:'short',month:'short',day:'numeric'}).format(stamp);
+  try{return format(zone||'UTC')}catch{return format('UTC')}
+}
 function homeChart(){
   const hours=Array.isArray(nwsHours)?nwsHours.filter(p=>p&&(!Number.isFinite(Date.parse(p.endTime))||Date.parse(p.endTime)>Date.now())).slice(0,24):[];
-  const toggle=$('hourlyToggle');
-  toggle.hidden=hours.length<=5;
-  $('hourly').textContent='';
-  if(!hours.length){$('hourly').textContent='Hourly forecast unavailable.';return}
+  if(!hours.length){
+    hourStrip.textContent='Hourly forecast unavailable.';
+    resetHourlyStrip();
+    return;
+  }
+  const lastScroll=hourStrip.scrollLeft;
+  renderedHours=hours;
+  let lastDay='';
   const rows=hours.map(p=>{
     const description=typeof p.shortForecast==='string'?p.shortForecast.trim():'';
     const time=p.startTime&&Number.isFinite(Date.parse(p.startTime))
       ? `<time datetime="${esc(p.startTime)}">${esc(hourTime(p,nwsZone))}</time>`
-      : '<span class="hour-no-time">Time unavailable</span>';
-    return `<li class="hour-row" data-sky="${hourCondition(description)}">${time}<span class="hour-condition"><span class="hour-icon" aria-hidden="true">${description?(window.WCDaily?.icon(description,p.isDaytime===false)||''):''}</span><span>${esc(description||'Conditions unavailable')}</span></span><strong class="hour-value">${esc(hourValue(p,homeMetric))}</strong></li>`;
+      : '<span class="hour-no-time">Unknown time</span>';
+    const day=hourDay(p,nwsZone), newDay=day&&day!==lastDay;
+    if(day)lastDay=day;
+    return `<li class="hour-cell" data-sky="${hourCondition(description)}">${newDay?`<span class="hour-date">${esc(day)}</span>`:'<span class="hour-date" aria-hidden="true"></span>'}${time}<span class="hour-icon" aria-hidden="true">${description?(window.WCDaily?.icon(description,p.isDaytime===false)||''):''}</span><strong class="hour-value">${esc(hourValue(p,homeMetric))}</strong><span class="hour-condition">${esc(description||'Conditions unavailable')}</span></li>`;
   });
-  $('hourly').innerHTML=`<ol class="hour-list" aria-label="Local time at selected location, ${{temp:'temperature in Fahrenheit',pop:'precipitation chance in percent',wind:'wind in miles per hour'}[homeMetric]}">${rows.slice(0,5).join('')}</ol><ol class="hour-list" id="hourlyMore" start="6"${hourlyExpanded?'':' hidden'} aria-label="Later forecast hours">${rows.slice(5).join('')}</ol>`;
-  syncHourlyToggle();
+  hourStrip.innerHTML=`<ol class="hour-list" role="list" aria-label="Forecast: ${hourLabels[homeMetric]}">${rows.join('')}</ol>`;
+  hourStrip.setAttribute('tabindex','0');
+  hourStrip.scrollLeft=lastScroll;
+  syncHourlyScroll();
 }
-function syncHourlyToggle(){
-  $('hourlyToggle').setAttribute('aria-expanded',String(hourlyExpanded));
-  $('hourlyToggle').textContent=hourlyExpanded?'Show fewer hours':'Show all hours';
-}
-$('hourlyToggle').onclick=()=>{
-  hourlyExpanded=!hourlyExpanded;
-  if($('hourlyMore'))$('hourlyMore').hidden=!hourlyExpanded;
-  syncHourlyToggle();
-};
 
 let extraGeneration=0;
 async function extras(){
