@@ -68,3 +68,11 @@
 [data-theme="dark"] #radarMap a{color:var(--accent)}
 [data-theme="dark"] #radarMap :is(button,input,a):focus-visible{outline-color:var(--accent)}
 [data-theme="dark"] #radarMap .wr-controls button:first-child{color:#101720}
+
+/* Tie the light and night controls to the same cool accent family. */
+#radarMap a{color:var(--accent)}
+#radarMap :is(button,input,a):focus-visible{outline-color:var(--accent)}
+#radarMap button:not(:disabled):hover,#radarMap button[aria-pressed="true"]{border-color:var(--accent)}
+.wr-range-label input{accent-color:var(--accent)}
+[data-theme="light"] .wr-pin{background:var(--accent);border-color:#f5f9ff;color:#fff;box-shadow:0 2px 8px #1837534d}
+[data-theme="light"] .wr-pin::before{background:#b4dcff}
