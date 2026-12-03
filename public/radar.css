@@ -57,10 +57,10 @@
 .wr-meta{padding-top:2px}
 .wr-bar strong{display:none}
 
-/* Dim the street map only, not the NOAA reflectivity overlay or its precipitation colors. */
+/* Keep a low-glare, light street map at night so streets and labels remain readable. */
 [data-theme="dark"] #radarMap{color-scheme:dark}
-[data-theme="dark"] .wr-view{background:#202f3e}
-[data-theme="dark"] .wr-base{filter:invert(.91) hue-rotate(184deg) saturate(.55) brightness(.86) contrast(.88)}
+[data-theme="dark"] .wr-view{background:#bcc5ce}
+[data-theme="dark"] .wr-base{filter:saturate(.48) brightness(.86) contrast(1.10)}
 [data-theme="dark"] .wr-pin{background:#8cc5ff;color:#101720;border-color:#101720;box-shadow:0 2px 8px #000a}
 [data-theme="dark"] .wr-pin::before{background:#224664}
 [data-theme="dark"] .wr-range-label input{accent-color:var(--accent)}
