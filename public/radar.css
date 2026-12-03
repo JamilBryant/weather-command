@@ -89,3 +89,25 @@
 .wr-layer img.wr-forecast-tile{position:absolute;image-rendering:auto}
 .wr-layer-key img{max-width:min(100%,300px);height:auto;display:block;background:#fff;border-radius:6px}
 .wr-layer canvas{display:block;width:100%;height:100%}
+
+.radar-tab-heading{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:10px}
+.radar-tab-heading h2{margin:0}
+.radar-tab-heading button,.radar-expanded-header button{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--accent)}
+.radar-tab-heading button svg,.radar-expanded-header button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html.radar-full-open{overflow:hidden}
+.radar-expanded{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;border:0;padding:0;background:var(--paper);color:var(--ink);overflow:hidden}
+.radar-expanded[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.radar-expanded::backdrop{background:var(--paper)}
+.radar-expanded-header{display:flex;align-items:center;gap:11px;padding:calc(6px + env(safe-area-inset-top,0px)) max(12px, env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+.radar-expanded-header h2{font-size:clamp(26px,4vw,34px);margin:0}
+.radar-expanded-header button{width:44px;height:44px;padding:0;border-radius:50%;background:var(--tint)}
+#radarExpandedSlot{min-height:0;overflow:hidden}
+#radarExpandedSlot #radarSurface,#radarExpandedSlot #radarMap{height:100%;min-height:0}
+#radarExpandedSlot .wr-shell{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-height:0}
+#radarExpandedSlot .wr-bar{grid-row:1;padding:5px clamp(10px,2vw,22px);border-bottom:1px solid var(--line)}
+#radarExpandedSlot .wr-stage{grid-row:2;border:0;border-radius:0;min-height:0;height:100%}
+#radarExpandedSlot .wr-view{height:100%}
+#radarExpandedSlot .wr-controls{grid-row:3;padding:5px clamp(10px,2vw,22px);border-top:1px solid var(--line)}
+#radarExpandedSlot .wr-meta{grid-row:4;padding:3px clamp(10px,2vw,22px) calc(8px + env(safe-area-inset-bottom,0px))}
+#radarExpandedSlot .wr-zoom{right:max(10px,env(safe-area-inset-right,0px))}
+@media(max-width:400px){#radarExpandedSlot .wr-picker{width:auto}}

@@ -83,7 +83,7 @@
     let z=7, center, site, visible=false, requestCtl, viewKey='', lastFrame='', loadId=0, retryId, resizeId, refreshId, playId;
     let frames=[], index=-1, cacheAt=0, playing=false, tileGeneration=0, baseNotice='', radarNotice='', wanted='';
     const tiles=new Map(), pointers=new Map(), frameImages=new Map();
-    let gesture;
+    let gesture,tap,tapReady=false;
     const viewport = () => {
       const w=view.clientWidth,h=view.clientHeight;
       return {w,h,z,left:Math.floor(center.x-w/2),top:Math.floor(center.y-h/2)};
@@ -357,7 +357,7 @@
     }
     function close() {
       visible=false;requestCtl?.abort();clearInterval(refreshId);clearTimeout(retryId);++loadId;
-      pointers.clear();gesture=null;pan.style.transform='';setPlay(false);wanted='';
+      pointers.clear();gesture=null;tap=null;tapReady=false;pan.style.transform='';setPlay(false);wanted='';
     }
     zoomIn.onclick=()=>zoom(1);
     zoomOut.onclick=()=>zoom(-1);
@@ -406,12 +406,15 @@
     }
     view.addEventListener('pointerdown',e=>{
       if((e.pointerType==='mouse'&&e.button!==0)||pointers.size>=2) return;
-      if(pointers.size) finishGesture(false);
+      tapReady=false;
+      if(pointers.size){finishGesture(false);tap=null;}
+      else tap={id:e.pointerId,x:e.clientX,y:e.clientY,at:Date.now()};
       view.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});beginGesture();
     });
     view.addEventListener('pointermove',e=>{
       if(!pointers.has(e.pointerId)) return;
+      if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>9)tap=null;
       pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});gesture.last=gesturePoint();
       const {start,last}=gesture,q=start.d&&last.d?clamp(last.d/start.d,.5,2.4):1;
       const rect=view.getBoundingClientRect();
@@ -420,8 +423,18 @@
     });
     const release=e=>{
       if(!pointers.has(e.pointerId)) return;
+      const wasTap=e.type==='pointerup'&&pointers.size===1&&tap?.id===e.pointerId&&Date.now()-tap.at<550&&
+        Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<=9;
+      tap=null;
       finishGesture(e.type==='pointerup');pointers.delete(e.pointerId);beginGesture();
+      tapReady=wasTap;
     };
+    view.addEventListener('click',event=>{
+      if(!tapReady)return;
+      tapReady=false;
+      event.preventDefault();
+      window.dispatchEvent(new CustomEvent('frocast-map-tap',{detail:{view}}));
+    });
     view.addEventListener('pointerup',release);
     view.addEventListener('pointercancel',release);
     view.addEventListener('lostpointercapture',release);
