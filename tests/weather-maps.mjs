@@ -31,7 +31,7 @@ assert.equal(suggestProduct([freezing],hour+6*3600000),'radar');
 
 assert.deepEqual(forecastTiles('unsupported',view,hour),[]);
 const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
-assert.match(html,/map-products\.js(?:\?[^"]+)?"><\/script><script src="radar\.js(?:\?[^"]+)?"/);
+assert.match(html,/map-products\.js(?:\?[^"]+)?"><\/script>(?:<script src="wind-flow\.js(?:\?[^"]+)?"><\/script>)?<script src="radar\.js(?:\?[^"]+)?"/);
 const styles=await readFile(new URL('../public/dashboard.css',import.meta.url),'utf8');
 assert.ok(styles.indexOf('.weather-nav{position:fixed;')<styles.indexOf('@media(max-width:760px)'));
 console.log('Weather Maps: correct provider, tile overzoom, forecast timestamp, NOAA WMS and totals, desktop pill styles.');

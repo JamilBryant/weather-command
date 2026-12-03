@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="material-radar.css?v=2">
   <link rel="stylesheet" href="editorial.css?v=afro4">
   <link rel="stylesheet" href="editorial-inner-type.css?v=1">
-  <link rel="stylesheet" href="radar-screen.css?v=2">
+  <link rel="stylesheet" href="radar-screen.css?v=3">
   <script src="editorial.js" defer></script>
   <script src="radar-screen.js?v=2" defer></script>
   <script src="material-deice.js?v=1" defer></script>
@@ -118,7 +118,7 @@
   </div>
   <details class="radar-page-sources radar-screen-sources"><summary>More weather sources</summary><div class="radar-page-source-links"><a href="https://www.tropicaltidbits.com/analysis/models/?model=hrrr">HRRR model viewer</a><a href="https://www.pivotalweather.com/model.php">Forecast models</a><a href="https://www.star.nesdis.noaa.gov/GOES/">GOES satellite</a><a href="https://www.spc.noaa.gov/">SPC outlooks</a><a href="https://www.kymesonet.org/">Kentucky Mesonet</a></div></details>
 </dialog>
-<script src="locations.js"></script><script src="observations.js"></script><script src="map-products.js?v=future2"></script><script src="radar.js?v=future2"></script><script src="daily.js"></script><script>
+<script src="locations.js"></script><script src="observations.js"></script><script src="map-products.js?v=wind1"></script><script src="wind-flow.js?v=1"></script><script src="radar.js?v=wind1"></script><script src="daily.js"></script><script>
 const $=id=>document.getElementById(id), esc=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), val=x=>x==null||x===''||x==='M'||!Number.isFinite(+x)?null:+x, fmt=(x,s='')=>x==null?'—':Math.round(x)+s, f=x=>x==null?null:x*9/5+32;let config={name:'Louisville, KY',lat:38.17406,lon:-85.7365,station:'KSDF'},interval='60',rows=[],generation=0;try{config=window.WCLocations.validSaved(JSON.parse(localStorage.getItem('wc3')||'null'))||config}catch{};const pageHashes={home:'', 'deice-mode':'#deice-mode',radar:'#radar',observations:'#history',settings:'#settings',airport:'#airport'};
 function pageFromURL(){return Object.keys(pageHashes).find(page=>pageHashes[page]===window.location.hash)||'home'}
 function show(p,fromURL=false){
