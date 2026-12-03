@@ -1,0 +1,103 @@
+/* Forecast Desk inner pages: match the editorial hierarchy without enlarging dense telemetry. */
+:root[data-material] main > :is(#deice-mode,#radar,#observations,#airport,#settings) {
+  --desk-inner-title: clamp(31px, 5vw, 46px);
+  --desk-inner-subtitle: clamp(24px, 3.65vw, 32px);
+  --desk-inner-data: "DM Sans",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+:root[data-material] main :is(#deice-mode #deiceModeTitle,#radar #radarPageTitle,#observations h2,#airport h2,#settings h2) {
+  font:550 var(--desk-inner-title)/1.03 var(--head);
+  letter-spacing:-.039em;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+:root[data-material] main #deice-mode .deice-mode-grid h3,
+:root[data-material] main #settings .saved-place-heading {
+  font:600 var(--desk-inner-subtitle)/1.06 var(--head);
+  letter-spacing:-.028em;
+}
+:root[data-material] main #deice-mode #frostTitle {
+  font:600 clamp(28px,4.5vw,39px)/1.03 var(--head);
+  letter-spacing:-.035em;
+  text-wrap:pretty;
+}
+#deice-mode .m3-deice-glance b,
+#airport #airportMetrics b {
+  font:650 clamp(16px,2.4vw,21px)/1.22 var(--desk-inner-data);
+  letter-spacing:-.015em;
+}
+#deice-mode .m3-deice-glance small,
+#airport #airportMetrics small {
+  font-size:12px;
+  line-height:1.3;
+}
+#deice-mode .deice-mode-intro>p,
+#deice-mode #frostWindow {
+  font-size:14px;
+  line-height:1.42;
+}
+:root[data-material] main #deice-mode .planning-label,
+#deice-mode .m3-deice-notice small,
+#deice-mode #frostHero .frost-detail>small {
+  font-size:12px;
+  line-height:1.43;
+}
+#deice-mode #deiceStamp {
+  font-size:clamp(12px,1.35vw,14px);
+}
+#deice-mode :is(.m3-deice-disclosure,#frostHero .frost-detail)>summary,
+#deice-mode #frostHero .frost-detail details>summary,
+#airport #taf,
+#observations #official,
+#settings summary {
+  font-weight:700;
+  font-size:14px;
+  line-height:1.32;
+}
+#deice-mode #details small,
+#deice-mode .m3-deice-detail-content :is(#deiceLastChecked,#deiceNote),
+#deice-mode #frostHero :is(#frostStamp,#frostDrivers,#frostSelected) {
+  font-size:12px;
+}
+#deice-mode #details b {
+  font-size:14px;
+}
+#deice-mode .m3-deice-detail-content .controls button {
+  font-size:13px;
+}
+#deice-mode .m3-deice-detail-content .deice-raw pre,
+#airport #metar {
+  font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;
+  overflow-wrap:anywhere;
+}
+#airport :is(#airportStatus,#metarStamp),
+#observations :is(#obsSource,#historyZone,#historyStatus),
+#settings :is(#appearanceNote,#placeSearchStatus) {
+  font-size:13px;
+  line-height:1.42;
+}
+#observations #records {
+  font-size:clamp(12px,1.3vw,14px);
+  font-variant-numeric:tabular-nums;
+}
+#settings :is(label,button,select,input) {
+  font-size:15px;
+}
+#settings :is(input,select) {
+  font-size:16px;
+}
+:root[data-material] #radar .radar-page-place {
+  font-size:clamp(12px,1.7vw,14px);
+}
+:root[data-material] #radar .radar-page-sources summary,
+:root[data-material] #radar .radar-page-source-links a {
+  font-size:14px;
+}
+#radarExpandedTitle {
+  font:550 clamp(23px,3.5vw,34px)/1.04 var(--head);
+  letter-spacing:-.037em;
+  overflow-wrap:anywhere;
+}
+:root[data-material] :is(#radar,#radarExpandedDialog) #radarMap .wr-identity strong {
+  font-size:clamp(14px,1.8vw,17px);
+}

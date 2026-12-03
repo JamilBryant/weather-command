@@ -1,1 +1,37 @@
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open('wc-frocast-full-map-24').then(c=>c.addAll(['./','./index.html','./manifest.json','./theme.js','./locations.js','./icon.svg','./compare.js','./home.js','./sun-moon.js','./vendor/astronomy-engine-2.1.19.min.js','./dashboard.css','./radar.css','./radar.js','./map-products.js','./observations.js','./daily.js','./fonts/markazi-text-latin.woff2','./fonts/lato-regular-latin.woff2','./fonts/lato-bold-latin.woff2'])))});self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('wc')&&k!=='wc-frocast-full-map-24').map(k=>caches.delete(k))))])));self.addEventListener('fetch',e=>{let u=new URL(e.request.url);if(u.origin===self.location.origin&&!u.pathname.startsWith('/api/'))e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
+const CACHE='wc-frocast-editorial-25';
+const ASSETS=[
+  "./",
+  "./index.html",
+  "./icon.svg",
+  "./manifest.json",
+  "./theme.js",
+  "./icon.svg?v=afro3",
+  "./dashboard.css",
+  "./radar.css",
+  "./editorial-foundation.css",
+  "./material-deice.css?v=1",
+  "./material-radar.css?v=2",
+  "./editorial.css?v=afro4",
+  "./editorial-inner-type.css?v=1",
+  "./radar-screen.css?v=1",
+  "./editorial.js",
+  "./radar-screen.js?v=1",
+  "./material-deice.js?v=1",
+  "./material-radar-page.js?v=2",
+  "./locations.js",
+  "./observations.js",
+  "./map-products.js",
+  "./radar.js",
+  "./daily.js",
+  "./compare.js",
+  "./vendor/astronomy-engine-2.1.19.min.js",
+  "./sun-moon.js",
+  "./home.js?v=hourly2",
+  "./fonts/lato-bold-latin.woff2",
+  "./fonts/lato-regular-latin.woff2",
+  "./fonts/markazi-text-latin.woff2",
+  "./fonts/newsreader-latin.woff2"
+];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)))});
+self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('wc')&&k!==CACHE).map(k=>caches.delete(k))))])));
+self.addEventListener('fetch',e=>{let u=new URL(e.request.url);if(e.request.method==='GET'&&u.origin===self.location.origin&&!u.pathname.startsWith('/api/'))e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
