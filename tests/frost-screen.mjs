@@ -79,7 +79,12 @@ return (async()=>{
   if(!getNode('frostStrip').innerHTML.includes('data-level="null"')) throw Error('unassessed rows not rendered');
   frostRange=72;frostRender();
   if(!getNode('frostDrivers').textContent.includes('1 of 72 hours')) throw Error('72-hour range not rendered');
+  if((getNode('frostStrip').innerHTML.match(/class="frostHour"/g)||[]).length!==6) throw Error('more than six hours displayed');
+  frostPage=11;frostRender();
+  if(!getNode('frostStrip').innerHTML.includes('data-hour="71"')||!getNode('frostNext').disabled) throw Error('72-hour final page unavailable');
+  if(!getNode('frostPageLabel').textContent.includes('67–72 of 72')) throw Error('page position missing');
   offline=true;await frostLoad();
+  if(!getNode('frostPager').hidden||!getNode('frostAirLow').hidden) throw Error('stale forecast UI after failed refresh');
   if(getNode('frostTitle').textContent!=='Outlook unavailable') throw Error('upstream failure not surfaced');
   return ['fixture renders missing and icing hours in both horizons','upstream failure clears the forecast'];
 })();`;

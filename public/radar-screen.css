@@ -117,3 +117,27 @@
 #radarMap .wr-wind-controls button{min-height:40px;padding:4px 9px;border:var(--rd-border);border-radius:8px;background:var(--surface);color:var(--ink);font-size:12px}
 #radarMap .wr-wind-controls button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 #radarMap .wr-wind-status{font-size:11px;color:var(--muted)}
+
+/* Keep the map visible. Only the observation, frame status and attribution stay open. */
+:root[data-material] #radarExpandedSlot #radarMap .wr-meta{
+ padding:4px 7px;max-width:460px;border-radius:12px
+}
+#radarExpandedSlot .wr-screen-footer{display:block}
+#radarMap #radarMetarToggle{min-height:44px;padding:3px 7px;gap:7px}
+#radarMap .radar-screen-location b{font-size:clamp(26px,6vw,34px)}
+#radarMap .radar-screen-location strong{font-size:13px}
+#radarMap .radar-screen-location small{font-size:10px}
+#radarMap .wr-screen-information{
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;
+  gap:0 6px;min-width:0
+}
+:root[data-material] #radarExpandedSlot #radarMap .wr-screen-information .wr-status{
+  grid-column:1;grid-row:1;margin:3px 0 0;padding:2px 4px;font-size:11px
+}
+#radarMap .wr-screen-credit{grid-column:1;grid-row:2;padding:0 4px 2px;color:var(--muted);font-size:10px;line-height:1.15}
+#radarMap .wr-screen-credit a{display:inline-block;color:var(--deep)}
+:root[data-material] #radarMap .radar-screen-sources{grid-row:1/3;grid-column:2;min-width:0;margin:0}
+:root[data-material] #radarMap .radar-screen-sources summary{min-height:44px;padding:2px 6px;font-size:11px;justify-content:flex-end}
+:root[data-material] #radarMap .radar-screen-sources[open]{grid-column:1/-1;grid-row:3;width:100%;border-top:var(--rd-border)}
+:root[data-material] #radarMap .radar-screen-sources[open] summary{justify-content:flex-start}
+:root[data-material] #radarMap .radar-screen-sources :is(.wr-links,.wr-note){font-size:12px;margin:0 0 4px}
