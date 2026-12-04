@@ -7,7 +7,7 @@ assert.equal(manifest.name,'The Frocast');
 assert.equal(manifest.short_name,'The Frocast');
 assert.equal(manifest.start_url,'./');
 assert.match(html,/id="appearanceMode"/);
-assert.ok(html.indexOf('<script src="theme.js">') < html.indexOf('href="dashboard.css"'));
+assert.ok(html.indexOf('<script src="theme.js?v=cozy1">') < html.indexOf('href="dashboard.css"'));
 function setup(saved,system=true,blocked=false){
   const cache=new Map(), events={};
   let now=Date.parse('2026-12-02T22:22:00Z'),wake,delay;
@@ -21,7 +21,7 @@ function setup(saved,system=true,blocked=false){
 const first=setup('no-such-theme',false);
 assert.equal(first.palette.theme,'light');
 first.select('dark');assert.equal(first.palette.theme,'dark');assert.equal(first.read(),'dark');
-assert.equal(first.attributes.content,'#101720');
+assert.equal(first.attributes.content,'#25211f');
 assert.equal(setup(first.read(),false).palette.theme,'dark');
 first.media.matches=false;first.media.change();assert.equal(first.palette.theme,'dark');
 first.select('system');assert.equal(first.palette.theme,'light');
@@ -46,3 +46,32 @@ assert.ok(auto.theme.setSolar(chicago,chicagoTimes));
 assert.equal(auto.palette.theme,'dark');
 auto.select('light');assert.equal(auto.palette.theme,'light');
 console.log('Appearance: default light, saved Night mode, system behavior, blocked storage and app name passed.');
+
+const css=await readFile(new URL('../public/editorial.css',import.meta.url),'utf8');
+const compare=await readFile(new URL('../public/compare.js',import.meta.url),'utf8');
+const cache=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
+for(const asset of ['theme.js?v=cozy1','editorial.js?v=cozy1','editorial.css?v=cozy1','compare.js?v=disclosure1']){
+  assert.ok(html.includes(asset)&&cache.includes(asset),asset+' is versioned everywhere');
+}
+const warm=css.match(/:root\[data-theme=dark\]\{([^}]+)\}/)[1];
+const tokens=Object.fromEntries([...warm.matchAll(/--([\w-]+):\s*(#[a-f0-9]{6})/ig)].map(([,k,v])=>[k,v]));
+function luminance(hex){
+  const rgb=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+  return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+}
+assert.equal(tokens.paper,'#25211f');
+for(const bg of ['paper','surface-low','surface-container','surface-high','tint']){
+ for(const fg of ['ink','muted','accent'])assert.ok((luminance(tokens[fg])+.05)/(luminance(tokens[bg])+.05)>=4.5,`${fg} on ${bg}`);
+}
+assert.match(html,/id="hourPlotLegend"[\s\S]*?id="compareToggle" aria-expanded="false" aria-controls="comparePanel"[\s\S]*?id="comparePanel" role="region" aria-labelledby="compareLabel" hidden/);
+const disclosure=compare.slice(compare.indexOf('function setupCompareDisclosure'));
+const panel={hidden:true}, button={addEventListener(e,f){assert.equal(e,'click');this.click=f},setAttribute(k,v){this[k]=v}};
+let loads=0;
+new Function('$','compareLoad',disclosure)(id=>id==='compareToggle'?button:panel,()=>loads++);
+for(const [expanded,count] of [[true,1],[false,1],[true,2]]){
+ button.click();
+ assert.equal(panel.hidden,!expanded);
+ assert.equal(button['aria-expanded'],String(expanded));
+ assert.equal(loads,count);
+}
+console.log('Cozy palette contrasts, asset versions, and Compare Forecasts disclosure passed.');

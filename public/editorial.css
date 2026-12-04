@@ -11,11 +11,11 @@
 }
 :root[data-theme=dark]{
  color-scheme:dark;
- --paper:#111a25;--ink:#edf3fa;--muted:#adbccd;--line:#334456;--tint:#1d3045;
- --accent:#a0c6f5;--deep:#b7d7fb;--chart:#8cbae9;
- --surface-low:#162334;--surface-container:#1b2a3a;--surface-high:#22364b;--outline:#9bafc4;
- --primary:#a7cef8;--on-primary:#122b49;--primary-container:#223b56;
- --secondary-container:#2a425b;--on-secondary-container:#e5f1ff;
+ --paper:#25211f;--ink:#eadccc;--muted:#bfaf9f;--line:#3d342f;--tint:#392f29;
+ --accent:#deb791;--deep:#e8c9ab;--chart:#deb791;
+ --surface-low:#2d2724;--surface-container:#332b27;--surface-high:#41352e;--outline:#957b68;
+ --primary:#deb791;--on-primary:#2a211c;--primary-container:#44332a;
+ --secondary-container:#3b302b;--on-secondary-container:#eadccc;
 }
 :root[data-theme=light][data-weather-ink=rain]{--chart:#2b5996}
 :root[data-theme=light][data-weather-ink=snow]{--chart:#235d7d}
@@ -71,7 +71,7 @@ main .m3-hour-pill[aria-pressed=true]:focus-visible{outline-color:var(--accent)}
 .m3-hour-detail{margin:6px 0 9px}
 #hourlySection .hour-plot-legend{font-size:11px;margin-bottom:3px}
 #hourlySection>p:last-of-type{margin-bottom:0}
-#hourlySection>p button,#hourModels{border:0;background:transparent;color:var(--accent);font-size:12px;padding-inline:2px;min-height:38px;text-decoration:underline;text-underline-offset:.2em}
+#hourModels{border:0;background:transparent;color:var(--accent);font-size:12px;padding-inline:2px;min-height:38px;text-decoration:underline;text-underline-offset:.2em}
 #hourModels[aria-pressed=true]{font-weight:800}
 #dailySection,.m3-metrics{padding-top:9px}
 #dailySection .daily-intro,#m3MetricsStamp{font-size:12px;margin-bottom:6px}
@@ -135,3 +135,43 @@ main:has(> #home:not([hidden])) > .desk-status{display:none}
 #locationIcao{flex:none;font-size:.72em;letter-spacing:.055em;font-weight:800}
 .hero .hero-reading{position:relative;isolation:isolate}
 .hero .hero-reading .material-art{top:50%;max-height:100%}
+
+/* An inline disclosure at the end of the hourly forecast, not a new card. */
+#hourlySection .compare-disclosure{
+ box-sizing:border-box;display:grid;grid-template-columns:36px minmax(0,1fr) 34px;
+ align-items:center;gap:11px;width:100%;min-height:64px;margin-top:10px;
+ padding:10px 2px;border:0;border-block-start:1px solid var(--line);border-radius:0;
+ background:none;color:var(--accent);text-align:left;line-height:1.25;
+}
+#hourlySection .compare-disclosure:hover{background:var(--surface-low)}
+#hourlySection .compare-disclosure:focus-visible{outline-offset:-2px}
+.compare-copy{display:grid;gap:3px;min-width:0;padding-block:1px}
+#compareLabel{font-size:17px;font-weight:800}
+#compareHint{font-size:13px;font-weight:400;color:var(--muted)}
+.compare-glyph,.compare-chevron{
+ display:grid;place-items:center;border-radius:50%;background:var(--tint);width:36px;height:36px;color:var(--accent);
+}
+.compare-chevron{width:34px;height:34px}
+.compare-glyph svg,.compare-chevron svg{width:19px;height:19px}
+.compare-disclosure[aria-expanded=true] .compare-chevron svg{transform:rotate(180deg)}
+#hourlySection #comparePanel{margin-top:0}
+@media(max-width:355px){
+ #hourlySection .compare-disclosure{grid-template-columns:32px minmax(0,1fr) 30px;gap:8px}
+ .compare-glyph{width:32px;height:32px}
+ .compare-chevron{width:30px;height:30px}
+}
+/* A warm wash behind the conditions only. Map imagery and alert colors are unchanged. */
+:root[data-theme=dark] .m3-lead .hero::before{
+ content:"";position:absolute;pointer-events:none;z-index:-2;inset:-14% -1% -16%;
+ background:radial-gradient(ellipse at 78% 48%,#a56c474f 0%,#7b543f2e 31%,#7b543f00 69%);
+}
+:root[data-theme=dark] .hero .material-art{color:var(--accent)}
+:root[data-theme=dark] .hero .eyebrow,:root[data-theme=dark] .m3-glance .eyebrow{color:var(--muted)}
+:root[data-theme=dark] .m3-lead .m3-glance{border-inline-start-color:var(--line)}
+:root[data-theme=dark] :is(input,select){border-color:var(--outline)}
+:root[data-theme=dark] .weather-nav{background:var(--surface-low);box-shadow:0 4px 18px #170f0c3d}
+:root[data-theme=dark] main .m3-hour-pill{border:0;border-radius:26px;background:var(--surface-low)}
+:root[data-theme=dark] main .m3-hour-pill[aria-pressed=true]{border:0;border-radius:26px;background:var(--tint);color:var(--ink)}
+:root[data-theme=dark] main .m3-hour-pill:hover:not([aria-pressed=true]){background:var(--surface-high)}
+:root[data-theme=dark] .m3-hour-secondary,:root[data-theme=dark] #hourModels:not([aria-pressed=true]){color:var(--muted)}
+:root[data-theme=dark] #compareLabel{color:var(--ink)}

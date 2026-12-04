@@ -11,7 +11,16 @@
     if(/clear|sunny|fair/.test(desc)||/\b(?:CLR|SKC|CAVOK|NSC|NCD)\b/.test(obs.rawMessage||''))return 'sunny';
     return 'cloud';
   }
-  function art(kind){
+  function art(kind,mode){
+    if(mode==='night'&&(kind==='night'||kind==='night-cloud')){
+      const cloudy=kind==='night-cloud';
+      const accents='<path d="M43 172q77-76 177-24m-150 37q57-47 134-34m-8-86v14m-7-7h14M82 68v12m-6-6h12" opacity=".4"/><circle cx="161" cy="55" r="2.2" fill="currentColor" stroke="none" opacity=".55"/>';
+      const moon=cloudy?'M129 126a37 37 0 0 1-3-60c-3 22 8 40 29 47':'M153 73c-11 23 0 47 24 57-10 24-40 35-64 23-22-11-29-37-18-56 12-22 34-30 58-24Z';
+      const cloud=cloudy?'<path d="M112 159a17 17 0 1 1 0-34c7-17 31-20 43-4a20 20 0 1 1 17 38Z" stroke-width="3"/>':'';
+      id('materialArt').innerHTML='<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><g>'+accents+'</g><path d="'+moon+'" stroke-width="3"/>'+cloud+'</g>';
+      return;
+    }
+
     const disc='<circle cx="139" cy="114" r="57" fill="var(--tint)"/>';
     const ring='<g fill="none" stroke="var(--line)" stroke-width="1.2"><circle cx="139" cy="114" r="86" stroke-dasharray="1 5"/><path d="M130 27h18m-9-9v18M43 114h17m-8-8v16m175-8h-9"/></g>';
     const cloud='<path d="M84 136c-15 0-27-11-27-25s11-25 27-25c6-19 23-31 42-31 23 0 40 15 44 37 3-1 6-2 10-2 13 0 25 11 25 24s-11 22-24 22Z" fill="var(--paper)" stroke="var(--chart)" stroke-width="2.8" stroke-linejoin="round"/>';
@@ -26,14 +35,16 @@
   }
   function apply(){
     const mode=root.dataset.theme==='dark'?'night':'day';
-    const kind=classify(weather,mode==='night');
+    const classified=classify(weather,mode==='night');
+    const cloudy=weather?.status==='fresh'&&(/cloud|overcast/i.test(weather.textDescription||'')||/\b(?:FEW|SCT|BKN|OVC)\d{3}\b/.test(weather.rawMessage||''));
+    const kind=classified==='night'&&cloudy?'night-cloud':classified;
     const key=mode+':'+kind;
     if(key!==seen){
       seen=key;
       // The existing Deice and radar detail styles key on this attribute.
       root.dataset.material=mode;
       root.dataset.weatherInk=kind;
-      art(kind);
+      art(kind,mode);
       document.querySelector('meta[name=theme-color]')?.setAttribute('content',getComputedStyle(root).getPropertyValue('--paper').trim());
     }
     const zone=window.WCEditorialZone||Intl.DateTimeFormat().resolvedOptions().timeZone;
