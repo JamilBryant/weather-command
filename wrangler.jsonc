@@ -6,10 +6,20 @@
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/api/*"
+      "/api/*", "/pilot/*"
     ]
   },
   "workers_dev": true,
+  "vars": {
+    "PILOT_ISSUER": "https://steep-unit-b6cc.cloudflareaccess.com",
+    "PILOT_AUDIENCE": "0e366029c3965452fd808d6e1fd7068fca7738bb94c40fde3f513e8e5e3e4636"
+  },
+  "d1_databases": [{
+    "binding": "SHIFT_DB",
+    "database_name": "frocast-shift-replay",
+    "database_id": "2607a3f4-a396-4ce0-9642-d5db8524945a"
+  }],
+  "triggers": {"crons": ["0 0,23 * * *"]},
   "routes": [
     {
       "pattern": "thefrocast.com",

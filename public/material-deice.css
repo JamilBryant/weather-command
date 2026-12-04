@@ -99,3 +99,16 @@
  #deice-mode .planning-label{margin:0 0 6px}
  #deice-mode #frostSelected dl{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
+
+:root[data-material] main #deice-mode .deice-mode-grid>section.deice-pilot-entry{
+ display:flex;justify-content:space-between;align-items:center;gap:8px 15px;flex-wrap:wrap;
+ border-top:1px solid var(--line);margin-top:13px;padding-top:11px
+}
+#deice-mode .deice-pilot-entry h3 small{font:700 11px/1.2 system-ui,sans-serif;color:var(--muted);margin-left:4px;white-space:nowrap}
+#deice-mode .deice-pilot-entry p{font-size:13px;color:var(--muted);margin:0}
+#deice-mode .deice-pilot-links{display:flex;flex-wrap:wrap;gap:6px}
+#deice-mode .deice-pilot-links a{
+ display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:4px 10px;
+ border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--accent);font-weight:700
+}
+#deice-mode .deice-pilot-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
