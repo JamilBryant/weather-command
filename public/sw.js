@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-deice-radar-30';
+const CACHE='wc-frocast-history-31';
 const ASSETS=[
   "./",
   "./index.html",
@@ -14,6 +14,7 @@ const ASSETS=[
   "./editorial.css?v=afro4",
   "./editorial-inner-type.css?v=1",
   "./radar-screen.css?v=4",
+  "./history-brief.css?v=1",
   "./editorial.js",
   "./radar-screen.js?v=3",
   "./material-radar-page.js?v=3",

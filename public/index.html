@@ -33,6 +33,7 @@
   <link rel="stylesheet" href="editorial-inner-type.css?v=1">
   <link rel="stylesheet" href="material-deice.css?v=2">
   <link rel="stylesheet" href="radar-screen.css?v=4">
+  <link rel="stylesheet" href="history-brief.css?v=1">
   <script src="editorial.js" defer></script>
   <script src="radar-screen.js?v=3" defer></script>
   <script src="material-radar-page.js?v=3" defer></script>
@@ -117,7 +118,24 @@
 <section id="frostHero"><div class="frost-heading"><h3>Frost Outlook</h3><small>Modeled forecast</small></div><div class="frost-overnight"><div><h4 id="frostTitle" aria-live="polite">Loading outlook…</h4><p id="frostWindow"></p></div><p id="frostAirLow" hidden></p></div><p class="planning-label">Experimental · Planning only. Not an aircraft surface check.</p><details class="frost-detail"><summary>Explore hourly frost outlook</summary><p id="frostStamp" class="muted"></p><div class="controls"><button data-frost="24" aria-pressed="true" class="active">24 hours</button><button data-frost="72" aria-pressed="false">72 hours</button></div><div class="frostLegend"><span>● Low</span><span>● Moderate</span><span>● High</span><span>● Not assessed</span><span class="frost-none-key">● None expected</span></div><div id="frostPager" hidden><p id="frostPageLabel" class="muted"></p><div><button type="button" id="frostPrev" aria-label="Previous six forecast hours">‹</button><button type="button" id="frostNext" aria-label="Next six forecast hours">›</button></div></div><div id="frostStrip" aria-label="Hourly frost outlook"></div><div id="frostSelected" aria-live="polite"></div><p id="frostDrivers"></p><details><summary>Method &amp; limitations</summary><p>Forecast screening uses air temperature, dew point, cloud cover, wind, daylight and precipitation. Risk levels use the cooling needed to reach the frost point, with cloud and wind as screening inputs. The headline covers the current or next overnight window. “No frost expected” requires complete dry, fog-free coverage and a temperature margin above freezing in every overnight hour: forecast air at least 9°C, or at least 6°C with cloud cover of 85% or more. These are conservative screening rules, not validated aircraft-surface predictions. The frost point uses a Magnus approximation over ice. An above-freezing dew point is treated separately from direct frost formation. Thresholds are experimental and not calibrated at this airport. Aircraft surface temperature, cold-soaked fuel, precipitation icing and frost already present are not assessed.</p><a href="https://www.faa.gov/other_visit/aviation_industry/airline_operators/airline_safety/deicing/FAA_2025-26_General_Information.pdf">FAA frost guidance</a></details><small>Planning aid only. Not an active frost determination, a clearance, a holdover-time tool or a substitute for approved procedures and aircraft inspection. A forecast of low or no new frost does not establish absence of frost. Aircraft surface temperature and cold-soaked surfaces are not assessed.</small></details></section>
   </div>
 </div>
-<div id="radar" hidden></div><div id="observations" hidden><section><h2>Weather history</h2><p><button onclick="show('airport')">Airport conditions & raw METAR →</button></p><small id="obsSource">Iowa Environmental Mesonet · METAR / SPECI</small><p id="historyZone" class="muted"></p><div class="controls" id="intervals"><button data-i="60" class="active">Hourly / SPECI</button><button data-i="day">Daily</button></div><div class="controls"><select id="range" onchange="historyLoad()"><option value="3">3 hours</option><option value="6">6 hours</option><option value="12">12 hours</option><option value="24" selected>24 hours</option><option value="48">48 hours</option><option value="72">72 hours</option><option value="168">7 days</option></select><button id="graphbtn" onclick="view(true)">Graph</button><button id="tablebtn" class="active" onclick="view(false)">Table</button></div><p id="historyStatus" class="muted">Loading…</p><div id="plot" hidden><div class="controls"><label><input type="checkbox" checked onchange="draw()" id="ct"> Temp</label><label><input type="checkbox" checked onchange="draw()" id="cd"> Dew point</label><label><input type="checkbox" onchange="draw()" id="ch"> Humidity</label></div><canvas id="chart"></canvas><small>Temperature / dew point °F · humidity % (right axis)</small></div><div class="scroll" id="tablewrap"><table id="records"></table></div><p><a id="official" target="_blank">Official NWS observations ↗</a></p></section></div><div id="airport" hidden><section><h2>Airport conditions</h2><p id="airportStatus" class="muted"></p><div id="airportMetrics" class="metrics"></div><p id="screening"></p><small>Airport surface weather observations.</small><div class="controls"><button onclick="show('observations')">Observation trends →</button></div></section><section><h2>Latest METAR / SPECI</h2><p class="muted" id="metarStamp">Awaiting report…</p><p id="metar">Loading…</p><a id="taf" target="_blank" rel="noopener">Official METAR / aviation weather ↗</a></section></div><div id="settings" hidden><section><h2>Appearance</h2><label for="appearanceMode">Color theme</label>
+<div id="radar" hidden></div><div id="observations" hidden><section class="history-brief" aria-labelledby="historyHeading">
+  <div class="history-title"><h2 id="historyHeading">Weather History</h2><a id="official" target="_blank" rel="noopener">Official NWS viewer <span aria-hidden="true">↗</span></a></div>
+  <small id="obsSource">Iowa Environmental Mesonet · METAR / SPECI</small>
+  <p id="historyZone" class="muted"></p>
+  <div class="history-controls">
+    <label for="range"><span class="history-sr">Time range</span><select id="range" onchange="historyLoad(true)"><option value="3">Last 3 hours</option><option value="6">Last 6 hours</option><option value="12">Last 12 hours</option><option value="24" selected>Last 24 hours</option><option value="48">Last 48 hours</option><option value="72">Last 72 hours</option><option value="168">Last 7 days</option></select></label>
+    <div class="controls history-options" id="intervals" role="group" aria-label="Report grouping"><button data-i="60" class="active" aria-pressed="true">Hourly / SPECI</button><button data-i="day" aria-pressed="false">Daily</button></div>
+    <div class="controls history-options" role="group" aria-label="View"><button id="tablebtn" class="active" aria-pressed="true" onclick="view(false)">Table</button><button id="graphbtn" aria-pressed="false" onclick="view(true)">Graph</button></div>
+  </div>
+  <p id="historyStatus" class="muted" role="status">Loading…</p>
+  <div id="plot" hidden><div class="controls"><label><input type="checkbox" checked onchange="draw()" id="ct"> Temp</label><label><input type="checkbox" onchange="draw()" id="cd"> Dew point</label><label><input type="checkbox" onchange="draw()" id="ch"> Humidity</label></div><canvas id="chart"></canvas><small>Temperature / dew point °F · humidity % (right axis)</small></div>
+  <div id="tablewrap">
+    <p id="historyHint" class="muted">Tap a report for wind, visibility and the raw METAR.</p>
+    <table id="records"></table>
+    <div class="history-pager" id="historyPager" hidden><button id="historyNewer" type="button">‹ Newer</button><span id="historyPageLabel" aria-live="polite"></span><button id="historyOlder" type="button">Older ›</button></div>
+  </div>
+  <button class="history-airport" onclick="show('airport')">Current airport conditions</button>
+</section></div><div id="airport" hidden><section><h2>Airport conditions</h2><p id="airportStatus" class="muted"></p><div id="airportMetrics" class="metrics"></div><p id="screening"></p><small>Airport surface weather observations.</small><div class="controls"><button onclick="show('observations')">Observation trends →</button></div></section><section><h2>Latest METAR / SPECI</h2><p class="muted" id="metarStamp">Awaiting report…</p><p id="metar">Loading…</p><a id="taf" target="_blank" rel="noopener">Official METAR / aviation weather ↗</a></section></div><div id="settings" hidden><section><h2>Appearance</h2><label for="appearanceMode">Color theme</label>
 <select id="appearanceMode" aria-describedby="appearanceNote"><option value="solar">Sunrise &amp; sunset (auto)</option><option value="light">Light</option><option value="dark">Night mode (always on)</option><option value="system">Use device setting</option></select>
 <p class="muted" id="appearanceNote">Auto follows sunrise and sunset at your selected location. If sun times are unavailable, it uses your device setting. Your choice is saved on this device.</p></section><section><h2>Locations</h2>
 <form id="placeSearch"><label for="placeQuery">City or airport ICAO code</label><div class="controls">
@@ -283,10 +301,114 @@ function setHistoryClock(zone){
   render();
   if(rows.length)historyReportStatus();
 }
-let historyClock=createHistoryClock(defaultHistoryZone()), historyLocationKey;
-function csv(line){return line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(x=>x.replace(/^"|"$/g,''))};async function historyLoad(){let id=++generation;rows=[];render();$('historyStatus').textContent='Retrieving archived reports…';let hours=+$('range').value,end=new Date(),start=new Date(+end-hours*3600000),tomorrow=new Date(+end+86400000),q=new URLSearchParams({station:config.station.slice(1),data:'all',year1:start.getUTCFullYear(),month1:start.getUTCMonth()+1,day1:start.getUTCDate(),year2:tomorrow.getUTCFullYear(),month2:tomorrow.getUTCMonth()+1,day2:tomorrow.getUTCDate(),tz:'Etc/UTC',format:'onlycomma',missing:'M',trace:'T'});q.append('report_type','3');q.append('report_type','4');q.set('direct','no');if(config.station==='KSDF')q.set('network','KY_ASOS');try{let res=await weatherFetch('https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?'+q);if(!res.ok)throw Error('HTTP '+res.status);let lines=(await res.text()).trim().split(/\r?\n/).filter(x=>!x.startsWith('#')),keys=csv(lines.shift()||'');if(!keys.includes('valid'))throw Error('Unexpected archive response: '+keys.join(',').slice(0,160));let data=lines.map(l=>Object.fromEntries(csv(l).map((v,i)=>[keys[i],v]))).map(x=>({...x,ts:Date.parse(x.valid.trim().replace(' ','T').replace(/Z?$/,'Z')),t:val(x.tmpf),d:val(x.dwpf),rh:val(x.relh)})).filter(x=>x.ts>=+start&&x.ts<=+end).sort((a,b)=>a.ts-b.ts);if(id!==generation)return;rows=data;historyReportStatus();render()}catch(e){if(id===generation)$('historyStatus').textContent='Archive unavailable ('+e.message+'). Open the official NWS observations link below.'}};document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{interval=b.dataset.i;document.querySelectorAll('[data-i]').forEach(x=>x.classList.toggle('active',x===b));if(interval==='day'&&+$('range').value<24)$('range').value='168';historyLoad()});function view(graph){$('plot').hidden=!graph;$('tablewrap').hidden=graph;$('graphbtn').classList.toggle('active',graph);$('tablebtn').classList.toggle('active',!graph);draw()};function render(){let head,body;if(interval==='day'){let groups={};rows.forEach(r=>(groups[historyClock.at(r.ts).date]??=[]).push(r));head=[historyClock.local?'Local date':'UTC date','Sample min °F','Sample max °F','Reports'];body=Object.entries(groups).reverse().map(([day,a])=>{let t=a.map(x=>x.t).filter(x=>x!=null);return [day,t.length?Math.min(...t):'—',t.length?Math.max(...t):'—',a.length]})}else{head=[historyClock.local?'Local time (24-hour)':'UTC time (24-hour)','Temp °F','Dew °F','RH %','Spread °F','Wind °','Wind kt','Gust kt','Vis mi','Weather','Clouds','Altimeter inHg','Precip in','Raw report'];body=[...rows].reverse().map(r=>[historyLabel(r.ts),r.t,r.d,r.rh,r.t==null||r.d==null?null:Math.round((r.t-r.d)*10)/10,r.drct,r.sknt,r.gust,r.vsby,r.wxcodes,[1,2,3,4].map(i=>r['skyc'+i]&&r['skyc'+i]!=='M'?r['skyc'+i]+' '+(r['skyl'+i]||''):'').filter(Boolean).join(' / '),r.alti,r.p01i,r.metar])}$('records').innerHTML='<thead><tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(v=>`<td>${esc(v==='M'||v===''?null:v)}</td>`).join('')+'</tr>').join('')+'</tbody>';draw()};function draw(){let c=$('chart');if(c.offsetWidth===0)return;let w=c.width=c.offsetWidth*devicePixelRatio,h=c.height=250*devicePixelRatio,g=c.getContext('2d');g.scale(devicePixelRatio,devicePixelRatio);w/=devicePixelRatio;h/=devicePixelRatio;g.clearRect(0,0,w,h);const dark=typeof document!=='undefined'&&document.documentElement?.dataset.theme==='dark',label=dark?'#a6b7c9':'#4b5968';if(!rows.length){g.fillStyle=label;g.fillText('No observations to plot',20,30);return}let a=rows[0].ts,b=rows.at(-1).ts,temps=rows.flatMap(r=>[r.t,r.d]).filter(x=>x!=null),lo=temps.length?Math.floor(Math.min(...temps)/5)*5-5:0,hi=temps.length?Math.ceil(Math.max(...temps)/5)*5+5:100;let X=t=>40+(t-a)/(b-a||1)*(w-80),Y=(v,low,high)=>15+(high-v)/(high-low)*(h-45);g.font='11px system-ui';for(let i=0;i<=4;i++){let y=15+i*(h-45)/4;g.strokeStyle=dark?'#334658':'#d8dee5';g.beginPath();g.moveTo(40,y);g.lineTo(w-40,y);g.stroke();g.fillStyle=label;g.fillText(Math.round(hi-i*(hi-lo)/4)+'°',0,y+4);g.fillText(100-i*25+'%',w-36,y+4)}for(let [key,color,check,l,u] of [['t',dark?'#86bfff':'#215783','ct',lo,hi],['d',dark?'#ffba90':'#ad4e27','cd',lo,hi],['rh',dark?'#81d5b8':'#26704e','ch',0,100]]){if(!$(check).checked)continue;g.strokeStyle=color;g.lineWidth=2;g.beginPath();let prev=null;for(let r of rows){let v=r[key];if(v==null){prev=null;continue}let x=X(r.ts),y=Y(v,l,u);if(prev==null||r.ts-prev>90*60000)g.moveTo(x,y);else g.lineTo(x,y);prev=r.ts}g.stroke()}g.fillStyle=label;const left=historyClock.at(a),right=historyClock.at(b);g.textAlign='left';g.fillText(left.time+' '+left.name,40,h-8);if(a!==b){g.textAlign='right';g.fillText(right.time+' '+right.name,w-36,h-8)}};const REFRESH_INTERVAL=30*60*1000;
+let historyClock=createHistoryClock(defaultHistoryZone()), historyLocationKey, historyPage=0, historyExpanded=null;
+function csv(line){return line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(x=>x.replace(/^"|"$/g,''))};async function historyLoad(reset=false){let id=++generation;if(reset)historyPage=0;historyExpanded=null;rows=[];render(false);$('historyStatus').textContent='Retrieving archived reports…';let hours=+$('range').value,end=new Date(),start=new Date(+end-hours*3600000),tomorrow=new Date(+end+86400000),q=new URLSearchParams({station:config.station.slice(1),data:'all',year1:start.getUTCFullYear(),month1:start.getUTCMonth()+1,day1:start.getUTCDate(),year2:tomorrow.getUTCFullYear(),month2:tomorrow.getUTCMonth()+1,day2:tomorrow.getUTCDate(),tz:'Etc/UTC',format:'onlycomma',missing:'M',trace:'T'});q.append('report_type','3');q.append('report_type','4');q.set('direct','no');if(config.station==='KSDF')q.set('network','KY_ASOS');try{let res=await weatherFetch('https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?'+q);if(!res.ok)throw Error('HTTP '+res.status);let lines=(await res.text()).trim().split(/\r?\n/).filter(x=>!x.startsWith('#')),keys=csv(lines.shift()||'');if(!keys.includes('valid'))throw Error('Unexpected archive response: '+keys.join(',').slice(0,160));let data=lines.map(l=>Object.fromEntries(csv(l).map((v,i)=>[keys[i],v]))).map(x=>({...x,ts:Date.parse(x.valid.trim().replace(' ','T').replace(/Z?$/,'Z')),t:val(x.tmpf),d:val(x.dwpf),rh:val(x.relh)})).filter(x=>x.ts>=+start&&x.ts<=+end).sort((a,b)=>a.ts-b.ts);if(id!==generation)return;rows=data;historyReportStatus();render()}catch(e){if(id===generation)$('historyStatus').textContent='Archive unavailable ('+e.message+'). Try the official NWS viewer.'}};
+document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
+  interval=b.dataset.i;
+  document.querySelectorAll('[data-i]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});
+  if(interval==='day'&&+$('range').value<24)$('range').value='168';
+  historyLoad(true);
+});
+function view(graph){
+  $('plot').hidden=!graph;$('tablewrap').hidden=graph;
+  for(const [id,active] of [['graphbtn',graph],['tablebtn',!graph]]){
+    $(id).classList.toggle('active',active);$(id).setAttribute('aria-pressed',String(active));
+  }
+  if(graph)draw();
+}
+const historyWeatherLabels={
+  RA:'rain',DZ:'drizzle',SN:'snow',SG:'snow grains',PL:'ice pellets',GR:'hail',GS:'small hail',
+  BR:'mist',FG:'fog',HZ:'haze',FU:'smoke',DU:'dust',FZFG:'freezing fog',FZRA:'freezing rain',
+  FZDZ:'freezing drizzle',SHRA:'rain showers',SHSN:'snow showers',TS:'thunderstorm',
+  TSRA:'thunderstorm with rain',VCTS:'thunderstorm nearby',VCSH:'showers nearby',BLSN:'blowing snow',
+  RASN:'rain and snow',SNRA:'snow and rain',UP:'unknown precipitation'
+};
+function historyDatum(value){
+  if(value==null)return null;
+  const t=String(value).trim();
+  return !t||t==='M'||t==='--'?null:t;
+}
+function historyWeather(code){
+  const input=historyDatum(code);
+  if(!input)return 'Not reported';
+  const values=input.trim().toUpperCase().split(/\s+/).filter(word=>word!=='M');
+  const phrases=values.map(word=>{
+    const sign=word[0]==='-'?'light ':word[0]==='+'?'heavy ':'';
+    const text=historyWeatherLabels[word.replace(/^[+-]/,'')];
+    return text?sign+text:word;
+  });
+  const joined=phrases.join(', ');
+  return joined?joined[0].toUpperCase()+joined.slice(1):'Not reported';
+}
+function historyTemp(value){return Number.isFinite(value)?Math.round(value*10)/10+'°':'—'}
+function historyDetails(r){
+  const units=(x,unit)=>historyDatum(x)===null?'—':historyDatum(x)+unit;
+  const cloud=[1,2,3,4].map(i=>{
+    const amount=historyDatum(r['skyc'+i]),base=historyDatum(r['skyl'+i]);
+    return amount?amount+(base?' '+base+' ft':''):'';
+  }).filter(Boolean).join(' / ');
+  const v=[['Humidity',units(r.rh,'%')],['Dew point spread',r.t==null||r.d==null?'—':(r.t-r.d).toFixed(1)+'°F'],
+    ['Wind', [units(r.drct,'°'),units(r.sknt,' kt')].filter(x=>x!=='—').join(' · ')||'—'],
+    ['Wind gust',units(r.gust,' kt')],['Visibility',units(r.vsby,' mi')],['Clouds',cloud||'—'],
+    ['Altimeter',units(r.alti,' inHg')],['Precipitation',r.p01i==='T'?'Trace':units(r.p01i,' in')],['Weather code',historyDatum(r.wxcodes)||'Not reported']];
+  return '<dl>'+v.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('')+
+    '</dl><p class="history-raw-label">Raw METAR / SPECI (UTC)</p><pre>'+esc(historyDatum(r.metar)||'No raw report provided')+'</pre>';
+}
+const HISTORY_PAGE_SIZE=5;
+function render(clamp=true){
+  const daily=interval==='day',table=$('records');
+  table.className=daily?'history-daily':'history-hourly';
+  let reports;
+  if(daily){
+    const groups=new Map();
+    for(const r of rows){const day=historyClock.at(r.ts).date;if(!groups.has(day))groups.set(day,[]);groups.get(day).push(r)}
+    reports=[...groups].reverse();
+  }else reports=[...rows].reverse();
+  if(clamp)historyPage=Math.min(historyPage,Math.max(0,Math.ceil(reports.length/HISTORY_PAGE_SIZE)-1));
+  const start=historyPage*HISTORY_PAGE_SIZE,page=reports.slice(start,start+HISTORY_PAGE_SIZE);
+  $('historyPager').hidden=reports.length<=HISTORY_PAGE_SIZE;
+  $('historyNewer').disabled=historyPage===0;$('historyOlder').disabled=start+HISTORY_PAGE_SIZE>=reports.length;
+  $('historyPageLabel').textContent=page.length?(start+1)+'–'+(start+page.length)+' of '+reports.length:'';
+  $('historyHint').textContent=daily?'Daily ranges use available reports, not official extremes.':'Tap a row for wind, visibility and the raw METAR.';
+  const headings=daily?['Date','Low °F','High °F','Reports']:['Time','Temp °F','Dew °F','Weather'];
+  const cols=(daily?['day','low','high','count']:['time','temperature','dew','weather']).map(n=>'<col class="hist-col-'+n+'">').join('');
+  const body=page.map((row,i)=>{
+    if(daily){
+      const [day,group]=row,t=group.map(r=>r.t).filter(Number.isFinite);
+      return '<tr><th scope="row">'+esc(day.slice(5).replace('-','/'))+'</th><td>'+historyTemp(t.length?Math.min(...t):null)+
+        '</td><td>'+historyTemp(t.length?Math.max(...t):null)+'</td><td>'+group.length+'</td></tr>';
+    }
+    const d=historyClock.at(row.ts), key=start+i, id='hist-detail-'+key, label=historyLabel(row.ts);
+    const show=historyExpanded===key;
+    return '<tr class="history-report" data-history-report="'+key+'"><th scope="row"><button type="button" data-history-toggle="'+key+'" aria-controls="'+id+
+      '" aria-expanded="'+show+'" aria-label="Report at '+esc(label)+'"><span>'+esc(d.time)+'</span><small>'+esc(d.date.slice(5).replace('-','/')+' '+d.name)+'</small></button></th><td>'+
+      historyTemp(row.t)+'</td><td>'+historyTemp(row.d)+'</td><td class="history-weather">'+esc(historyWeather(row.wxcodes))+
+      '<span class="history-caret" aria-hidden="true"></span></td></tr><tr id="'+id+'" class="history-detail"'+(show?'':' hidden')+'><td colspan="4">'+historyDetails(row)+'</td></tr>';
+  }).join('');
+  table.innerHTML='<caption class="history-sr">'+(daily?'Daily observation summaries':historyClock.local?'Airport reports, local time (24-hour)':'Airport reports, UTC time (24-hour)')+
+    '</caption><colgroup>'+cols+'</colgroup><thead><tr>'+headings.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody>';
+  draw();
+}
+if($('records').addEventListener){
+  $('records').addEventListener('click',e=>{
+    const row=e.target.closest('tr[data-history-report]');if(!row)return;
+    const key=Number(row.dataset.historyReport),prev=historyExpanded;
+    historyExpanded=prev===key?null:key;
+    for(const i of new Set([prev,historyExpanded])){
+      if(i===null)continue;
+      const toggle=$('records').querySelector('[data-history-toggle="'+i+'"]'), detail=$('hist-detail-'+i);
+      if(toggle&&detail){const expanded=historyExpanded===i;toggle.setAttribute('aria-expanded',String(expanded));detail.hidden=!expanded;}
+    }
+  });
+  for(const [id,step] of [['historyNewer',-1],['historyOlder',1]])$(id).onclick=()=>{
+    if($(id).disabled)return;
+    historyPage+=step;historyExpanded=null;render();
+    if($(id).disabled){const other=step>0?'historyNewer':'historyOlder';$(other).focus({preventScroll:true});}
+  };
+}
+function draw(){let c=$('chart');if(c.offsetWidth===0)return;let w=c.width=c.offsetWidth*devicePixelRatio,h=c.height=250*devicePixelRatio,g=c.getContext('2d');g.scale(devicePixelRatio,devicePixelRatio);w/=devicePixelRatio;h/=devicePixelRatio;g.clearRect(0,0,w,h);const dark=typeof document!=='undefined'&&document.documentElement?.dataset.theme==='dark',label=dark?'#a6b7c9':'#4b5968';if(!rows.length){g.fillStyle=label;g.fillText('No observations to plot',20,30);return}let a=rows[0].ts,b=rows.at(-1).ts,temps=rows.flatMap(r=>[r.t,r.d]).filter(x=>x!=null),lo=temps.length?Math.floor(Math.min(...temps)/5)*5-5:0,hi=temps.length?Math.ceil(Math.max(...temps)/5)*5+5:100;let X=t=>40+(t-a)/(b-a||1)*(w-80),Y=(v,low,high)=>15+(high-v)/(high-low)*(h-45);g.font='11px system-ui';for(let i=0;i<=4;i++){let y=15+i*(h-45)/4;g.strokeStyle=dark?'#334658':'#d8dee5';g.beginPath();g.moveTo(40,y);g.lineTo(w-40,y);g.stroke();g.fillStyle=label;g.fillText(Math.round(hi-i*(hi-lo)/4)+'°',0,y+4);g.fillText(100-i*25+'%',w-36,y+4)}for(let [key,color,check,l,u] of [['t',dark?'#86bfff':'#215783','ct',lo,hi],['d',dark?'#ffba90':'#ad4e27','cd',lo,hi],['rh',dark?'#81d5b8':'#26704e','ch',0,100]]){if(!$(check).checked)continue;g.strokeStyle=color;g.lineWidth=2;g.beginPath();let prev=null;for(let r of rows){let v=r[key];if(v==null){prev=null;continue}let x=X(r.ts),y=Y(v,l,u);if(prev==null||r.ts-prev>90*60000)g.moveTo(x,y);else g.lineTo(x,y);prev=r.ts}g.stroke()}g.fillStyle=label;const left=historyClock.at(a),right=historyClock.at(b);g.textAlign='left';g.fillText(left.time+' '+left.name,40,h-8);if(a!==b){g.textAlign='right';g.fillText(right.time+' '+right.name,w-36,h-8)}};const REFRESH_INTERVAL=30*60*1000;
 let lastRefreshStarted=0, refreshTimer;
-function refresh(){lastRefreshStarted=Date.now();scheduleRefresh();const key=[config.station,config.lat,config.lon].join('|');const changed=key!==historyLocationKey;if(changed){historyLocationKey=key;rows=[];setHistoryClock(defaultHistoryZone());clearPlaceForecast()}$('location').textContent=config.name;$('location').parentElement.title=config.name;$('stationContext').hidden=config.kind!=='city';$('stationContext').textContent=config.kind==='city'?'Airport observations and History: '+config.station+' · '+Math.round(config.stationMiles||0)+' mi from forecast location.':'';$('obsSource').textContent=config.station+' · Iowa Environmental Mesonet · METAR / SPECI';if(changed||currentPage!=='settings')for(let [a,b] of [['lname','name'],['lat','lat'],['lon','lon'],['station','station']])$(a).value=config[b];$('official').href='https://www.weather.gov/wrh/timeseries?site='+config.station;$('deiceOfficialMetar').href=$('taf').href='https://aviationweather.gov/data/metar/?id='+config.station;weather();current();historyLoad();extras();frostLoad();syncRadar();if(!$('comparePanel').hidden)compareLoad()};window.addEventListener('resize',draw);window.addEventListener('frocastthemechange',draw);function scheduleRefresh(){
+function refresh(){lastRefreshStarted=Date.now();scheduleRefresh();const key=[config.station,config.lat,config.lon].join('|');const changed=key!==historyLocationKey;if(changed){historyLocationKey=key;historyPage=0;historyExpanded=null;rows=[];setHistoryClock(defaultHistoryZone());clearPlaceForecast()}$('location').textContent=config.name;$('location').parentElement.title=config.name;$('stationContext').hidden=config.kind!=='city';$('stationContext').textContent=config.kind==='city'?'Airport observations and History: '+config.station+' · '+Math.round(config.stationMiles||0)+' mi from forecast location.':'';$('obsSource').textContent=config.station+' · Iowa Environmental Mesonet · METAR / SPECI';if(changed||currentPage!=='settings')for(let [a,b] of [['lname','name'],['lat','lat'],['lon','lon'],['station','station']])$(a).value=config[b];$('official').href='https://www.weather.gov/wrh/timeseries?site='+config.station;$('deiceOfficialMetar').href=$('taf').href='https://aviationweather.gov/data/metar/?id='+config.station;weather();current();historyLoad();extras();frostLoad();syncRadar();if(!$('comparePanel').hidden)compareLoad()};window.addEventListener('resize',draw);window.addEventListener('frocastthemechange',draw);function scheduleRefresh(){
   clearTimeout(refreshTimer);
   if(!document.hidden)refreshTimer=setTimeout(refreshIfDue,Math.max(0,REFRESH_INTERVAL-(Date.now()-lastRefreshStarted)));
 }
