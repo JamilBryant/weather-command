@@ -1,3 +1,4 @@
+import '../public/airport-brief.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import '../public/airport-frost.js';
@@ -44,7 +45,7 @@ const main=html.match(/const \$=id[\s\S]*?(?=;let config)/)[0];
 const stub=`
 const nodes=new Map();
 function el(id){if(!nodes.has(id))nodes.set(id,{hidden:false,textContent:'',innerHTML:'',setAttribute(){}});return nodes.get(id);}
-const document={getElementById:el,querySelectorAll:()=>[]}, window={WCAirportFrost:core};
+const document={getElementById:el,querySelectorAll:()=>[]}, window={WCAirportFrost:core,WCAirportBrief:globalThis.WCAirportBrief};
 const config={name:'Nearby city',lat:38.5,lon:-85.7,station:'KSDF'};
 const Date={now:()=>before};
 let frostLoadStarted, offline=false;
@@ -56,11 +57,13 @@ return (async()=>{
  assert.equal(el('frostTitle').textContent,'Separate icing concern');
  assert.match(el('frostCoverage').textContent,/14 of 14/);
  assert.equal(el('frostAirLow').textContent,'30°F');
+ assert.equal(el('briefFrost').textContent,'Separate icing concern · Air low 30°F');
  assert.equal(el('frostIcingNote').hidden,false);
  assert.equal(el('frostTimeline').hidden,false);
  frostRange='72';frostRender();assert.equal(el('frostHour').max,71);
  offline=true;await frostLoad();
  assert.equal(el('frostTitle').textContent,'Outlook unavailable');
+ assert.equal(el('briefFrost').textContent,'Outlook unavailable');
  assert.equal(el('frostAirLow').textContent,'—');
  assert(el('frostIcingNote').hidden&&el('frostTimeline').hidden);
 })();
