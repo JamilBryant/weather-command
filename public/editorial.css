@@ -165,6 +165,13 @@ main:has(> #home:not([hidden])) > .desk-status{display:none}
  content:"";position:absolute;pointer-events:none;z-index:-2;inset:-14% -1% -16%;
  background:radial-gradient(ellipse at 78% 48%,#a56c474f 0%,#7b543f2e 31%,#7b543f00 69%);
 }
+/* The desktop glow fades out before the boundary with The Outlook. */
+@media(min-width:761px){
+ :root[data-theme=dark] .m3-lead .hero::before{
+  -webkit-mask-image:linear-gradient(to right,#000 68%,#000b 81%,#0003 93%,transparent 99%);
+  mask-image:linear-gradient(to right,#000 68%,#000b 81%,#0003 93%,transparent 99%);
+ }
+}
 :root[data-theme=dark] .hero .material-art{color:var(--accent)}
 :root[data-theme=dark] .hero .eyebrow,:root[data-theme=dark] .m3-glance .eyebrow{color:var(--muted)}
 :root[data-theme=dark] .m3-lead .m3-glance{border-inline-start-color:var(--line)}
