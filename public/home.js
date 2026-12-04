@@ -290,9 +290,9 @@ async function extras(){
   await Promise.all([
     (async()=>{
       try{
-        const data=await get('https://api.open-meteo.com/v1/forecast?'+q+'&daily=sunrise,sunset&forecast_days=3&timeformat=unixtime');
+        if(skyZone)return;
+        const data=await get('https://api.open-meteo.com/v1/forecast?'+q+'&forecast_days=1');
         if(id!==extraGeneration)return;
-        window.WCTheme?.setSolar(place,data);
         if(data?.timezone)renderSkyForZone(place,data.timezone);
         else if(!skyZone)window.WCSky?.clear($('sunMoon'),'Local time zone is unavailable.');
       }catch{if(id===extraGeneration&&!skyZone)window.WCSky?.clear($('sunMoon'),'Local time zone is unavailable.')}

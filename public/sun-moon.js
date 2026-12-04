@@ -60,6 +60,23 @@
       };
     }catch{return null;}
   }
+  // The next rise/set tells us whether the Sun is up without a network
+  // request or a time-zone lookup. Search from just AFTER the current instant
+  // so sunrise is inclusive and sunset exclusive, even on the timer callback.
+  function localDaylight(place,now=Date.now(),A=root.Astronomy){
+    if(!A||!Number.isFinite(place?.lat)||!Number.isFinite(place?.lon))return null;
+    try{
+      const observer=new A.Observer(place.lat,place.lon,0), sun=A.Body.Sun;
+      const date=new Date(now+1);
+      const search=direction=>A.SearchRiseSet(sun,observer,direction,date,2)?.date?.getTime()??Infinity;
+      const rise=search(1),set=search(-1),next=Math.min(rise,set);
+      if(Number.isFinite(next))return {isDay:set<rise,nextChange:next};
+      // In polar day/night there may be no crossing in the next two days.
+      const eq=A.Equator(sun,date,observer,true,true);
+      const altitude=A.Horizon(date,observer,eq.ra,eq.dec).altitude;
+      return Number.isFinite(altitude)?{isDay:altitude>=-.833,nextChange:null}:null;
+    }catch{return null}
+  }
   function moonShape(lit,waxing){
     if(!Number.isFinite(lit)||lit<=0.001)return '';
     if(lit>=.999)return '<circle cx="50" cy="50" r="46"/>';
@@ -115,5 +132,5 @@
     if(root.document)timer=setTimeout(()=>render(panel,place,zone),Math.max(500,Math.min(5*60_000,data.nextRefresh-now+250)));
     return true;
   }
-  root.WCSky={calculate,zonedMidnight,phaseName,moonShape,render,clear};
+  root.WCSky={calculate,localDaylight,zonedMidnight,phaseName,moonShape,render,clear};
 })(typeof window==='object'?window:globalThis);
