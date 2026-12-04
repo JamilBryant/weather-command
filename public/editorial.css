@@ -129,3 +129,31 @@ main #sunMoon{background:none;border:0;border-top:1px solid var(--line);border-r
 .brand .afro-glyph{width:39px;height:39px}
 @media(max-width:468px){.brand .afro-glyph{width:34px;height:34px}}
 @media(max-width:355px){.brand .afro-glyph{width:29px;height:29px}}
+
+/* Keep airport provenance in the hero, with weather telemetry on demand. */
+main:has(> #home:not([hidden])) > .desk-status{display:none}
+#locationIcao{flex:none;font-size:.72em;letter-spacing:.055em;font-weight:800}
+.hero .hero-reading{position:relative;isolation:isolate}
+.hero .hero-reading .material-art{top:50%;max-height:100%}
+.hero .home-metar{border-block:1px solid var(--line);margin:13px 0 0;padding:0;border-radius:0;background:none;color:var(--ink)}
+.hero .home-metar summary{list-style:none;display:block;min-height:44px;cursor:pointer;padding:7px 1px;color:var(--ink)}
+.hero .home-metar summary::-webkit-details-marker{display:none}
+.home-metar-line{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap;font-size:15px;line-height:1.2}
+.home-metar-label{font-size:13px;color:var(--accent);white-space:nowrap}
+.home-metar-label::before{content:"View METAR"}
+.home-metar[open] .home-metar-label::before{content:"Hide METAR"}
+.home-metar-label::after{content:"";width:6px;height:6px;display:inline-block;margin-left:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.home-metar[open] .home-metar-label::after{transform:rotate(225deg)}
+.home-metar-context{display:block;font-size:13px;line-height:1.3;font-weight:400;margin-top:3px}
+.home-metar[data-report=stale] .home-metar-context{color:var(--ink);font-weight:700}
+.home-metar-access{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.home-metar-body{padding:6px 1px 3px;border-top:1px solid var(--line)}
+.home-metar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin:0 0 8px}
+.home-metar-grid>div{min-width:0}
+.home-metar-grid dt,.home-metar-grid small,.home-metar-body .muted{font-size:13px;color:var(--muted);line-height:1.4}
+.home-metar-body .muted{margin:2px 0 8px}
+.home-metar-grid dd{margin:1px 0 0;font-size:17px;line-height:1.26;font-weight:700;overflow-wrap:anywhere}
+.home-metar-raw-label{font-size:12px;color:var(--muted);font-weight:700;margin:0 0 3px}
+.home-metar pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.42 ui-monospace,monospace;color:var(--ink);margin:0 0 4px}
+.home-metar-links{display:flex;gap:0 13px;flex-wrap:wrap}
+.home-metar-links a{font-size:13px;display:inline-flex;align-items:center;min-height:44px}

@@ -39,33 +39,8 @@
     const zone=window.WCEditorialZone||Intl.DateTimeFormat().resolvedOptions().timeZone;
     try{id('deskDate').textContent=new Intl.DateTimeFormat('en-US',{timeZone:zone,weekday:'long',month:'short',day:'numeric'}).format(new Date());}catch{}
   }
-  const num=(v,n=0)=>Number.isFinite(v)?v.toFixed(n):null;
-  function updateMetrics(r,icao){
-    const host=id('m3MetricsGrid'), stamp=id('m3MetricsStamp');
-    stamp.textContent=icao+' · '+(r.status==='fresh'?'Latest airport observation':r.status==='stale'?'Last report · stale':'No usable airport observation');
-    host.replaceChildren();
-    const dp=num(r.dewpointF), humidity=num(r.humidityPct), vis=num(r.visibilityMi,1), pressure=num(r.altimeterInHg,2);
-    const ws=num(r.windSpeedKt), dir=r.windVariable?'Variable':Number.isFinite(r.windDirectionDeg)?Math.round(r.windDirectionDeg)+'°':'Direction unavailable';
-    const wind=ws==null?'Unavailable':Number(ws)===0?'Calm':ws+' kt';
-    const items=[
-      ['Wind',wind,Number(ws)===0&&ws!==null?'No sustained wind':dir],
-      ['Humidity',humidity==null?'Unavailable':humidity+'%',dp==null?'Dew point unavailable':'Dew point '+dp+'°F'],
-      ['Visibility',vis==null?'Unavailable':vis+(r.visibilityAtLeast?'+':'')+' mi','Reported visibility'],
-      ['Altimeter',pressure==null?'Unavailable':pressure+' inHg','Airport pressure setting']
-    ];
-    items.forEach(([label,val,note],i)=>{
-      const tile=document.createElement('article');tile.className='m3-metric';
-      const small=document.createElement('small'),strong=document.createElement('b'),span=document.createElement('span');
-      small.textContent=label;strong.textContent=val;span.textContent=note;tile.append(small,strong,span);
-      if(i===0&&Number.isFinite(r.windDirectionDeg)&&Number(ws)>0){
-        const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('aria-hidden','true');svg.setAttribute('data-wind','');p.setAttribute('d','M16 4 24 26 16 21 8 26Z');p.setAttribute('fill','currentColor');svg.style.transform='rotate('+r.windDirectionDeg+'deg)';svg.append(p);tile.append(svg);
-      }
-      if(i===1&&humidity!=null){const fluid=document.createElement('div'),fill=document.createElement('i');fluid.className='fluid';fluid.setAttribute('aria-hidden','true');fill.style.height=humidity+'%';fluid.append(fill);tile.append(fluid)}
-      host.append(tile);
-    });
-  }
   window.FrocastMaterial=Object.freeze({
-    observe(report,icao){weather=report;updateMetrics(report,icao);apply()},
+    observe(report){weather=report;apply()},
     classify
   });
   window.addEventListener('frocasteditorialzone',apply);
