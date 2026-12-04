@@ -69,3 +69,33 @@
 :root[data-theme=dark] #deice-mode .frost-icing-note{color:#ffc194}
 #deice-mode .frost-evidence p{font-size:14px;margin:0 0 9px}
 #deice-mode .frost-source-links{display:flex;gap:6px 15px;flex-wrap:wrap}
+
+/* Desktop only: airport readings first, frost assessment underneath. */
+@media (min-width:1024px){
+ main:has(>#deice-mode:not([hidden]))>.desk-status{display:none}
+ #deice-mode{max-width:none}
+ #deice-mode .deice-mode-intro{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:8px 0 10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+ #deice-mode .deice-mode-intro h2{margin:0}
+ #deice-mode .deice-mode-intro p{font-size:14px;text-align:right}
+ :root[data-material] #deice-mode section.deice{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:18px;align-items:baseline}
+ #deice-mode section.deice>*{grid-column:1/-1}
+ #deice-mode section.deice #deiceConditionsTitle{grid-column:1;grid-row:1}
+ #deice-mode section.deice #deiceStamp{grid-column:2;grid-row:1;text-align:right}
+ #deice-mode #deiceLastChecked{margin:0 0 8px;font-size:12px;grid-column:1/-1}
+ #deice-mode #details{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:12px}
+ #deice-mode #details>div{grid-column:span 2;padding:8px 0;border-top:1px solid var(--line)}
+ #deice-mode #details>div:nth-child(-n+4){grid-column:span 3;border-top:0;padding:10px 0}
+ #deice-mode #details>div:nth-child(-n+4) b{font-size:25px}
+ #deice-mode #details>div:nth-child(n+5) b{font-size:17px}
+ #deice-mode #details small{font-size:13px;line-height:1.15}
+ #deice-mode .deice-raw{margin:4px 0 5px}
+ #deice-mode .deice-caution{line-height:1.35}
+ :root[data-material] main #deice-mode .deice-mode-grid>#frostHero{margin-top:15px;padding-top:12px;display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+ #deice-mode #frostHero>*{grid-column:1/-1}
+ #deice-mode #frostHero>.frost-detail:not([open]){grid-column:auto}
+ #deice-mode #frostHero>.frost-detail{margin:4px 0 0}
+ #deice-mode .frost-overnight{padding:10px 14px}
+ :root[data-material] main #deice-mode #frostTitle{font-size:clamp(26px,3vw,35px)}
+ #deice-mode .planning-label{margin:0 0 6px}
+ #deice-mode #frostSelected dl{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
