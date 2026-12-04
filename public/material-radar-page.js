@@ -39,7 +39,7 @@
     tag=document.createElement('span');
     tag.className='wr-kind';
     title.before(row);
-    row.append(title,tag);
+    row.append(bar.querySelector('.wr-frame-time'),title,tag);
     // The engine also selects suggested products without a DOM change event.
     providerObserver.observe(provider,{childList:true,characterData:true,subtree:true});
     updateIdentity();

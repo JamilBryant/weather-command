@@ -41,7 +41,11 @@
     const stage=shell.querySelector('.wr-stage');
     const wind=meta.querySelector('.wr-wind-controls'), key=meta.querySelector('.wr-layer-key');
     if(!picker||!stage||!wind||!key)return;
-    stage.after(picker);
+    const floats=document.createElement('div');
+    floats.className='wr-side-controls';
+    stage.after(floats);
+    floats.append(stage.querySelector('.wr-zoom'),picker);
+    new ResizeObserver(()=>floats.style.setProperty('--rd-dock-height',meta.offsetHeight+'px')).observe(meta);
     meta.prepend(bar,timeline,wind,key);
     const foot=document.createElement('div');
     foot.className='wr-screen-footer';
@@ -52,7 +56,7 @@
     info.className='wr-screen-information';
     const creditWrap=document.createElement('div');
     creditWrap.className='wr-screen-credit';
-    creditWrap.append(credit);
+    creditWrap.append(links.querySelector('.wr-natural-credit'),credit);
     for(const n of [...links.childNodes])if(n.nodeType===3)n.remove();
     const detailsBody=moreSources.querySelector('.radar-page-source-links');
     moreSources.querySelector('.wr-screen-map-notes')?.remove();

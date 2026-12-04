@@ -32,11 +32,11 @@
   <link rel="stylesheet" href="editorial.css?v=day-art1">
   <link rel="stylesheet" href="editorial-inner-type.css?v=1">
   <link rel="stylesheet" href="material-deice.css?v=frost-evidence1">
-  <link rel="stylesheet" href="radar-screen.css?v=lightmap1">
+  <link rel="stylesheet" href="radar-screen.css?v=systemradar1">
   <link rel="stylesheet" href="history-brief.css?v=full-day1">
   <script src="editorial.js?v=day-art1" defer></script>
-  <script src="radar-screen.js?v=lightmap1" defer></script>
-  <script src="material-radar-page.js?v=lightmap1" defer></script>
+  <script src="radar-screen.js?v=systemradar1" defer></script>
+  <script src="material-radar-page.js?v=systemradar1" defer></script>
 </head>
 <body>
 <main>
@@ -180,7 +180,7 @@
   </div>
   <details class="radar-page-sources radar-screen-sources"><summary>Map info</summary><div class="radar-page-source-links"><a href="https://www.tropicaltidbits.com/analysis/models/?model=hrrr">HRRR model viewer</a><a href="https://www.pivotalweather.com/model.php">Forecast models</a><a href="https://www.star.nesdis.noaa.gov/GOES/">GOES satellite</a><a href="https://www.spc.noaa.gov/">SPC outlooks</a><a href="https://www.kymesonet.org/">Kentucky Mesonet</a></div></details>
 </dialog>
-<script src="locations.js?v=device1"></script><script src="observations.js?v=metar-temp1"></script><script src="map-products.js?v=wind1"></script><script src="wind-flow.js?v=1"></script><script src="radar.js?v=lightmap1"></script><script src="daily.js"></script><script>
+<script src="locations.js?v=device1"></script><script src="observations.js?v=metar-temp1"></script><script src="radar-basemap.js?v=1"></script><script src="map-products.js?v=wind1"></script><script src="wind-flow.js?v=1"></script><script src="radar.js?v=systemradar1"></script><script src="daily.js"></script><script>
 const $=id=>document.getElementById(id), esc=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), val=x=>x==null||x===''||x==='M'||!Number.isFinite(+x)?null:+x, fmt=(x,s='')=>x==null?'—':Math.round(x)+s, f=x=>x==null?null:x*9/5+32;let config={name:'Louisville, KY',lat:38.17406,lon:-85.7365,station:'KSDF'},interval='60',rows=[],generation=0;try{config=window.WCLocations.validSaved(JSON.parse(localStorage.getItem('wc3')||'null'))||config}catch{};const pageHashes={home:'', 'deice-mode':'#deice-mode',radar:'#radar',observations:'#history',settings:'#settings',airport:'#airport'};
 function pageFromURL(){return Object.keys(pageHashes).find(page=>pageHashes[page]===window.location.hash)||'home'}
 function show(p,fromURL=false){
