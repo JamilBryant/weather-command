@@ -42,17 +42,20 @@
       const dawn=rise(A.Body.Sun,1,day,end), dusk=rise(A.Body.Sun,-1,day,end);
       const dayValid=dawn!==null&&dusk!==null&&dawn<dusk;
       const isDay=dayValid&&(now>=dawn&&now<dusk);
+      const nextDawn=dusk===null?null:rise(A.Body.Sun,1,end,after);
+      const daylight=dayValid?dusk-dawn:null;
+      const tonight=nextDawn!==null&&nextDawn>dusk?nextDawn-dusk:null;
       let span=null;
       if(dayValid){
         if(isDay)span=dusk-dawn;
         else if(now<dawn){const prev=rise(A.Body.Sun,-1,prior,day);if(prev!==null)span=dawn-prev}
-        else {const next=rise(A.Body.Sun,1,end,after);if(next!==null)span=next-dusk}
+        else {span=tonight;}
       }
       const angle=A.MoonPhase(new Date(now));
       const lit=A.Illumination(A.Body.Moon,new Date(now)).phase_fraction;
       const nextNew=A.SearchMoonPhase(0,new Date(now),40)?.date?.getTime();
       const moonrise=rise(A.Body.Moon,1,now,now+7*MS_DAY), moonset=rise(A.Body.Moon,-1,now,now+7*MS_DAY);
-      return {zone,day,end,dawn,dusk,isDay,span,
+      return {zone,day,end,dawn,dusk,isDay,span,daylight,tonight,
         morning:[height(1,-4),height(1,6)], evening:[height(-1,6),height(-1,-4)],
         moonrise,moonset,nextNew:Number.isFinite(nextNew)?nextNew:null,
         phase:Number.isFinite(angle)?phaseName(angle):'', lit:Number.isFinite(lit)?lit:null,waxing:angle<180,
@@ -86,21 +89,18 @@
   }
   function moonArt(lit,waxing){
     const shape=moonShape(lit,waxing);
-    return '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs>'+
-      '<clipPath id="frocastMoonDisc"><circle cx="50" cy="50" r="46"/></clipPath><clipPath id="frocastMoonLight">'+shape+'</clipPath>'+
-      '<radialGradient id="frocastMoonBase" cx="34%" cy="31%" r="73%"><stop stop-color="#777e88"/><stop offset=".75" stop-color="#444a54"/><stop offset="1" stop-color="#262c36"/></radialGradient>'+
-      '<filter id="frocastMoonGrain"><feTurbulence type="fractalNoise" baseFrequency=".074" numOctaves="4" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feBlend in2="SourceGraphic" mode="multiply"/></filter></defs>'+
-      '<g clip-path="url(#frocastMoonDisc)"><circle cx="50" cy="50" r="46" fill="url(#frocastMoonBase)"/>'+
-      '<g opacity=".35" fill="#252c35"><path d="M23 39q-4-13 8-18t13 5q8 6 3 15t-24-2M50 44q8-5 17 3t4 15q-7 7-19 2t-2-20M24 63q7-13 17-6t-2 13q-13 6-15-7M61 16q11-2 16 10t-3 9q-18-2-13-19"/><circle cx="63" cy="72" r="6"/><circle cx="36" cy="77" r="4"/></g>'+
-      '<circle cx="50" cy="50" r="46" fill="#a1a9b0" opacity=".23" filter="url(#frocastMoonGrain)"/>'+
-      '<circle cx="50" cy="50" r="46" fill="#08101d" opacity=".51"/>'+
-      '<g clip-path="url(#frocastMoonLight)"><circle cx="50" cy="50" r="46" fill="#e1e3e6" opacity=".66"/><circle cx="50" cy="50" r="46" fill="#aab0b6" opacity=".37" filter="url(#frocastMoonGrain)"/></g></g>'+
-      '<circle cx="50" cy="50" r="45.8" fill="none" stroke="#848c96" stroke-opacity=".38"/></svg>';
+    return '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">'+
+      '<circle cx="50" cy="50" r="46" class="sky2-moon-shadow"/>'+
+      '<g class="sky2-moon-light">'+shape+'</g>'+
+      '<g class="sky2-craters"><circle cx="61" cy="37" r="9"/><circle cx="61" cy="65" r="6"/>'+
+      '<circle cx="74" cy="53" r="4"/><circle cx="20" cy="46" r="4"/><circle cx="29" cy="67" r="3"/></g>'+
+      '<circle cx="50" cy="50" r="46" class="sky2-moon-rim"/></svg>';
   }
   let timer;
   function clear(panel,text='Calculating local sun and moon times…'){
     clearTimeout(timer);
     if(!panel)return;
+    panel.querySelector('[data-sky=dateline]').textContent='';
     panel.querySelector('[data-sky-content]').hidden=true;
     const status=panel.querySelector('[data-sky-status]');
     status.hidden=false;status.textContent=text;
@@ -113,19 +113,35 @@
     const set=(name,value)=>{panel.querySelector('[data-sky="'+name+'"]').textContent=value;};
     const clock=new Intl.DateTimeFormat('en-US',{timeZone:zone,hour:'numeric',minute:'2-digit',hour12:true});
     const date=new Intl.DateTimeFormat('en-US',{timeZone:zone,month:'short',day:'numeric'});
-    const time=t=>Number.isFinite(t)?clock.format(Math.round(t/60_000)*60_000).replace(/\s+/g,'').toLowerCase():'—';
+    const time=t=>Number.isFinite(t)?clock.format(Math.round(t/60_000)*60_000).replace(/\s+/g,' '):'—';
     const next=t=>t!==null?(t>=data.end?date.format(t)+' · ':'')+time(t):'—';
-    const minutes=data.span===null?null:Math.round(data.span/60_000);
-    const valid=minutes!==null;
-    set('period',valid?(data.isDay?'Daytime':'Nighttime'):'Daylight');
-    set('duration',valid?Math.floor(minutes/60)+' h '+minutes%60+' min':'Not available');
+    const duration=ms=>{
+      const mins=Math.round(ms/60_000);
+      return Math.floor(mins/60)+' hr '+mins%60+' min';
+    };
+    const range=([start,end])=>{
+      const first=time(start),last=time(end);
+      const compact=first.slice(-2)===last.slice(-2)&&first!=='—'?first.slice(0,-3):first;
+      return start===null||end===null?'—':compact+'–'+last;
+    };
+    const localDate=new Intl.DateTimeFormat('en-US',{timeZone:zone,weekday:'long',month:'short',day:'numeric'}).format(now);
+    const shortZone=new Intl.DateTimeFormat('en-US',{timeZone:zone,timeZoneName:'short'}).formatToParts(now).find(p=>p.type==='timeZoneName')?.value;
+    set('dateline',localDate+(shortZone?' · '+shortZone:''));
+    set('duration',data.daylight===null?'Not available':duration(data.daylight));
     set('dawn',time(data.dawn));set('dusk',time(data.dusk));
-    set('morningUpper',time(data.morning[1]));set('morningLower',time(data.morning[0]));
-    set('eveningUpper',time(data.evening[0]));set('eveningLower',time(data.evening[1]));
-    set('phase',data.phase+(data.lit!==null?' '+(data.lit*100).toFixed(1)+'%':'')||'Phase unavailable');
+    set('morningRange',range(data.morning));set('eveningRange',range(data.evening));
+    const nightRow=panel.querySelector('[data-sky=night]');
+    nightRow.hidden=data.tonight===null;
+    if(data.tonight!==null){
+      const strong=panel.ownerDocument.createElement('strong');
+      strong.textContent=duration(data.tonight);
+      nightRow.replaceChildren('Tonight · ',strong,' of darkness');
+    }else nightRow.textContent='';
+    set('phase',data.phase?data.phase[0]+data.phase.slice(1).toLowerCase():'Phase unavailable');
+    set('illumination',data.lit===null?'':(data.lit*100).toFixed(1)+'% illuminated');
     set('moonrise',next(data.moonrise));set('newMoon',data.nextNew===null?'—':date.format(data.nextNew));
     set('moonset',next(data.moonset));set('zone',clock.resolvedOptions().timeZone.replaceAll('_',' '));
-    panel.querySelector('.sky-arc').dataset.day=String(data.isDay);
+    panel.querySelector('.sky2-arc').classList.toggle('sky2-arc-unavailable',data.daylight===null);
     panel.querySelector('[data-moon-art]').innerHTML=moonArt(data.lit,data.waxing);
     panel.querySelector('[data-sky-status]').hidden=true;
     panel.querySelector('[data-sky-content]').hidden=false;

@@ -35,6 +35,7 @@
   <link rel="stylesheet" href="radar-screen.css?v=blue-hour1">
   <link rel="stylesheet" href="history-brief.css?v=full-day1">
   <link rel="stylesheet" href="frocast-design.css?v=nav-frost-none1">
+  <link rel="stylesheet" href="sky-design.css?v=1">
   <script src="editorial.js?v=day-art1" defer></script>
   <script src="radar-screen.js?v=systemradar1" defer></script>
   <script src="material-radar-page.js?v=systemradar1" defer></script>
@@ -73,31 +74,38 @@
   <span class="compare-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
 </button><div id="comparePanel" role="region" aria-labelledby="compareLabel" hidden><div id="compareTabs" class="compare-tabs"></div><div class="controls"><select id="compareRange"><option>12</option><option selected>24</option><option>48</option><option>72</option></select><select id="compareStep"><option value="1">Hourly</option><option value="3" selected>Every 3 hours</option></select><button onclick="compareLoad()">Refresh</button></div><p id="compareStatus" class="muted"></p><div id="compareCards"></div><details><summary>Hourly values</summary><div class="scroll"><table id="compareTable"></table></div></details><p><small>Forecast models, not observations. Some hourly values are interpolated by the provider. Missing values are not filled. Times use your device time zone. <a href="https://open-meteo.com/">Model data: Open-Meteo</a> · non-commercial use.</small></p></div></section><div class="overview-column" id="m3Forecast"><section id="dailySection"><h2>Daily Forecast <small class="daily-source">NWS · °F</small></h2><p class="daily-intro">Tap a calendar date for the day and night forecast.</p><div class="daily-views" aria-label="Daily forecast layout"><button type="button" id="dailyCalendar" aria-pressed="true">Calendar</button><button type="button" id="dailyRanges" aria-pressed="false">High / Low</button></div><div id="daily">Loading…</div></section>
 </div><div class="overview-column" id="m3Details">
-<section class="sun-moon" id="sunMoon">
-  <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>Sun and Moon</h2>
+<section class="sun-moon" id="sunMoon" aria-labelledby="sunMoonTitle">
+  <div class="sky2-head"><p class="sky2-kicker">Daylight &amp; lunar phase</p><h2 id="sunMoonTitle">Sun and Moon</h2><p class="sky2-date" data-sky="dateline"></p></div>
   <p class="muted sky-status" data-sky-status role="status">Calculating local sun and moon times…</p>
   <div data-sky-content hidden>
-    <div class="sky-solar">
-      <div class="sky-golden sky-morning"><b data-sky="morningUpper">—</b><span>Golden hour</span><b data-sky="morningLower">—</b></div>
-      <div class="sky-middle">
-        <div class="sky-arc"><div><b data-sky="period">—</b><span data-sky="duration">—</span></div></div>
-        <div class="sky-horizon">
-          <div><b data-sky="dawn">—</b><span>Sunrise</span></div><div><b data-sky="dusk">—</b><span>Sunset</span></div>
-        </div>
-      </div>
-      <div class="sky-golden sky-evening"><b data-sky="eveningUpper">—</b><span>Golden hour</span><b data-sky="eveningLower">—</b></div>
+    <div class="sky2-arc">
+      <svg viewBox="0 0 372 118" aria-hidden="true" preserveAspectRatio="none">
+        <path class="sky2-fill" d="M21 108C104-10 268-10 351 108Z"/>
+        <path class="sky2-curve" d="M21 108C104-10 268-10 351 108"/>
+        <path class="sky2-baseline" d="M1 108h370"/>
+        <circle class="sky2-dot" cx="21" cy="108" r="3.8"/><circle class="sky2-dot" cx="351" cy="108" r="3.8"/>
+        <circle class="sky2-medallion" cx="186" cy="19.5" r="15"/>
+        <g class="sky2-sun" transform="translate(174,7.5)"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+      </svg>
+      <div class="sky2-span"><strong data-sky="duration">—</strong><span>of daylight</span></div>
     </div>
-    <div class="sky-lunar">
-      <div class="sky-moon-art" data-moon-art></div>
-      <div class="sky-moon-facts">
-        <p class="sky-phase" data-sky="phase">—</p>
-        <div class="sky-moon-times">
-          <div><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5a7 7 0 1 0 7 11 7 7 0 0 1-7-11ZM3 22h18M18 13V3m-4 4 4-4 4 4"/></svg><span>Moonrise</span><b data-sky="moonrise">—</b></div>
-          <div><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="12" r="9" opacity=".3"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1"/></svg><span>New moon</span><b data-sky="newMoon">—</b></div>
-        </div>
+    <div class="sky2-rise-set">
+      <div><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18M6 15a6 6 0 0 1 12 0M12 2v5m-2-3 2-2 2 2"/></svg><div><span>Sunrise</span><b data-sky="dawn">—</b></div></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18M6 15a6 6 0 0 1 12 0M12 2v5m-2-2 2 2 2-2"/></svg><div><span>Sunset</span><b data-sky="dusk">—</b></div></div>
+    </div>
+    <div class="sky2-golden">
+      <strong><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg> Golden hour</strong>
+      <span><span data-sky="morningRange">—</span><span aria-hidden="true"> · </span><span data-sky="eveningRange">—</span></span>
+    </div>
+    <p class="sky2-night" data-sky="night"></p>
+    <div class="sky2-lunar">
+      <div class="sky2-moon" data-moon-art></div>
+      <div>
+        <h3 data-sky="phase">—</h3><p data-sky="illumination"></p>
+        <div class="sky2-events"><div><span>Next moonrise</span><b data-sky="moonrise">—</b></div><div><span>New moon</span><b data-sky="newMoon">—</b></div></div>
       </div>
     </div>
-    <details class="sky-details"><summary aria-label="Sun and moon details"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14m-6-6 6 6-6 6"/></svg></summary>
+    <details class="sky2-details"><summary>Sky details <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12m-5-5 5 5-5 5"/></svg></summary>
       <p><strong>Next moonset:</strong> <span data-sky="moonset">—</span> · <span data-sky="zone">Local time</span></p>
       <p>Moonrise shows the next occurrence. Golden hour covers the time when the Sun is between 4° below and 6° above the horizon. Times are estimates for the selected location; hills and weather can affect what you see. Calculated with <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a>.</p>
     </details>
@@ -541,7 +549,7 @@ function clearPlaceForecast(){
   clearHourModels();
   window.WCDaily.clear($('daily'));
 }
-</script><script src="compare.js?v=disclosure1"></script><script src="vendor/astronomy-engine-2.1.19.min.js"></script><script src="sun-moon.js?v=local-sun1"></script><script src="home.js?v=local-sun1"></script><script src="airport-frost.js?v=airport1"></script><script src="frost-hourly.js?v=1"></script><script>
+</script><script src="compare.js?v=disclosure1"></script><script src="vendor/astronomy-engine-2.1.19.min.js"></script><script src="sun-moon.js?v=sky-layout1"></script><script src="home.js?v=local-sun1"></script><script src="airport-frost.js?v=airport1"></script><script src="frost-hourly.js?v=1"></script><script>
 let frostGeneration=0,frostData=null,frostRange='night',frostNights=[];
 function frostTime(ts,zone=frostData?.zone||'UTC'){
   return new Intl.DateTimeFormat('en-US',{timeZone:zone,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'}).format(ts);
