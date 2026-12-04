@@ -7,7 +7,7 @@ assert.equal(manifest.name,'The Frocast');
 assert.equal(manifest.short_name,'The Frocast');
 assert.equal(manifest.start_url,'./');
 assert.match(html,/id="appearanceMode"/);
-assert.ok(html.indexOf('<script src="theme.js?v=cozy1">') < html.indexOf('href="dashboard.css"'));
+assert.ok(html.indexOf('<script src="theme.js?v=morning1">') < html.indexOf('href="dashboard.css"'));
 function setup(saved,system=true,blocked=false){
   const cache=new Map(), events={};
   let now=Date.parse('2026-12-02T22:22:00Z'),wake,delay;
@@ -20,6 +20,7 @@ function setup(saved,system=true,blocked=false){
 }
 const first=setup('no-such-theme',false);
 assert.equal(first.palette.theme,'light');
+assert.equal(first.attributes.content,'#f8f7f4');
 first.select('dark');assert.equal(first.palette.theme,'dark');assert.equal(first.read(),'dark');
 assert.equal(first.attributes.content,'#25211f');
 assert.equal(setup(first.read(),false).palette.theme,'dark');
@@ -50,7 +51,7 @@ console.log('Appearance: default light, saved Night mode, system behavior, block
 const css=await readFile(new URL('../public/editorial.css',import.meta.url),'utf8');
 const compare=await readFile(new URL('../public/compare.js',import.meta.url),'utf8');
 const cache=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-for(const asset of ['theme.js?v=cozy1','editorial.js?v=cozy1','editorial.css?v=cozy1','compare.js?v=disclosure1']){
+for(const asset of ['theme.js?v=morning1','editorial.js?v=morning1','editorial.css?v=morning1','compare.js?v=disclosure1']){
   assert.ok(html.includes(asset)&&cache.includes(asset),asset+' is versioned everywhere');
 }
 const warm=css.match(/:root\[data-theme=dark\]\{([^}]+)\}/)[1];
@@ -75,3 +76,12 @@ for(const [expanded,count] of [[true,1],[false,1],[true,2]]){
  assert.equal(loads,count);
 }
 console.log('Cozy palette contrasts, asset versions, and Compare Forecasts disclosure passed.');
+
+const light=css.match(/:root\{([^}]+)\}/)[1];
+const dayColors=Object.fromEntries([...light.matchAll(/--([\w-]+):\s*(#[a-f0-9]{6})/ig)].map(([,k,v])=>[k,v]));
+assert.equal(dayColors.paper,'#f8f7f4');
+for(const bg of [dayColors.paper,dayColors.tint,dayColors['surface-low'],dayColors['surface-high'],'#f1dfce']){
+ for(const fg of ['ink','muted','accent'])assert.ok((luminance(bg)+.05)/(luminance(dayColors[fg])+.05)>=4.5,`${fg} on ${bg}`);
+}
+assert.match(css,/:root\[data-theme=light\] \.m3-lead \.hero::before\{[^}]*radial-gradient/);
+console.log('Daylight palette and warm-wash foreground contrast passed.');
