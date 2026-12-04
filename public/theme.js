@@ -52,7 +52,7 @@
     const theme=dark?'dark':'light';
     if(root.dataset.theme===theme)return;
     root.dataset.theme=theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#25211f':'#f8f7f4');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#171e32':'#f8f7f4');
     window.dispatchEvent(new Event('frocastthemechange'));
   }
   window.WCTheme=Object.freeze({
