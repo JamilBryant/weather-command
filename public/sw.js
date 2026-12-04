@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-sky-layout-53';
+const CACHE='wc-frocast-taf-54';
 const ASSETS=[
   "./",
   "./index.html",
@@ -17,6 +17,8 @@ const ASSETS=[
   "./history-brief.css?v=full-day1",
   "./frocast-design.css?v=nav-frost-none1",
   "./sky-design.css?v=1",
+  "./airport-taf.css?v=1",
+  "./airport-taf.js?v=1",
   "./airport-brief.js?v=1",
   "./fonts/lexend-latin.woff2",
   "./editorial.js?v=day-art1",
