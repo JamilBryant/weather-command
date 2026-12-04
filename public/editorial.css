@@ -11,11 +11,12 @@
 }
 :root[data-theme=dark]{
  color-scheme:dark;
- --paper:#25211f;--ink:#eadccc;--muted:#bfaf9f;--line:#3d342f;--tint:#392f29;
- --accent:#deb791;--deep:#e8c9ab;--chart:#deb791;
- --surface-low:#2d2724;--surface-container:#332b27;--surface-high:#41352e;--outline:#957b68;
- --primary:#deb791;--on-primary:#2a211c;--primary-container:#44332a;
- --secondary-container:#3b302b;--on-secondary-container:#eadccc;
+ --paper:#171e32;--ink:#f1edf4;--muted:#c0c6da;--line:#424d6b;--tint:#343e5c;
+ --accent:#c7c9f4;--deep:#e3e4fa;--chart:#b4c1ed;
+ --surface-low:#202a42;--surface-container:#27314d;--surface-high:#323e5c;--outline:#919fc1;
+ --primary:#c7c9f4;--on-primary:#222f49;--primary-container:#333f60;--on-primary-container:#f1edf4;
+ --secondary-container:#394565;--on-secondary-container:#f1edf4;
+ --night-glow:#747ab45b;--night-glow-edge:#57559142;
 }
 :root[data-theme=light][data-weather-ink=rain]{--chart:#355e78}
 :root[data-theme=light][data-weather-ink=snow]{--chart:#2d5e72}
@@ -160,10 +161,18 @@ main:has(> #home:not([hidden])) > .desk-status{display:none}
  .compare-glyph{width:32px;height:32px}
  .compare-chevron{width:30px;height:30px}
 }
-/* A warm wash behind the conditions only. Map imagery and alert colors are unchanged. */
+/* A soft Blue Hour wash behind conditions only. Map imagery and alert colors are unchanged. */
 :root[data-theme=dark] .m3-lead .hero::before{
  content:"";position:absolute;pointer-events:none;z-index:-2;inset:-14% -1% -16%;
- background:radial-gradient(ellipse at 78% 48%,#a56c474f 0%,#7b543f2e 31%,#7b543f00 69%);
+ background:radial-gradient(ellipse at 78% 48%,var(--night-glow) 0%,var(--night-glow-edge) 31%,transparent 69%);
+}
+/* The mobile art sits near the right edge. Fit the glow entirely inside
+   the hero so its outside edge is already transparent before it meets the box. */
+@media(max-width:760px){
+ :root[data-theme=dark] .m3-lead .hero::before{
+  inset:0;
+  background:radial-gradient(ellipse 25% 47% at 73% 54%,var(--night-glow) 0%,var(--night-glow-edge) 36%,transparent 96%);
+ }
 }
 /* The desktop glow fades out before the boundary with The Outlook. */
 @media(min-width:761px){
@@ -176,7 +185,7 @@ main:has(> #home:not([hidden])) > .desk-status{display:none}
 :root[data-theme=dark] .hero .eyebrow,:root[data-theme=dark] .m3-glance .eyebrow{color:var(--muted)}
 :root[data-theme=dark] .m3-lead .m3-glance{border-inline-start-color:var(--line)}
 :root[data-theme=dark] :is(input,select){border-color:var(--outline)}
-:root[data-theme=dark] .weather-nav{background:var(--surface-low);box-shadow:0 4px 18px #170f0c3d}
+:root[data-theme=dark] .weather-nav{background:var(--surface-low);box-shadow:0 4px 18px #090d1e52}
 :root[data-theme=dark] main .m3-hour-pill{border:0;border-radius:26px;background:var(--surface-low)}
 :root[data-theme=dark] main .m3-hour-pill[aria-pressed=true]{border:0;border-radius:26px;background:var(--tint);color:var(--ink)}
 :root[data-theme=dark] main .m3-hour-pill:hover:not([aria-pressed=true]){background:var(--surface-high)}

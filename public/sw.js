@@ -1,17 +1,17 @@
-const CACHE='wc-frocast-airport-frost-46';
+const CACHE='wc-frocast-blue-hour-47';
 const ASSETS=[
   "./",
   "./index.html",
   "./icon.svg",
   "./manifest.json",
-  "./theme.js?v=morning1",
+  "./theme.js?v=blue-hour1",
   "./icon.svg?v=afro3",
   "./dashboard.css",
   "./radar.css",
   "./editorial-foundation.css",
   "./material-deice.css?v=airport-frost1",
   "./material-radar.css?v=2",
-  "./editorial.css?v=glow-fade1",
+  "./editorial.css?v=blue-hour1",
   "./editorial-inner-type.css?v=1",
   "./radar-screen.css?v=pan2",
   "./history-brief.css?v=full-day1",

@@ -7,7 +7,7 @@ assert.equal(manifest.name,'The Frocast');
 assert.equal(manifest.short_name,'The Frocast');
 assert.equal(manifest.start_url,'./');
 assert.match(html,/id="appearanceMode"/);
-assert.ok(html.indexOf('<script src="theme.js?v=morning1">') < html.indexOf('href="dashboard.css"'));
+assert.ok(html.indexOf('<script src="theme.js?v=blue-hour1">') < html.indexOf('href="dashboard.css"'));
 function setup(saved,system=true,blocked=false){
   const cache=new Map(), events={};
   let now=Date.parse('2026-12-02T22:22:00Z'),wake,delay;
@@ -22,7 +22,7 @@ const first=setup('no-such-theme',false);
 assert.equal(first.palette.theme,'light');
 assert.equal(first.attributes.content,'#f8f7f4');
 first.select('dark');assert.equal(first.palette.theme,'dark');assert.equal(first.read(),'dark');
-assert.equal(first.attributes.content,'#25211f');
+assert.equal(first.attributes.content,'#171e32');
 assert.equal(setup(first.read(),false).palette.theme,'dark');
 first.media.matches=false;first.media.change();assert.equal(first.palette.theme,'dark');
 first.select('system');assert.equal(first.palette.theme,'light');
@@ -51,16 +51,18 @@ console.log('Appearance: default light, saved Night mode, system behavior, block
 const css=await readFile(new URL('../public/editorial.css',import.meta.url),'utf8');
 const compare=await readFile(new URL('../public/compare.js',import.meta.url),'utf8');
 const cache=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-for(const asset of ['theme.js?v=morning1','editorial.js?v=day-art1','editorial.css?v=glow-fade1','compare.js?v=disclosure1']){
+for(const asset of ['theme.js?v=blue-hour1','editorial.js?v=day-art1','editorial.css?v=blue-hour1','compare.js?v=disclosure1']){
   assert.ok(html.includes(asset)&&cache.includes(asset),asset+' is versioned everywhere');
 }
-const warm=css.match(/:root\[data-theme=dark\]\{([^}]+)\}/)[1];
-const tokens=Object.fromEntries([...warm.matchAll(/--([\w-]+):\s*(#[a-f0-9]{6})/ig)].map(([,k,v])=>[k,v]));
+const night=css.match(/:root\[data-theme=dark\]\{([^}]+)\}/)[1];
+const tokens=Object.fromEntries([...night.matchAll(/--([\w-]+):\s*(#[a-f0-9]{6})/ig)].map(([,k,v])=>[k,v]));
 function luminance(hex){
   const rgb=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
   return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
 }
-assert.equal(tokens.paper,'#25211f');
+assert.equal(tokens.paper,'#171e32');
+assert.equal(tokens.accent,'#c7c9f4');
+assert.match(css,/@media\(max-width:760px\)\{\s*:root\[data-theme=dark\] \.m3-lead \.hero::before\{\s*inset:0;[^}]*radial-gradient\(ellipse 25% 47% at 73% 54%,[^}]*transparent 96%/);
 for(const bg of ['paper','surface-low','surface-container','surface-high','tint']){
  for(const fg of ['ink','muted','accent'])assert.ok((luminance(tokens[fg])+.05)/(luminance(tokens[bg])+.05)>=4.5,`${fg} on ${bg}`);
 }
@@ -75,7 +77,7 @@ for(const [expanded,count] of [[true,1],[false,1],[true,2]]){
  assert.equal(button['aria-expanded'],String(expanded));
  assert.equal(loads,count);
 }
-console.log('Cozy palette contrasts, asset versions, and Compare Forecasts disclosure passed.');
+console.log('Blue Hour palette contrasts, asset versions, and Compare Forecasts disclosure passed.');
 
 const light=css.match(/:root\{([^}]+)\}/)[1];
 const dayColors=Object.fromEntries([...light.matchAll(/--([\w-]+):\s*(#[a-f0-9]{6})/ig)].map(([,k,v])=>[k,v]));
