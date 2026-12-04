@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import '../public/home-airport.js';
+const {view,stationZone}=globalThis.WCHomeAirport;
+const time=Date.parse('2026-12-04T00:56:00Z');
+const sdf={name:'Louisville, KY',kind:'city',station:'KSDF',stationMiles:7.1};
+const ca={name:'Ontario International',kind:'airport',station:'KONT',stationMiles:0};
+const report={source:'AWC',status:'fresh',timestampMs:time,ageMinutes:14,temperatureF:55,
+ rawMessage:'METAR KSDF 040056Z 14004G14KT 4SM -SN BKN017 M01/M03 A3016',windDirectionDeg:140,windSpeedKt:4,
+ windGustKt:14,gustState:'reported',visibilityMi:4,ceilingFt:1700,weatherText:'-SN'};
+const r=view(report,sdf,null,report,t=>t==='-SN'?'Light snow':t);
+assert.equal(r.title,'KSDF · 19:56 EST');
+assert.match(r.context,/7 mi from forecast location/);
+assert.equal(r.wind,'140° · 4 kt');
+assert.equal(r.gust,'Gust 14 kt');
+assert.equal(r.visibility,'4 mi');
+assert.equal(r.ceiling,'1,700 ft AGL');
+assert.equal(r.present,'Light snow');
+assert.equal(r.raw,report.rawMessage);
+assert.equal(r.temperatureNote,'');
+const ont=view({...report,rawMessage:'KONT 040056Z',windGustKt:null,gustState:'not-reported',ceilingFt:null,ceilingState:'not-reported',
+ visibilityMi:10,visibilityAtLeast:true,weatherText:'',status:'stale'},ca,'America/Los_Angeles',{...report,timestampMs:time+3600000});
+assert.equal(ont.title,'KONT · 16:56 PST');
+assert.equal(ont.gust,'Gusts not reported');
+assert.equal(ont.visibility,'10+ mi');
+assert.equal(ont.ceiling,'Not reported');
+assert.equal(ont.present,'Not reported');
+assert.equal(ont.stale,true);
+assert.match(ont.context,/Selected gateway.*Stale report/);
+assert.match(ont.temperatureNote,/separate airport observation at 17:56 PST/);
+assert.equal(stationZone({...ca,kind:'device'},'America/Los_Angeles'),'UTC');
+const missing=view(null,ca,'America/Los_Angeles',null);
+assert.equal(missing.title,'KONT · Report unavailable');
+assert.equal(missing.present,'Unavailable');
+assert.equal(missing.gust,'Gusts unavailable');
+assert.doesNotMatch(missing.raw,/KSDF/);
+const src=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
+assert.doesNotMatch(src,/>At the airport</i);
+assert.match(src,/id="heroPlace"[\s\S]+<details class="home-metar" id="homeMetar">/);
+assert.match(src,/Wind \+ Gusts[\s\S]+Visibility[\s\S]+Ceiling[\s\S]+Present Weather/);
+assert.match(src,/if\(id!==currentGeneration\)return;[\s\S]+renderHomeMetar\(metar,r\)/);
+assert.match(src,/homeMetar'\)\.open=false;\s+renderCurrent\(empty,station\);renderDeice\(empty,station\);renderHomeMetar\(null,null\)/);
+console.log('Inline METAR: station time, four fields, source isolation, stale/missing and gateway reset passed.');
