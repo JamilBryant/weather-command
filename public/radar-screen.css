@@ -350,3 +350,7 @@
 }
 :root[data-material] #radarExpandedDialog #radarMap .wr-controls .wr-latest:hover{background:var(--tint)}
 :root[data-material] #radarExpandedDialog #radarMap .wr-screen-sources summary{min-height:32px}
+
+/* Translate the composed map once per animation frame during gestures. */
+#radarMap .wr-pan.wr-gesturing{will-change:transform}
+#radarMap .wr-buffered-radar{position:absolute}

@@ -44,7 +44,7 @@
     return el;
   }
   function make(back,front,drawAgain){
-    let started=false;
+    let loading=false,failed=false;
     const shapes=parts.map(kind=>svg('path',{class:'wr-geo-'+kind,'vector-effect':'non-scaling-stroke'}));
     back.append(...shapes);
     return {
@@ -53,15 +53,18 @@
         back.toggleAttribute('hidden',!use);
         front.toggleAttribute('hidden',!use);
         if(!use){
-          if(regional(v)&&!started){started=true;load().then(drawAgain,()=>{});}
-          return false;
+          if(!regional(v)||failed)return false;
+          if(!loading){loading=true;load().then(drawAgain,()=>{failed=true;drawAgain();});}
+          return 'pending';
         }
-        const f=2**(7-v.z);
-        back.setAttribute('viewBox',[v.left*f,v.top*f,v.w*f,v.h*f].join(' '));
+        const f=2**(7-v.z), pad=112;
+        const overscan={...v,left:v.left-pad,top:v.top-pad,w:v.w+2*pad,h:v.h+2*pad};
+        for(const el of [back,front])Object.assign(el.style,{inset:'auto',left:-pad+'px',top:-pad+'px',width:overscan.w+'px',height:overscan.h+'px'});
+        back.setAttribute('viewBox',[overscan.left*f,overscan.top*f,overscan.w*f,overscan.h*f].join(' '));
         back.setAttribute('data-map-zoom',v.z);
         if(!shapes[0].hasAttribute('d'))shapes.forEach((el,i)=>el.setAttribute('d',data[parts[i]]));
-        front.setAttribute('viewBox','0 0 '+v.w+' '+v.h);
-        const markers=labelsFor(v,data.cities,station).map(({name,x,y,main})=>{
+        front.setAttribute('viewBox','0 0 '+overscan.w+' '+overscan.h);
+        const markers=labelsFor(overscan,data.cities,station).map(({name,x,y,main})=>{
           const t=svg('text',{x,y,class:main?'wr-city wr-city-major':'wr-city'});
           t.textContent=name;return t;
         });
