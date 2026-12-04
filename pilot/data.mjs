@@ -1,19 +1,20 @@
-import {buildFrostRows,frostHeadline,frostSummarize} from './frost-core.mjs';
+import '../public/airport-frost.js';
+const frost=globalThis.WCAirportFrost;
 import {scheduledShift} from './shift-window.mjs';
 const station='KSDF';
-const forecastSource='https://api.open-meteo.com/v1/forecast';
 const archiveSource='https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py';
-export const ENGINE='frocast-frost-47';
+export const ENGINE=frost.ENGINE;
 export function forecastProjection(data,shift,issued){
- if(!Array.isArray(data?.hourly?.time))return null;
- const rows=buildFrostRows(data.hourly,shift.start);
- const headline=frostHeadline(rows);
- const within=rows.filter(r=>r.ts>=shift.start&&r.ts<shift.end);
- const summary=frostSummarize(within);
- if(!within.length||!within.some(r=>r.level!==null||r.kind==='icing'))return null;
- return {issued,title:headline.title,assessed:summary.known.length,hours:within.length,
-   engine:ENGINE,source:'Open-Meteo modeled forecast · KSDF',
-   rows:within.map(({ts,t,level,kind,noSignal})=>({ts,airF:t==null?null:Math.round(t*1.8+32),level,kind,noSignal:noSignal===true}))};
+ if(!Array.isArray(data?.hourly?.time)||!data.hourly.time.length)return null;
+ // The saved shift timeline starts at the hour boundary. The shared outlook
+ // separately uses the actual retrieval time and the future hours it can show.
+ const view=frost.project(data,issued);
+ const within=frost.rawRows(data.hourly,shift.start,Math.ceil((shift.end-shift.start)/3600000));
+ const assessed=within.filter(r=>r.t!==null).length;
+ if(!assessed&&!within.some(r=>r.kind==='icing'))return null;
+ return {issued,title:view.night?.title||'Overnight window unavailable',assessed,hours:within.length,
+   engine:ENGINE,source:'Open-Meteo modeled forecast · KSDF',basis:'airport-air',
+   rows:within.map(({ts,t,kind,clearCalm})=>({ts,airF:t===null?null:Math.round(t*1.8+32),kind,clearCalm}))};
 }
 export async function capturePilotForecast(env,scheduledTime,now=Date.now()){
  const shift=scheduledShift(station,scheduledTime);
@@ -21,9 +22,7 @@ export async function capturePilotForecast(env,scheduledTime,now=Date.now()){
  if(!env.SHIFT_DB||!shift||now<shift.start||now-shift.start>10*60000)return false;
  const exists=await env.SHIFT_DB.prepare('SELECT 1 FROM shift_forecasts WHERE station=? AND shift_day=?').bind(station,shift.day).first();
  if(exists)return true;
- const q=new URLSearchParams({latitude:'38.17406',longitude:'-85.7365',hourly:'temperature_2m,dew_point_2m,cloud_cover,wind_speed_10m,is_day,precipitation,weather_code',
-   timezone:'auto',timeformat:'unixtime',forecast_days:'5',temperature_unit:'celsius',wind_speed_unit:'kmh'});
- const res=await fetch(forecastSource+'?'+q,{signal:AbortSignal.timeout(12000),redirect:'error'});
+ const res=await fetch(frost.forecastUrl(38.17406,-85.7365),{signal:AbortSignal.timeout(12000),redirect:'error'});
  if(!res.ok)throw Error('Pilot forecast source unavailable');
  const source=await res.json(),issued=Date.now();
  if(issued-shift.start>10*60000)return false;

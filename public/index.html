@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="material-radar.css?v=2">
   <link rel="stylesheet" href="editorial.css?v=glow-fade1">
   <link rel="stylesheet" href="editorial-inner-type.css?v=1">
-  <link rel="stylesheet" href="material-deice.css?v=shift-pilot1">
+  <link rel="stylesheet" href="material-deice.css?v=airport-frost1">
   <link rel="stylesheet" href="radar-screen.css?v=pan2">
   <link rel="stylesheet" href="history-brief.css?v=full-day1">
   <script src="editorial.js?v=day-art1" defer></script>
@@ -118,16 +118,27 @@
   </details>
   <small class="deice-caution">Airport readings do not establish aircraft surface conditions. Follow approved procedures.</small>
 </section>
-<section id="frostHero"><div class="frost-heading"><h3>Frost Outlook</h3><small>Modeled · Not an observation</small></div><div class="frost-overnight"><div><h4 id="frostTitle" aria-live="polite">Loading outlook…</h4><p id="frostWindow"></p><p id="frostCoverage" class="muted"></p></div><p id="frostAirLow" hidden></p></div>
-<p id="frostIcingNote" class="frost-icing-note" hidden></p>
-<p class="planning-label">Planning only. Aircraft surface frost is not measured here. Follow approved inspection and deicing procedures.</p><details class="frost-detail"><summary>Explore hourly frost outlook</summary><p id="frostStamp" class="muted"></p><div class="controls"><button data-frost="24" aria-pressed="true" class="active">24 hours</button><button data-frost="72" aria-pressed="false">72 hours</button></div><div class="frostLegend"><span>● Low</span><span>● Moderate</span><span>● High</span><span>● Not assessed</span><span class="frost-none-key">● No modeled signal</span></div><div id="frostPager" hidden><p id="frostPageLabel" class="muted"></p><div><button type="button" id="frostPrev" aria-label="Previous six forecast hours">‹</button><button type="button" id="frostNext" aria-label="Next six forecast hours">›</button></div></div><div id="frostStrip" aria-label="Hourly frost outlook"></div><div id="frostSelected" aria-live="polite"></div><p id="frostDrivers"></p></details>
-<details class="frost-detail frost-evidence">
- <summary>What the outlook can tell you</summary>
- <p>This experimental forecast screens for new frost from overnight cooling using forecast air temperature, dew point, cloud cover, wind and precipitation. “No modeled frost signal” means the forecast did not show that setup. It does not mean aircraft surfaces are frost-free.</p>
- <p><strong>Air and surface temperatures can differ.</strong> Field researchers measured parked aircraft wings several degrees colder than the air where frost was forming. Airport weather reports measure the air; a nearby pavement sensor measures pavement, not a wing. Neither confirms frost on an aircraft.</p>
- <p>Aircraft surface temperature, cold-soaked fuel and frost already on an aircraft are not assessed. Fog and precipitation may prevent a frost assessment. This forecast is not for inspection, dispatch or holdover-time decisions.</p>
- <p class="frost-source-links"><a href="https://rheacanada.ca/wp-content/uploads/2022/09/TP-14145E-Final-Version-1.0.pdf#page=165">Transport Canada wing study ↗</a><a href="https://www.weather.gov/lmk/Whyfrostformsattempsabovefreezing">NWS Louisville: frost and air temperature ↗</a></p>
-</details></section>
+<section id="frostHero" aria-labelledby="frostHeading">
+  <div class="frost-heading"><h3 id="frostHeading">Frost Outlook</h3><small>Modeled · Overnight planning</small></div>
+  <div class="frost-overnight"><div><h4 id="frostTitle" aria-live="polite">Loading outlook…</h4><p id="frostWindow"></p><p id="frostCoverage" class="muted"></p></div>
+    <dl class="frost-key"><div><dt id="frostLowLabel">Modeled airport air low</dt><dd id="frostAirLow">—</dd></div><div><dt id="frostFreezeLabel">First modeled freezing hour</dt><dd id="frostFreeze">—</dd></div></dl>
+  </div>
+  <p id="frostIcingNote" class="frost-icing-note" hidden></p>
+  <p class="planning-label"><strong>Aircraft frost and cold soak:</strong> Not assessed by this forecast. Planning only. Follow approved inspection and deicing procedures.</p>
+  <details class="frost-detail"><summary>Hourly outlook and drivers</summary>
+    <p id="frostStamp" class="muted"></p>
+    <div class="controls" aria-label="Forecast window"><button type="button" data-frost="night" aria-pressed="true" class="active">Overnight</button><button type="button" data-frost="24" aria-pressed="false">24 hours</button><button type="button" data-frost="72" aria-pressed="false">72 hours</button></div>
+    <div id="frostTimeline" hidden><p class="muted frost-chart-key">Airport air temperature · °F · Dashed line: 32°F</p><svg id="frostStrip" viewBox="0 0 620 145" role="img" aria-label="Modeled airport air temperature chart"></svg>
+      <label for="frostHour">Inspect an hour: <strong id="frostAt"></strong></label><input type="range" id="frostHour" min="0" max="0" value="0" step="1"><div class="frost-axis"><span id="frostStart"></span><span id="frostEnd"></span></div>
+      <div id="frostSelected"></div>
+    </div>
+    <ul id="frostDrivers"></ul>
+  </details>
+  <details class="frost-detail frost-evidence"><summary>What the outlook can tell you</summary>
+    <p>Frost Outlook shows how the forecast air, wind, cloud cover and moisture may support overnight cooling. Airport air temperature is not the aircraft surface temperature.</p>
+    <p>A forecast that does not favor radiational cooling does not rule out frost, existing contamination or cold soak. Separate icing cues only describe the model. Use approved weather sources, inspections and procedures.</p>
+  </details>
+</section>
 <section class="deice-pilot-entry" aria-labelledby="deicePilotHeading">
   <div><h3 id="deicePilotHeading">Shift Replay <small>Private KSDF pilot</small></h3><p>Compare the saved forecast, airport reports, and surface checks.</p></div>
   <div class="deice-pilot-links"><a href="/pilot/deice">View shift replay</a><a href="/pilot/deice#log">Log a surface check</a></div>
@@ -517,164 +528,83 @@ function clearPlaceForecast(){
   clearHourModels();
   window.WCDaily.clear($('daily'));
 }
-</script><script src="compare.js?v=disclosure1"></script><script src="vendor/astronomy-engine-2.1.19.min.js"></script><script src="sun-moon.js"></script><script src="home.js?v=hourly2"></script><script>
-let frostGeneration=0,frostRows=[],frostRange=24,frostPage=0,frostHourIndex=0,frostZone='America/Kentucky/Louisville';
-function frostPointC(d) {
-  if (!Number.isFinite(d) || d < -90 || d > 0) return null;
-  const a = 17.62 * d / (243.12 + d);
-  return 272.62 * a / (22.46 - a);
+</script><script src="compare.js?v=disclosure1"></script><script src="vendor/astronomy-engine-2.1.19.min.js"></script><script src="sun-moon.js"></script><script src="home.js?v=hourly2"></script><script src="airport-frost.js?v=airport1"></script><script>
+let frostGeneration=0,frostData=null,frostRange='night';
+function frostTime(ts,zone=frostData?.zone||'UTC'){
+  return new Intl.DateTimeFormat('en-US',{timeZone:zone,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'}).format(ts);
 }
-function frostScreen(t, d, c, w, day, p, code, endingCode) {
-  const unavailable = (why, kind = 'missing') => ({level:null, why, kind, cooling:null});
-  if ([56,57,66,67].includes(endingCode)) return unavailable('Freezing drizzle or freezing rain forecast; separate icing hazard', 'icing');
-  if (code === 48) return unavailable('Rime-depositing fog forecast; separate icing hazard', 'icing');
-  if (code === 45 && Number.isFinite(t) && t <= 0)
-    return unavailable('Fog with air at or below freezing; separate icing concern', 'icing');
-  if (code === 45) return unavailable('Fog forecast; this radiational frost screen does not assess fog', 'weather');
-  if ((Number.isFinite(endingCode) && endingCode >= 51) || (Number.isFinite(p) && p > 0))
-    return unavailable('Precipitation forecast; this screen does not assess precipitation icing', 'weather');
-  if (Number.isFinite(code) && code >= 51)
-    return unavailable('Precipitation reported by the model before this hour; start-of-hour fog status unavailable', 'weather');
-  if (![t,d,c,w,day,p,code,endingCode].every(Number.isFinite) || d < -90 || d > t + 0.5 ||
-      c < 0 || c > 100 || w < 0 || p < 0 || ![0,1].includes(day) || ![0,1,2,3].includes(code))
-    return unavailable('Missing or inconsistent forecast inputs');
-  const point = frostPointC(d);
-  // Above-freezing dew point can mean liquid dew before freezing; it is not a subfreezing frost point.
-  const cooling = Math.max(0, t - (point ?? 0));
-  const night = day === 0;
-  const high = night && point !== null && c <= 35 && w <= 10 && t <= 4 && cooling <= 3;
-  const moderate = night && c <= 70 && w <= 18 && t <= 8 && cooling <= 6;
-  const level = high ? 2 : moderate ? 1 : 0;
-  const why = high ? 'Clearer skies and lighter winds; only modest cooling to the frost point needed'
-    : moderate && point === null ? 'Dew point above freezing; wet surfaces could freeze if they cool enough'
-    : moderate ? 'Some conditions favor overnight cooling toward the frost point'
-    : day === 1 ? 'Daylight hour; frost already present or cold-soaked surfaces are not assessed'
-    : 'Conditions less favorable for new radiational frost; frost is not excluded';
-  // Distinguish a clearly unfavourable *radiational* frost forecast from ordinary low potential.
-  // Keep borderline temperatures and any fog/precipitation out of the no-signal category.
-  const noSignal=night&&level===0&&(t>=9||(t>=6&&c>=85));
-  return {level, why:noSignal?'Air stays well above freezing under the modeled conditions; no radiational frost signal':why,
-    kind:'assessed', cooling:point === null ? null : cooling, noSignal};
+function frostChart(list,i){
+  const H=145, y0=14, y1=126, x0=40,x1=605,T=list.map(r=>r.t).filter(t=>t!==null);
+  const lo=Math.min(-1,...T)-1,hi=Math.max(1,...T)+1;
+  const x=n=>x0+(x1-x0)*n/Math.max(1,list.length-1),y=t=>y1-(y1-y0)*(t-lo)/(hi-lo);
+  let d='',open=false;
+  list.forEach((r,n)=>{if(r.t===null){open=false;return;}d+=(open?' L':' M')+x(n).toFixed(2)+','+y(r.t).toFixed(2);open=true;});
+  const pos=x(i),current=list[i]?.t;
+  $('frostStrip').innerHTML='<line class="frost-freeze-line" x1="'+x0+'" y1="'+y(0)+'" x2="'+x1+'" y2="'+y(0)+'"/><text x="6" y="'+(y(0)+4)+'">32°</text><line class="frost-marker" x1="'+pos+'" y1="'+y0+'" x2="'+pos+'" y2="'+y1+'"/><path class="frost-trace" d="'+d+'"/>'+(current==null?'':'<circle cx="'+pos+'" cy="'+y(current)+'" r="5"/>');
 }
-function frostSummarize(rows) {
-  const known = rows.filter(x => x.level !== null);
-  const peak = known.length ? Math.max(...known.map(x => x.level)) : null;
-  const unassessed = rows.length - known.length;
-  const hazards = rows.filter(x => x.kind === 'icing');
-  const windows = [];
-  for (const x of rows) {
-    if (x.level !== 2) continue;
-    const last = windows.at(-1);
-    if (last && last[1] === x.ts) last[1] = x.ts + 3600000;
-    else windows.push([x.ts, x.ts + 3600000]);
-  }
-  return {known, peak, unassessed, hazards, windows};
+function frostSelect(list,i){
+  const r=list[i];if(!r)return;
+  const s=frostTime(r.ts);$('frostAt').textContent=s;
+  $('frostHour').setAttribute('aria-valuetext',s+' · Air '+fmt(f(r.t),'°F'));
+  const facts=[['Air',fmt(f(r.t),'°F')],['Dew point',fmt(f(r.d),'°F')],['Wind',fmt(r.w==null?null:r.w*1.943844,' kt')],['Cloud cover',fmt(r.c,'%')]];
+  const note=r.kind==='icing'?'Separate modeled icing concern':r.kind==='missing'?'Weather data incomplete':r.kind==='wet'?'Fog or precipitation limits radiational assessment':r.clearCalm?'Clearer skies and lighter winds':'Modeled weather · Not a surface observation';
+  $('frostSelected').innerHTML='<dl>'+facts.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl><p>'+esc(note)+'</p>';
+  frostChart(list,i);
 }
-function buildFrostRows(h, now) {
-  const keys = ['temperature_2m','dew_point_2m','cloud_cover','wind_speed_10m','is_day','weather_code'];
-  const start = Math.floor(now / 3600000) * 3600000;
-  const source = new Map();
-  for (const [i, seconds] of h.time.entries()) {
-    if (Number.isFinite(seconds) && !source.has(seconds * 1000)) source.set(seconds * 1000, i);
-  }
-  return Array.from({length:72}, (_, hour) => {
-    const ts = start + hour * 3600000;
-    const i = source.get(ts);
-    const [t,d,c,w,day,code] = keys.map(key => val(h[key]?.[i]));
-    // Precipitation amounts and precipitation weather codes describe the preceding hour.
-    const end = source.get(ts + 3600000);
-    const p = val(h.precipitation?.[end]);
-    const endingCode = val(h.weather_code?.[end]);
-    return {ts,t,d,c,w,day,fp:frostPointC(d),...frostScreen(t,d,c,w,day,p,code,endingCode)};
-  });
-}
-function frostOvernight(rows){
-  if(!rows.length)return {hours:[],complete:false};
-  // At night, use what remains before morning; by day, use the next overnight window.
-  // A gap before or during the window prevents a confident no-signal headline.
-  const start=rows.findIndex(r=>r.day===0);
-  if(start<0)return {hours:[],complete:false};
-  const following=rows.findIndex((r,i)=>i>start&&r.day===1);
-  const hours=rows.slice(start,following<0?undefined:following);
-  const complete=following>start&&rows.slice(0,start).every(r=>r.day===1)&&
-    hours.every((r,i)=>r.day===0&&r.level!==null&&(i===0||r.ts===hours[i-1].ts+3600000))&&
-    rows[following].ts===hours.at(-1).ts+3600000;
-  return {hours,complete};
-}
-function frostHeadline(rows){
-  const night=frostOvernight(rows);
-  const {peak,unassessed}=frostSummarize(night.hours);
-  if(night.complete&&night.hours.every(r=>r.noSignal))
-    return {title:'No modeled frost signal',state:'none',night};
-  if(peak===2)return {title:'High frost potential',state:'high',night};
-  if(peak===1)return {title:'Moderate frost potential',state:'moderate',night};
-  if(!night.complete||unassessed)
-    return {title:rows.some(r=>r.level!==null)?'Incomplete outlook':'Outlook unavailable',state:'unknown',night};
-  return {title:'Low frost potential',state:'low',night};
-}
-function frostTime(ts){return new Intl.DateTimeFormat('en-US',{timeZone:frostZone,weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(ts))}
 function frostRender(){
-  const a=frostRows.slice(0,frostRange);
-  const {known,peak,unassessed,hazards,windows}=frostSummarize(a);
-  const {title,state,night}=frostHeadline(frostRows);
-  const labels=['Low frost potential','Moderate frost potential','High frost potential'];
-  $('frostTitle').textContent=title;
-  const hasMorning=night.hours.length>0&&frostRows.some(x=>x.ts===night.hours.at(-1).ts+3600000&&x.day===1);
-  const headline=night.hours.length
-    ? 'Overnight · '+frostTime(night.hours[0].ts)+(hasMorning?' to '+frostTime(night.hours.at(-1).ts+3600000):' · end time unconfirmed')
-    : 'No overnight window could be confirmed.';
-  const min=night.hours.length&&night.hours.every(x=>Number.isFinite(x.t))?Math.min(...night.hours.map(x=>x.t)):null;
-  const nightStatus=frostSummarize(night.hours);
-  $('frostWindow').textContent=headline;
-  $('frostCoverage').textContent=!night.hours.length?'':nightStatus.known.length+' of '+night.hours.length+' overnight hours assessed'+
-    (!night.complete?' · Coverage incomplete':'')+(state==='none'?' · No modeled signal for new frost from overnight cooling':'')+'.';
-  const hazard=nightStatus.hazards[0];
-  $('frostIcingNote').hidden=!hazard;
-  $('frostIcingNote').textContent=hazard?'Separate overnight icing concern · '+frostTime(hazard.ts)+'. Check approved weather sources.':'';
-  $('frostAirLow').hidden=!night.complete||min===null;
-  $('frostAirLow').innerHTML=night.complete&&min!==null?'<span>Forecast air low</span><strong>'+fmt(f(min),'°F')+'</strong>':'';
-  frostPage=Math.max(0,Math.min(frostPage,Math.ceil(a.length/6)-1));
-  const first=frostPage*6,group=a.slice(first,first+6);
-  $('frostPager').hidden=a.length===0;
-  $('frostPrev').disabled=first===0;
-  $('frostNext').disabled=first+6>=a.length;
-  $('frostPageLabel').textContent=group.length?'Hours '+(first+1)+'–'+(first+group.length)+' of '+a.length+' · Local time':'';
-  $('frostDrivers').textContent=known.length+' of '+a.length+' hours assessed.'+
-    (unassessed?' '+unassessed+' not assessed; not equivalent to low.':'')+
-    (hazards.length?' Separate icing concern first flagged '+frostTime(hazards[0].ts)+'.':'')+
-    (windows.length?' High-potential windows: '+windows.map(w=>frostTime(w[0])+' – '+frostTime(w[1])).join('; ')+'.':'')+
-    ' '+(known.find(x=>x.level===peak)?.why||'Forecast insufficient.');
-  $('frostStrip').innerHTML=group.map((x,j)=>{
-    const i=first+j;
-    const status=x.level===null?'Not assessed':x.noSignal?'No modeled frost signal':labels[x.level];
-    const short=x.level===null?'N/A':x.noSignal?'No signal':['Low','Moderate','High'][x.level];
-    return '<button class="frostHour" data-level="'+x.level+'"'+(x.noSignal?' data-no-frost':'')+' data-hour="'+i+
-      '" aria-pressed="false" aria-label="'+esc(frostTime(x.ts)+' '+status)+'"><span>'+
-      esc(new Intl.DateTimeFormat('en-US',{timeZone:frostZone,hour:'numeric'}).format(new Date(x.ts)))+
-      '</span><span class="frostBar"></span><b>'+fmt(f(x.t),'°')+'</b><small>'+esc(short)+'</small></button>';
-  }).join('');
-  function selectHour(i){
-    const x=a[i];if(!x)return;
-    frostHourIndex=i;
-    $('frostStrip').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(i===Number(b.dataset.hour))));
-    const status=x.level===null?'Not assessed':x.noSignal?'No modeled frost signal':labels[x.level];
-    const facts=[['Air',fmt(f(x.t),'°F')],['Dew point',fmt(f(x.d),'°F')],['Frost point',fmt(f(x.fp),'°F')],
-      ['Cooling to frost point',x.cooling==null?'—':(x.cooling*1.8).toFixed(1)+'°F'],['Cloud cover',fmt(x.c,'%')],['Wind',fmt(x.w==null?null:x.w/1.852,' kt')]];
-    $('frostSelected').innerHTML='<strong>'+esc(frostTime(x.ts))+' · '+esc(status)+'</strong><dl>'+
-      facts.map(([label,v])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl><p>'+esc(x.why)+'</p>';
+  const n=frostData?.night;
+  $('frostTitle').textContent=n?.title||'Overnight window unavailable';
+  $('frostWindow').textContent=!n?'':(n.remaining?'Rest of night':'Overnight')+' · '+frostTime(n.hours[0]?.ts??n.start)+' to '+frostTime(n.end);
+  $('frostCoverage').textContent=n?n.covered+' of '+n.expected+' hourly air temperatures available.':'';
+  $('frostLowLabel').textContent=n?.remaining?'Modeled air low · Rest of night':'Modeled airport air low';
+  $('frostAirLow').textContent=n?.min==null?'Unavailable':fmt(f(n.min),'°F');
+  $('frostFreeze').textContent=n?.freeze==null?(n?.complete?'Not modeled':'Unavailable'):frostTime(n.freeze);
+  $('frostFreezeLabel').textContent=n?.freezeStatus==='at-first-remaining-sample'||n?.freezeStatus==='at-first-night-sample'?'At or below freezing by':'First modeled freezing hour';
+  $('frostIcingNote').hidden=!n?.icing;
+  $('frostIcingNote').textContent=n?.icing?'Separate overnight icing cue · '+frostTime(n.icing.ts)+'. Check approved weather sources.':'';
+  $('frostDrivers').innerHTML=(n?.drivers??[]).map(d=>'<li>'+esc(d)+'</li>').join('');
+  const list=frostRange==='night'?(n?.hours??[]):frostData.rows.slice(0,Number(frostRange));
+  const slider=$('frostHour');
+  $('frostTimeline').hidden=!list.length;
+  slider.max=Math.max(0,list.length-1);
+  slider.value=0;
+  slider.disabled=list.length<2;
+  slider.oninput=()=>frostSelect(list,Number(slider.value));
+  if(list.length){
+    $('frostStart').textContent=frostTime(list[0].ts);$('frostEnd').textContent=frostTime(list.at(-1).ts);
+    frostSelect(list,0);
   }
-  $('frostStrip').querySelectorAll('button').forEach(b=>b.onclick=()=>selectHour(Number(b.dataset.hour)));
-  if(group.length)selectHour(frostHourIndex>=first&&frostHourIndex<first+group.length?frostHourIndex:first);
 }
-
-async function frostLoad(){frostLoadStarted=Date.now();let id=++frostGeneration;frostRows=[];frostPage=0;frostHourIndex=0;$('frostPager').hidden=true;$('frostAirLow').hidden=true;$('frostTitle').textContent='Loading outlook…';$('frostIcingNote').hidden=true;$('frostIcingNote').textContent=$('frostCoverage').textContent=$('frostStrip').textContent=$('frostWindow').textContent=$('frostDrivers').textContent=$('frostSelected').textContent='';$('frostStamp').textContent='Requesting modeled forecast…';let q=new URLSearchParams({latitude:config.lat,longitude:config.lon,hourly:'temperature_2m,dew_point_2m,cloud_cover,wind_speed_10m,is_day,precipitation,weather_code',timezone:'auto',timeformat:'unixtime',forecast_days:'5',temperature_unit:'celsius',wind_speed_unit:'kmh'});try{let data=await get('https://api.open-meteo.com/v1/forecast?'+q);if(id!==frostGeneration)return;let h=data.hourly;if(!Array.isArray(h?.time))throw Error('Hourly forecast missing');frostZone=data.timezone||'UTC';frostRows=buildFrostRows(h,Date.now());$('frostStamp').textContent='Open-Meteo modeled forecast · retrieved '+frostTime(Date.now())+' · '+config.station+' area';frostRender()}catch(e){if(id!==frostGeneration)return;$('frostTitle').textContent='Outlook unavailable';$('frostStamp').textContent='Forecast request failed; use approved weather sources.'}}
-document.querySelectorAll('[data-frost]').forEach(b=>b.onclick=()=>{frostRange=+b.dataset.frost;frostPage=0;frostHourIndex=0;document.querySelectorAll('[data-frost]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});if(frostRows.length)frostRender()});
-for(const [name,delta] of [['frostPrev',-1],['frostNext',1]])$(name).onclick=()=>{
-  if($(name).disabled||!frostRows.length)return;
-  frostPage+=delta;frostRender();
-  if($(name).disabled)$('frostStrip').querySelector('button')?.focus();
-};
-
+async function frostLoad(){
+  frostLoadStarted=Date.now();const id=++frostGeneration, place={...config};frostData=null;
+  $('frostTimeline').hidden=$('frostIcingNote').hidden=true;
+  $('frostTitle').textContent='Loading outlook…';
+  for(const k of ['frostWindow','frostCoverage','frostIcingNote','frostDrivers','frostSelected'])$(k).textContent='';
+  $('frostAirLow').textContent=$('frostFreeze').textContent='—';
+  $('frostLowLabel').textContent='Modeled airport air low';$('frostFreezeLabel').textContent='First modeled freezing hour';
+  $('frostStamp').textContent='Requesting modeled forecast…';
+  try{
+    const core=window.WCAirportFrost;
+    const hasStation=Number.isFinite(place.stationLat)&&Number.isFinite(place.stationLon);
+    const knownSdf=place.station==='KSDF'&&!hasStation;
+    const lat=hasStation?place.stationLat:knownSdf?38.17406:place.lat,lon=hasStation?place.stationLon:knownSdf?-85.7365:place.lon;
+    const data=await get(core.forecastUrl(lat,lon));
+    if(id!==frostGeneration)return;
+    const now=Date.now();frostData=core.project(data,now);
+    const at=hasStation||knownSdf||place.kind==='airport'?place.station+' area':place.name+' forecast point, not the '+place.station+' station';
+    $('frostStamp').textContent='Open-Meteo modeled forecast · '+at+' · Retrieved '+frostTime(now);
+    frostRender();
+  }catch(e){
+    if(id!==frostGeneration)return;
+    $('frostTitle').textContent='Outlook unavailable';
+    $('frostStamp').textContent='Forecast request failed; use approved weather sources.';
+  }
+}
+document.querySelectorAll('[data-frost]').forEach(b=>b.onclick=()=>{
+  frostRange=b.dataset.frost;
+  document.querySelectorAll('[data-frost]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});
+  if(frostData)frostRender();
+});
 </script><script>
 const getLocation=async url=>{const res=await weatherFetch(url);return res.status===204?null:res.json()};
 const locationStore={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
