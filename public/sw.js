@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-metar-temp-29';
+const CACHE='wc-frocast-deice-radar-30';
 const ASSETS=[
   "./",
   "./index.html",
@@ -9,14 +9,13 @@ const ASSETS=[
   "./dashboard.css",
   "./radar.css",
   "./editorial-foundation.css",
-  "./material-deice.css?v=1",
+  "./material-deice.css?v=2",
   "./material-radar.css?v=2",
   "./editorial.css?v=afro4",
   "./editorial-inner-type.css?v=1",
-  "./radar-screen.css?v=3",
+  "./radar-screen.css?v=4",
   "./editorial.js",
-  "./radar-screen.js?v=2",
-  "./material-deice.js?v=1",
+  "./radar-screen.js?v=3",
   "./material-radar-page.js?v=3",
   "./locations.js",
   "./observations.js?v=metar-temp1",

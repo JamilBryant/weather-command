@@ -43,7 +43,23 @@
     dock.append(bar,timeline);
     const foot=document.createElement('div');
     foot.className='wr-screen-footer';
-    foot.append(locationPanel,moreSources);
+    const status=meta.querySelector('.wr-status'), links=meta.querySelector('.wr-links'), note=meta.querySelector('.wr-note');
+    const credit=links?.querySelector('a[href="https://www.openstreetmap.org/copyright"]');
+    if(!status||!links||!note||!credit)return;
+    const info=document.createElement('div');
+    info.className='wr-screen-information';
+    const creditWrap=document.createElement('div');
+    creditWrap.className='wr-screen-credit';
+    creditWrap.append(credit);
+    for(const n of [...links.childNodes])if(n.nodeType===3)n.remove();
+    const detailsBody=moreSources.querySelector('.radar-page-source-links');
+    moreSources.querySelector('.wr-screen-map-notes')?.remove();
+    const notes=document.createElement('div');
+    notes.className='wr-screen-map-notes';
+    notes.append(links,note);
+    detailsBody.before(notes);
+    info.append(status,creditWrap,moreSources);
+    foot.append(locationPanel,info);
     meta.prepend(foot);
   }
   function updateLocation(){
