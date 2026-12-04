@@ -2,6 +2,7 @@
 (function RadarApp() {
   'use strict';
   const {products,overlayRequest,forecastTiles,forecastHour,futureMetadata,futureFrames,futureTiles,futureCrop,futureCoverage}=window.WCMapProducts;
+  const {padded,contains,overlaps,offset}=window.WCRadarViewport;
   const SERVICE = 'https://mapservices.weather.noaa.gov/eventdriven/rest/services/radar/radar_base_reflectivity_time/ImageServer';
   const ORIGIN = 20037508.342789244;
   const STEP = 900;
@@ -95,7 +96,7 @@
     let z=7, center, site, visible=false, requestCtl, viewKey='', lastFrame='', loadId=0, retryId, resizeId, refreshId, playId;
     let frames=[], index=-1, future=[], futureIndex=0, futureUnavailable=false, cacheAt=0, playing=false, tileGeneration=0, baseNotice='', radarNotice='', wanted='';
     const tiles=new Map(), pointers=new Map(), frameImages=new Map();
-    let gesture,tap,tapReady=false;
+    let gesture,tap,tapReady=false, motionFrame=0, shownRadar=null;
     const viewport = () => {
       const w=view.clientWidth,h=view.clientHeight;
       return {w,h,z,left:Math.floor(center.x-w/2),top:Math.floor(center.y-h/2)};
@@ -110,11 +111,12 @@
       frameClock.textContent=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(t);
     }
     function renderBase(v) {
-      const vectorReady=Boolean(vector?.update(v,point(site.stationLat,site.stationLon,v.z)));
-      base.hidden=vectorReady;
+      const vectorState=vector?.update(v,point(site.stationLat,site.stationLon,v.z));
+      const vectorReady=vectorState===true;
+      base.hidden=Boolean(vectorState);
       $('.wr-natural-credit').hidden=!vectorReady;
-      $('a[href="https://www.openstreetmap.org/copyright"]').hidden=vectorReady;
-      if(vectorReady){++tileGeneration;baseNotice='';for(const img of tiles.values())img.remove();tiles.clear();return;}
+      $('a[href="https://www.openstreetmap.org/copyright"]').hidden=Boolean(vectorState);
+      if(vectorState){++tileGeneration;baseNotice='';for(const img of tiles.values())img.remove();tiles.clear();return;}
       const found=new Set(), generation=++tileGeneration;
       let total=0, failed=0;
       const tall=2 ** z;
@@ -161,41 +163,68 @@
       if(product!=='radar'){renderOverlay(v);return;}
 
       const frame=frames[index] || {bucket: Math.floor(Date.now()/300000)};
-      const key=viewKey+'|'+(frame.id ?? 'latest:'+frame.bucket);
-      if(wanted===key) { if(lastFrame===key) scheduleFrame(); return; }
+      const frameKey=frame.id ?? 'latest:'+frame.bucket;
+      const label=frame.t?'Observed '+textTime(frame.t)+(Date.now()-frame.t>20*60000?' · delayed':''):
+        'Latest available image · observation time unavailable';
+      const reusable=[...frameImages.values()].find(e=>e.frameKey===frameKey&&contains(e.box,v));
+      const box=reusable?.box||padded(v);
+      const key=frameKey+'|'+[box.z,box.left,box.top,box.w,box.h].join('|');
+      function position(entry,view){
+        const [x,y]=offset(entry.box,view);
+        entry.img.style.left=x+'px';entry.img.style.top=y+'px';
+      }
+      if(shownRadar&&shownRadar.frameKey===frameKey&&overlaps(shownRadar.box,v)){
+        position(shownRadar,v);
+        if(!contains(shownRadar.box,v)){
+          radarNotice=label+' · updating coverage';writeStatus();
+        }
+      }else if(shownRadar&&(shownRadar.box.z!==v.z||!contains(shownRadar.box,v))){
+        layer.replaceChildren();shownRadar=null;lastFrame='';showFrameTime();
+      }else if(shownRadar)position(shownRadar,v);
+      if(wanted===key){if(lastFrame===key)scheduleFrame();return;}
       wanted=key;
       const id=++loadId;
       clearTimeout(retryId);
-      let img=frameImages.get(key);
-      const label = frame.t ? 'Observed '+textTime(frame.t) : 'Latest available image · observation time unavailable';
+      let entry=reusable;
+      let newImage=false;
+      if(!entry){
+        const img=new Image();img.alt='';img.draggable=false;img.decoding='async';
+        img.className='wr-buffered-radar';
+        img.style.width=box.w+'px';img.style.height=box.h+'px';
+        entry={box,img,frameKey};
+        frameImages.set(key,entry);newImage=true;
+        while(frameImages.size>12) frameImages.delete(frameImages.keys().next().value);
+      }
+      const {img}=entry;
       function ready(){
         if(id!==loadId||!visible) return;
         clearTimeout(retryId);
-        layer.replaceChildren(img);
-        lastFrame=key;
+        const currentView=viewport();
+        if(!contains(box,currentView)){wanted='';renderFrame(currentView);return;}
+        position(entry,currentView);
+        if(shownRadar!==entry)layer.replaceChildren(img);
+        shownRadar=entry;lastFrame=key;
         showFrameTime(frame.t);
-        radarNotice=frame.t && Date.now()-frame.t>20*60000?label+' · delayed':label;
+        radarNotice=label;
         range.setAttribute('aria-valuetext',label);
-        writeStatus();
-        scheduleFrame();
+        writeStatus();scheduleFrame();
       }
       function fail(){
         if(id!==loadId||!visible) return;
         clearTimeout(retryId);
-        frameImages.delete(key);layer.replaceChildren();lastFrame='';wanted='';showFrameTime();
-        radarNotice='Radar image unavailable. Open official NWS radar.';writeStatus();
-        setPlay(false);
+        frameImages.delete(key);wanted='';
+        if(shownRadar?.frameKey===frameKey&&overlaps(shownRadar.box,viewport())){
+          radarNotice=label+' · unable to load full coverage';
+        }else{
+          layer.replaceChildren();shownRadar=null;lastFrame='';showFrameTime();
+          radarNotice='Radar image unavailable. Open official NWS radar.';
+        }
+        writeStatus();setPlay(false);
       }
-      if(!img) {
-        img=new Image();img.alt='';img.draggable=false;img.decoding='async';
-        frameImages.set(key,img);
-        while(frameImages.size>12) frameImages.delete(frameImages.keys().next().value);
-        img.src=imageRequest(v,frame);
-      }
-      if(img.complete&&img.naturalWidth) { ready();return; }
-      if(!lastFrame) {radarNotice='Loading radar image…';writeStatus();}
+      if(!shownRadar){radarNotice='Loading radar image…';writeStatus();}
       img.onload=ready;img.onerror=fail;
-      if(img.complete&&!img.naturalWidth) queueMicrotask(fail);
+      if(newImage)img.src=imageRequest(box,frame);
+      else if(img.complete){img.naturalWidth?ready():fail();return;}
       retryId=setTimeout(fail,12500);
     }
     function renderFuture(v){
@@ -396,7 +425,7 @@
       if(manual)manualProduct=true;
       if(key===product||(!manual&&manualProduct))return;
       if(product==='wind')windFlow?.hide();
-      product=key;picker.value=key;setPlay(false);requestCtl?.abort();clearTimeout(retryId);++loadId;
+      product=key;shownRadar=null;picker.value=key;setPlay(false);requestCtl?.abort();clearTimeout(retryId);++loadId;
       layer.replaceChildren();lastFrame='';wanted='';
       updateProduct();draw();
       if(product==='radar'&&(Date.now()-cacheAt>240000||!frames.length))refresh();
@@ -417,8 +446,12 @@
       pan.style.transform='';
       const k=[v.z,v.left,v.top,v.w,v.h].join('|');
       if(k!==viewKey) {
-        viewKey=k; lastFrame=''; wanted=''; showFrameTime(); radarNotice='Loading '+products[product].label.toLowerCase()+'…';baseNotice='';
-        layer.replaceChildren();frameImages.clear();renderBase(v);writeStatus();
+        viewKey=k;baseNotice='';
+        if(product!=='radar'){
+          lastFrame='';wanted='';showFrameTime();radarNotice='Loading '+products[product].label.toLowerCase()+'…';
+          layer.replaceChildren();
+        }
+        renderBase(v);writeStatus();
       }
       const p=point(site.stationLat,site.stationLon,z);
       pin.style.left=p.x-v.left+'px';pin.style.top=p.y-v.top+'px';
@@ -480,7 +513,7 @@
     }
     function close() {
       visible=false;windFlow?.hide();requestCtl?.abort();clearInterval(refreshId);clearTimeout(retryId);++loadId;
-      pointers.clear();gesture=null;tap=null;tapReady=false;pan.style.transform='';setPlay(false);wanted='';
+      pointers.clear();gesture=null;tap=null;tapReady=false;clearGesturePaint();setPlay(false);wanted='';
     }
     zoomIn.onclick=()=>zoom(1);
     zoomOut.onclick=()=>zoom(-1);
@@ -512,7 +545,23 @@
     }
     function beginGesture() {
       if(!pointers.size) {gesture=null;return;}
-      gesture={start:gesturePoint(), last:gesturePoint()};
+      const pt=gesturePoint(),rect=view.getBoundingClientRect();
+      gesture={start:pt,last:pt,left:rect.left,top:rect.top,width:rect.width,height:rect.height};
+      pan.classList.add('wr-gesturing');
+    }
+    function clearGesturePaint(){
+      if(motionFrame)cancelAnimationFrame(motionFrame);
+      motionFrame=0;
+      pan.style.transform='';
+      pan.classList.remove('wr-gesturing');
+    }
+    function paintGesture(){
+      motionFrame=0;
+      if(!gesture)return;
+      const {start,last,left,top,width,height}=gesture,q=start.d&&last.d?clamp(last.d/start.d,.5,2.4):1;
+      const dx=last.x-start.x+(1-q)*(start.x-left-width/2);
+      const dy=last.y-start.y+(1-q)*(start.y-top-height/2);
+      pan.style.transform='translate3d('+dx+'px,'+dy+'px,0) scale('+q+')';
     }
     function finishGesture(allowZoom) {
       if(!gesture) return;
@@ -523,9 +572,9 @@
         if(Math.abs(change)>.25) dz=Math.sign(change)*Math.max(1,Math.round(Math.abs(change)));
       }
       center.x-=last.x-start.x;center.y-=last.y-start.y;
-      const r=view.getBoundingClientRect();
-      if(dz) zoom(dz,last.x-r.left,last.y-r.top);
-      draw();
+      clearGesturePaint();
+      if(dz) zoom(dz,last.x-gesture.left,last.y-gesture.top);
+      else if(last.x!==start.x||last.y!==start.y)draw();
     }
     view.addEventListener('pointerdown',e=>{
       if((e.pointerType==='mouse'&&e.button!==0)||pointers.size>=2) return;
@@ -539,10 +588,7 @@
       if(!pointers.has(e.pointerId)) return;
       if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>9)tap=null;
       pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});gesture.last=gesturePoint();
-      const {start,last}=gesture,q=start.d&&last.d?clamp(last.d/start.d,.5,2.4):1;
-      const rect=view.getBoundingClientRect();
-      pan.style.transformOrigin=(start.x-rect.left)+'px '+(start.y-rect.top)+'px';
-      pan.style.transform='translate('+(last.x-start.x)+'px,'+(last.y-start.y)+'px) scale('+q+')';
+      if(!motionFrame)motionFrame=requestAnimationFrame(paintGesture);
     });
     const release=e=>{
       if(!pointers.has(e.pointerId)) return;
