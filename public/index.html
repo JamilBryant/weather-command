@@ -32,11 +32,11 @@
   <link rel="stylesheet" href="editorial.css?v=day-art1">
   <link rel="stylesheet" href="editorial-inner-type.css?v=1">
   <link rel="stylesheet" href="material-deice.css?v=frost-evidence1">
-  <link rel="stylesheet" href="radar-screen.css?v=4">
+  <link rel="stylesheet" href="radar-screen.css?v=lightmap1">
   <link rel="stylesheet" href="history-brief.css?v=full-day1">
   <script src="editorial.js?v=day-art1" defer></script>
-  <script src="radar-screen.js?v=3" defer></script>
-  <script src="material-radar-page.js?v=3" defer></script>
+  <script src="radar-screen.js?v=lightmap1" defer></script>
+  <script src="material-radar-page.js?v=lightmap1" defer></script>
 </head>
 <body>
 <main>
@@ -165,13 +165,13 @@
 <details><summary>Advanced location settings</summary><p>Set exact forecast coordinates and an airport for observations.</p><p><label>Location name <input id="lname" maxlength="96" value="Louisville, KY"></label></p><p><label>Latitude <input id="lat" type="number" step="any" value="38.17406"></label></p><p><label>Longitude <input id="lon" type="number" step="any" value="-85.73650"></label></p><p><label>US airport ICAO <input id="station" maxlength="4" value="KSDF"></label></p><button type="button" id="saveLocation">Save &amp; load weather</button></details></section><section><h2>Data integrity</h2><p>Missing reports remain missing. Daily history is calculated from available observations, not official climate extremes. History uses local 24-hour time when the airport time zone is known. Raw METAR reports keep their original UTC codes.</p></section></div></main>
 <dialog class="radar-expanded radar-screen" id="radarExpandedDialog" aria-labelledby="radarExpandedTitle">
   <header class="radar-expanded-header">
-    <button type="button" id="closeRadarExpanded" aria-label="Close radar and return" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <button type="button" id="closeRadarExpanded" aria-label="The Frocast: close radar and return" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg><span>The Frocast</span></button>
     <h2 id="radarExpandedTitle" class="radar-screen-sr">Full-screen weather radar</h2>
   </header>
   <div id="radarExpandedSlot"><div id="radarSurface"><div id="radarMap" data-station="KSDF"><p class="muted">Loading radar map…</p></div><p id="radarFallback" hidden>Map unavailable. <a href="https://radar.weather.gov/" target="_blank" rel="noopener">Open official NOAA radar ↗</a></p></div></div>
   <div class="radar-screen-location">
     <button id="radarMetarToggle" type="button" aria-expanded="false" aria-controls="radarMetarDetails">
-      <b id="radarScreenTemp">—°</b><span><strong id="radarPageLocation">Selected location</strong><small id="radarScreenObservation">Awaiting airport report</small></span><span class="radar-metar-action">METAR <span aria-hidden="true">⌄</span></span>
+      <span><strong id="radarPageLocation">Selected location</strong><small id="radarScreenObservation">Awaiting airport report</small></span><b id="radarScreenTemp">—°</b><span class="radar-metar-action">METAR <span aria-hidden="true">⌄</span></span>
     </button>
     <div id="radarMetarDetails" hidden>
       <p id="radarMetarStamp">Awaiting airport METAR…</p><dl id="radarMetarReadings"></dl>
@@ -180,7 +180,7 @@
   </div>
   <details class="radar-page-sources radar-screen-sources"><summary>Map info</summary><div class="radar-page-source-links"><a href="https://www.tropicaltidbits.com/analysis/models/?model=hrrr">HRRR model viewer</a><a href="https://www.pivotalweather.com/model.php">Forecast models</a><a href="https://www.star.nesdis.noaa.gov/GOES/">GOES satellite</a><a href="https://www.spc.noaa.gov/">SPC outlooks</a><a href="https://www.kymesonet.org/">Kentucky Mesonet</a></div></details>
 </dialog>
-<script src="locations.js?v=device1"></script><script src="observations.js?v=metar-temp1"></script><script src="map-products.js?v=wind1"></script><script src="wind-flow.js?v=1"></script><script src="radar.js?v=wind1"></script><script src="daily.js"></script><script>
+<script src="locations.js?v=device1"></script><script src="observations.js?v=metar-temp1"></script><script src="map-products.js?v=wind1"></script><script src="wind-flow.js?v=1"></script><script src="radar.js?v=lightmap1"></script><script src="daily.js"></script><script>
 const $=id=>document.getElementById(id), esc=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), val=x=>x==null||x===''||x==='M'||!Number.isFinite(+x)?null:+x, fmt=(x,s='')=>x==null?'—':Math.round(x)+s, f=x=>x==null?null:x*9/5+32;let config={name:'Louisville, KY',lat:38.17406,lon:-85.7365,station:'KSDF'},interval='60',rows=[],generation=0;try{config=window.WCLocations.validSaved(JSON.parse(localStorage.getItem('wc3')||'null'))||config}catch{};const pageHashes={home:'', 'deice-mode':'#deice-mode',radar:'#radar',observations:'#history',settings:'#settings',airport:'#airport'};
 function pageFromURL(){return Object.keys(pageHashes).find(page=>pageHashes[page]===window.location.hash)||'home'}
 function show(p,fromURL=false){

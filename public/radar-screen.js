@@ -6,7 +6,7 @@
   const locationPanel=dialog?.querySelector('.radar-screen-location');
   const moreSources=dialog?.querySelector('.radar-screen-sources');
   const toggler=by('radarMetarToggle'), panel=by('radarMetarDetails');
-  const stamp=by('deiceStamp'), raw=by('deiceRawMetar'), readings=by('details');
+  const stamp=by('deiceStamp'), raw=by('deiceRawMetar'), readings=by('details'), station=by('deiceStationName');
   if(!map||!obs||!location||!temp||!locationPanel||!moreSources||!toggler||!panel||!stamp||!raw||!readings)return;
   const fields=new Set(['Air temperature','Dew point','Wind','Wind gusts','Visibility','Ceiling (AGL)']);
   function updateMetar(){
@@ -37,10 +37,12 @@
     shell=next;
     const bar=shell.querySelector('.wr-bar'), timeline=shell.querySelector('.wr-controls'), meta=shell.querySelector('.wr-meta');
     if(!bar||!timeline||!meta)return;
-    const dock=document.createElement('div');
-    dock.className='wr-top-dock';
-    bar.before(dock);
-    dock.append(bar,timeline);
+    const picker=bar.querySelector('.wr-picker');
+    const stage=shell.querySelector('.wr-stage');
+    const wind=meta.querySelector('.wr-wind-controls'), key=meta.querySelector('.wr-layer-key');
+    if(!picker||!stage||!wind||!key)return;
+    stage.after(picker);
+    meta.prepend(bar,timeline,wind,key);
     const foot=document.createElement('div');
     foot.className='wr-screen-footer';
     const status=meta.querySelector('.wr-status'), links=meta.querySelector('.wr-links'), note=meta.querySelector('.wr-note');
@@ -56,14 +58,14 @@
     moreSources.querySelector('.wr-screen-map-notes')?.remove();
     const notes=document.createElement('div');
     notes.className='wr-screen-map-notes';
-    notes.append(links,note);
+    notes.append(bar.querySelector('.wr-source-name'),links,note);
     detailsBody.before(notes);
     info.append(status,creditWrap,moreSources);
     foot.append(locationPanel,info);
-    meta.prepend(foot);
+    meta.append(foot);
   }
   function updateLocation(){
-    by('radarPageLocation').textContent=location.textContent;
+    by('radarPageLocation').textContent=/^[A-Z0-9]{4}(?= · |$)/.test(station?.textContent??'')?station.textContent:location.textContent;
     by('radarScreenTemp').textContent=temp.textContent;
     by('radarScreenObservation').textContent=obs.dataset.observationStatus==='fresh'?'Airport observation':
       obs.dataset.observationStatus==='stale'?'Last airport report · stale':'Airport observation unavailable';
@@ -71,7 +73,7 @@
   }
   new MutationObserver(mount).observe(map,{childList:true});
   const changes=new MutationObserver(updateLocation);
-  for(const el of [location,temp,obs])changes.observe(el,{childList:true,subtree:true,characterData:true,attributes:el===obs,attributeFilter:el===obs?['data-observation-status']:undefined});
+  for(const el of [location,temp,obs,station].filter(Boolean))changes.observe(el,{childList:true,subtree:true,characterData:true,attributes:el===obs,attributeFilter:el===obs?['data-observation-status']:undefined});
   dialog.addEventListener('close',()=>{moreSources.open=false;expandMetar(false);});
   mount();updateLocation();
 })();

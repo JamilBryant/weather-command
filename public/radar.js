@@ -50,8 +50,13 @@
     root.innerHTML = `
       <div class="wr-shell">
         <div class="wr-bar">
-          <div><span class="wr-eyebrow">NOAA / NWS · CONUS MRMS</span><strong>Weather Maps</strong></div>
-          <label class="wr-picker"><span>Map layer</span><select class="wr-product">${Object.entries(products).map(([key,p])=>'<option value="'+key+'">'+p.label+'</option>').join('')}</select></label>
+          <div class="wr-mode-group" role="group" aria-label="Reflectivity mode">
+            <button type="button" class="wr-mode" data-mode="radar" aria-pressed="true">Radar</button>
+            <button type="button" class="wr-mode" data-mode="futurecast" aria-pressed="false">Futurecast</button>
+          </div>
+          <strong class="wr-active-title">Radar</strong>
+          <span class="wr-eyebrow wr-source-name">NOAA / NWS · CONUS MRMS</span>
+          <label class="wr-picker"><span class="wr-layers-label" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Layers</span><select class="wr-product" aria-label="Map layers">${Object.entries(products).map(([key,p])=>'<option value="'+key+'">'+p.label+'</option>').join('')}</select></label>
         </div>
         <div class="wr-stage">
           <div class="wr-view" role="region" aria-label="Interactive weather map. Arrow keys to pan, plus and minus to zoom." tabindex="0">
@@ -64,7 +69,7 @@
           </div>
         </div>
         <div class="wr-controls" hidden>
-          <button type="button" class="wr-play" aria-label="Play recent radar frames" aria-pressed="false">▶ Play</button>
+          <button type="button" class="wr-play" aria-label="Play recent radar frames" aria-pressed="false">▶</button>
           <label class="wr-range-label"><span>Recent observations</span><input class="wr-range" type="range" min="0" max="0" value="0" aria-label="Radar observation frame"></label>
           <button type="button" class="wr-latest" aria-label="Show the latest radar frame">Latest</button>
         </div>
@@ -80,7 +85,7 @@
     const view = $('.wr-view'), base = $('.wr-base'), pan = $('.wr-pan'), layer = $('.wr-layer'), pin = $('.wr-pin');
     const status = $('.wr-status'), range = $('.wr-range'), controls = $('.wr-controls'), play = $('.wr-play');
     const windFlow=window.WCWindFlow?.make($('.wr-wind-canvas'),$('.wr-wind-controls'),$('.wr-wind-animation'),$('.wr-wind-status'));
-    const zoomIn = $('.wr-in'), zoomOut = $('.wr-out'), picker=$('.wr-product');
+    const zoomIn = $('.wr-in'), zoomOut = $('.wr-out'), picker=$('.wr-product'), modes=root.querySelectorAll('.wr-mode');
     let product='radar',manualProduct=false,snowCache,snowRequest;
     let z=7, center, site, visible=false, requestCtl, viewKey='', lastFrame='', loadId=0, retryId, resizeId, refreshId, playId;
     let frames=[], index=-1, future=[], futureIndex=0, futureUnavailable=false, cacheAt=0, playing=false, tileGeneration=0, baseNotice='', radarNotice='', wanted='';
@@ -124,7 +129,7 @@
     function setPlay(on) {
       playing=!!on && sequence().length > 1;
       clearTimeout(playId);
-      play.textContent=playing?'Ⅱ Pause':'▶ Play';
+      play.textContent=playing?'Ⅱ':'▶';
       play.setAttribute('aria-label', playing?'Pause radar animation':product==='futurecast'?'Play forecast frames':'Play recent radar frames');
       play.setAttribute('aria-pressed', String(playing));
       if(playing) scheduleFrame();
@@ -345,6 +350,7 @@
     function updateProduct(){
       const p=products[product];
       $('.wr-eyebrow').textContent=p.eyebrow;
+      for(const mode of modes)mode.setAttribute('aria-pressed',String(mode.dataset.mode===product));
       $('.wr-note').textContent=p.note;
       const a=$('.wr-source-link');a.href=p.url;a.textContent=p.link+' ↗';
       const key=$('.wr-layer-key');key.hidden=!p.legend;key.innerHTML=p.legend||'';
@@ -374,6 +380,7 @@
       if(product==='futurecast')refreshFuture();
     }
     picker.onchange=()=>chooseProduct(picker.value,true);
+    for(const mode of modes)mode.onclick=()=>chooseProduct(mode.dataset.mode,true);
     function boundCenter() {
       const size=world(z);
       center.x=clamp(center.x,view.clientWidth/2,size-view.clientWidth/2);
