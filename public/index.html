@@ -123,7 +123,7 @@
   <small id="obsSource">Iowa Environmental Mesonet · METAR / SPECI</small>
   <p id="historyZone" class="muted"></p>
   <div class="history-controls">
-    <label for="range"><span class="history-sr">Time range</span><select id="range" onchange="historyLoad(true)"><option value="3">Last 3 hours</option><option value="6">Last 6 hours</option><option value="12" selected>Last 12 hours</option><option value="24">Last 24 hours</option><option value="48">Last 48 hours</option><option value="72">Last 72 hours</option><option value="168">Last 7 days</option></select></label>
+    <label for="range"><span class="history-sr">Time range</span><select id="range" onchange="historyLoad(true)"><option value="3">Last 3 hours</option><option value="6">Last 6 hours</option><option value="12">Last 12 hours</option><option value="24" selected>Last 24 hours</option><option value="48">Last 48 hours</option><option value="72">Last 72 hours</option><option value="168">Last 7 days</option></select></label>
     <div class="controls history-options" id="intervals" role="group" aria-label="Report grouping"><button data-i="60" class="active" aria-pressed="true">Hourly / SPECI</button><button data-i="day" aria-pressed="false">Daily</button></div>
     <div class="controls history-options" role="group" aria-label="View"><button id="tablebtn" class="active" aria-pressed="true" onclick="view(false)">Table</button><button id="graphbtn" aria-pressed="false" onclick="view(true)">Graph</button></div>
   </div>
@@ -139,6 +139,11 @@
 </section></div><div id="airport" hidden><section><h2>Airport conditions</h2><p id="airportStatus" class="muted"></p><div id="airportMetrics" class="metrics"></div><p id="screening"></p><small>Airport surface weather observations.</small><div class="controls"><button onclick="show('observations')">Observation trends →</button></div></section><section><h2>Latest METAR / SPECI</h2><p class="muted" id="metarStamp">Awaiting report…</p><p id="metar">Loading…</p><a id="taf" target="_blank" rel="noopener">Official METAR / aviation weather ↗</a></section></div><div id="settings" hidden><section><h2>Appearance</h2><label for="appearanceMode">Color theme</label>
 <select id="appearanceMode" aria-describedby="appearanceNote"><option value="solar">Sunrise &amp; sunset (auto)</option><option value="light">Light</option><option value="dark">Night mode (always on)</option><option value="system">Use device setting</option></select>
 <p class="muted" id="appearanceNote">Auto follows sunrise and sunset at your selected location. If sun times are unavailable, it uses your device setting. Your choice is saved on this device.</p></section><section><h2>Locations</h2>
+<div class="device-location">
+  <div class="controls"><button type="button" id="useDeviceLocation" aria-describedby="deviceLocationHelp">Use My Location</button><button type="button" id="stopDeviceLocation" hidden>Turn off device location</button></div>
+  <p id="deviceLocationHelp" class="muted">Allow your browser to use your location. The Frocast uses approximate coordinates for weather without adding them to Saved Locations. It can check again when you return if access is still allowed.</p>
+  <p id="deviceLocationStatus" class="muted" role="status"></p>
+</div>
 <form id="placeSearch"><label for="placeQuery">City or airport ICAO code</label><div class="controls">
 <input id="placeQuery" type="search" maxlength="80" placeholder="Cincinnati, OH or KCVG"><button type="submit">Search</button>
 </div></form><p id="placeSearchStatus" class="muted" role="status"></p>
@@ -163,7 +168,7 @@
   </div>
   <details class="radar-page-sources radar-screen-sources"><summary>Map info</summary><div class="radar-page-source-links"><a href="https://www.tropicaltidbits.com/analysis/models/?model=hrrr">HRRR model viewer</a><a href="https://www.pivotalweather.com/model.php">Forecast models</a><a href="https://www.star.nesdis.noaa.gov/GOES/">GOES satellite</a><a href="https://www.spc.noaa.gov/">SPC outlooks</a><a href="https://www.kymesonet.org/">Kentucky Mesonet</a></div></details>
 </dialog>
-<script src="locations.js"></script><script src="observations.js?v=metar-temp1"></script><script src="map-products.js?v=wind1"></script><script src="wind-flow.js?v=1"></script><script src="radar.js?v=wind1"></script><script src="daily.js"></script><script>
+<script src="locations.js?v=device1"></script><script src="observations.js?v=metar-temp1"></script><script src="map-products.js?v=wind1"></script><script src="wind-flow.js?v=1"></script><script src="radar.js?v=wind1"></script><script src="daily.js"></script><script>
 const $=id=>document.getElementById(id), esc=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), val=x=>x==null||x===''||x==='M'||!Number.isFinite(+x)?null:+x, fmt=(x,s='')=>x==null?'—':Math.round(x)+s, f=x=>x==null?null:x*9/5+32;let config={name:'Louisville, KY',lat:38.17406,lon:-85.7365,station:'KSDF'},interval='60',rows=[],generation=0;try{config=window.WCLocations.validSaved(JSON.parse(localStorage.getItem('wc3')||'null'))||config}catch{};const pageHashes={home:'', 'deice-mode':'#deice-mode',radar:'#radar',observations:'#history',settings:'#settings',airport:'#airport'};
 function pageFromURL(){return Object.keys(pageHashes).find(page=>pageHashes[page]===window.location.hash)||'home'}
 function show(p,fromURL=false){
@@ -171,8 +176,11 @@ if(!Object.hasOwn(pageHashes,p))return;
 if(!fromURL&&window.history&&window.location.hash!==pageHashes[p]){
   window.history.pushState(p==='radar'?{frocastRadarEntry:true}:null,'',pageHashes[p]||window.location.pathname+window.location.search);
 }
-document.querySelectorAll('main>div[id]').forEach(e=>e.hidden=e.id!==p);document.querySelectorAll('nav button').forEach(e=>{const active=e.dataset.page===p;e.classList.toggle('active',active);if(active)e.setAttribute('aria-current','page');else e.removeAttribute('aria-current')});if(p==='observations')draw();window.scrollTo(0,0);currentPage=p;syncRadarScreen();syncRadar();scheduleDeiceCheck(true)};document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.page));function activatePlace(place){
-  config=place;
+document.querySelectorAll('main>div[id]').forEach(e=>e.hidden=e.id!==p);document.querySelectorAll('nav button').forEach(e=>{const active=e.dataset.page===p;e.classList.toggle('active',active);if(active)e.setAttribute('aria-current','page');else e.removeAttribute('aria-current')});if(p==='observations')draw();window.scrollTo(0,0);currentPage=p;syncRadarScreen();syncRadar();scheduleDeiceCheck(true)};document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.page));
+let deviceLocation, manualPlace=config;
+function activatePlace(place){
+  deviceLocation?.cancel();
+  config=manualPlace=place;
   try{localStorage.setItem('wc3',JSON.stringify(config))}catch{}
   refresh();
   show('home');
@@ -298,7 +306,7 @@ function historyReportStatus(){
 }
 function setHistoryClock(zone){
   historyClock=createHistoryClock(zone);
-  $('historyZone').textContent=historyClock.local?(config.kind==='city'?'Local time at selected city (24-hour)':'Local airport time (24-hour)'):'UTC (24-hour) · Airport time zone unavailable';
+  $('historyZone').textContent=historyClock.local?(['city','device'].includes(config.kind)?'Local time at forecast location (24-hour)':'Local airport time (24-hour)'):'UTC (24-hour) · Airport time zone unavailable';
   render();
   if(rows.length)historyReportStatus();
 }
@@ -447,7 +455,7 @@ if($('records').addEventListener){
 }
 function draw(){let c=$('chart');if(c.offsetWidth===0)return;let w=c.width=c.offsetWidth*devicePixelRatio,h=c.height=250*devicePixelRatio,g=c.getContext('2d');g.scale(devicePixelRatio,devicePixelRatio);w/=devicePixelRatio;h/=devicePixelRatio;g.clearRect(0,0,w,h);const dark=typeof document!=='undefined'&&document.documentElement?.dataset.theme==='dark',label=dark?'#a6b7c9':'#4b5968';if(!rows.length){g.fillStyle=label;g.fillText('No observations to plot',20,30);return}let a=rows[0].ts,b=rows.at(-1).ts,temps=rows.flatMap(r=>[r.t,r.d]).filter(x=>x!=null),lo=temps.length?Math.floor(Math.min(...temps)/5)*5-5:0,hi=temps.length?Math.ceil(Math.max(...temps)/5)*5+5:100;let X=t=>40+(t-a)/(b-a||1)*(w-80),Y=(v,low,high)=>15+(high-v)/(high-low)*(h-45);g.font='11px system-ui';for(let i=0;i<=4;i++){let y=15+i*(h-45)/4;g.strokeStyle=dark?'#334658':'#d8dee5';g.beginPath();g.moveTo(40,y);g.lineTo(w-40,y);g.stroke();g.fillStyle=label;g.fillText(Math.round(hi-i*(hi-lo)/4)+'°',0,y+4);g.fillText(100-i*25+'%',w-36,y+4)}for(let [key,color,check,l,u] of [['t',dark?'#86bfff':'#215783','ct',lo,hi],['d',dark?'#ffba90':'#ad4e27','cd',lo,hi],['rh',dark?'#81d5b8':'#26704e','ch',0,100]]){if(!$(check).checked)continue;g.strokeStyle=color;g.lineWidth=2;g.beginPath();let prev=null;for(let r of rows){let v=r[key];if(v==null){prev=null;continue}let x=X(r.ts),y=Y(v,l,u);if(prev==null||r.ts-prev>90*60000)g.moveTo(x,y);else g.lineTo(x,y);prev=r.ts}g.stroke()}g.fillStyle=label;const left=historyClock.at(a),right=historyClock.at(b);g.textAlign='left';g.fillText(left.time+' '+left.name,40,h-8);if(a!==b){g.textAlign='right';g.fillText(right.time+' '+right.name,w-36,h-8)}};const REFRESH_INTERVAL=30*60*1000;
 let lastRefreshStarted=0, refreshTimer;
-function refresh(){lastRefreshStarted=Date.now();scheduleRefresh();const key=[config.station,config.lat,config.lon].join('|');const changed=key!==historyLocationKey;if(changed){historyLocationKey=key;historyPage=0;historyExpanded=null;rows=[];setHistoryClock(defaultHistoryZone());clearPlaceForecast()}$('location').textContent=config.name;$('location').parentElement.title=config.name;$('stationContext').hidden=config.kind!=='city';$('stationContext').textContent=config.kind==='city'?'Airport observations and History: '+config.station+' · '+Math.round(config.stationMiles||0)+' mi from forecast location.':'';$('obsSource').textContent=config.station+' · Iowa Environmental Mesonet · METAR / SPECI';if(changed||currentPage!=='settings')for(let [a,b] of [['lname','name'],['lat','lat'],['lon','lon'],['station','station']])$(a).value=config[b];$('official').href='https://www.weather.gov/wrh/timeseries?site='+config.station;$('deiceOfficialMetar').href=$('taf').href='https://aviationweather.gov/data/metar/?id='+config.station;weather();current();historyLoad();extras();frostLoad();syncRadar();if(!$('comparePanel').hidden)compareLoad()};window.addEventListener('resize',draw);window.addEventListener('frocastthemechange',draw);function scheduleRefresh(){
+function refresh(){lastRefreshStarted=Date.now();scheduleRefresh();const key=[config.station,config.lat,config.lon].join('|');const changed=key!==historyLocationKey;if(changed){historyLocationKey=key;historyPage=0;historyExpanded=null;rows=[];setHistoryClock(defaultHistoryZone());clearPlaceForecast()}$('location').textContent=config.name;$('location').parentElement.title=config.name;$('stationContext').hidden=!['city','device'].includes(config.kind);$('stationContext').textContent=['city','device'].includes(config.kind)?'Airport observations and History: '+config.station+' · '+Math.round(config.stationMiles||0)+' mi from forecast location.':'';$('obsSource').textContent=config.station+' · Iowa Environmental Mesonet · METAR / SPECI';if(changed||currentPage!=='settings')for(let [a,b] of [['lname','name'],['lat','lat'],['lon','lon'],['station','station']])$(a).value=config[b];$('official').href='https://www.weather.gov/wrh/timeseries?site='+config.station;$('deiceOfficialMetar').href=$('taf').href='https://aviationweather.gov/data/metar/?id='+config.station;weather();current();historyLoad();extras();frostLoad();syncRadar();if(!$('comparePanel').hidden)compareLoad()};window.addEventListener('resize',draw);window.addEventListener('frocastthemechange',draw);function scheduleRefresh(){
   clearTimeout(refreshTimer);
   if(!document.hidden)refreshTimer=setTimeout(refreshIfDue,Math.max(0,REFRESH_INTERVAL-(Date.now()-lastRefreshStarted)));
 }
@@ -620,7 +628,32 @@ for(const [name,delta] of [['frostPrev',-1],['frostNext',1]])$(name).onclick=()=
 
 </script><script>
 const getLocation=async url=>{const res=await weatherFetch(url);return res.status===204?null:res.json()};
+const locationStore={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
 const places=window.WCLocations.mount({get:getLocation,active:()=>config,setActive:activatePlace,store:{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},on:(id,event,handler)=>$(id).addEventListener(event,handler),element:$,make:tag=>document.createElement(tag)});
+deviceLocation=window.WCLocations.mountDevice({
+  geo:window.isSecureContext?navigator.geolocation:null,permissions:navigator.permissions,get:getLocation,store:locationStore,
+  apply:(place,{manual})=>{
+    const same=config.kind==='device'&&window.WCLocations.placeKey(place)===window.WCLocations.placeKey(config);
+    if(!same){config=place;refresh();places.updateSaved();}
+    if(manual&&currentPage==='settings')show('home');
+  },
+  restore:()=>{
+    if(config.kind!=='device')return;
+    config=manualPlace;refresh();places.updateSaved();
+  },
+  status:message=>{$('deviceLocationStatus').textContent=message},
+  update:({enabled,busy,supported})=>{
+    $('useDeviceLocation').disabled=busy||!supported;
+    $('useDeviceLocation').textContent=busy?'Finding location…':enabled?'Update My Location':'Use My Location';
+    $('stopDeviceLocation').hidden=!enabled&&!busy;
+    if(!supported)$('deviceLocationStatus').textContent='Location access is unavailable in this browser. You can still search below.';
+  },
+  isVisible:()=>!document.hidden&&currentPage!=='settings'
+});
+$('useDeviceLocation').onclick=deviceLocation.start;
+$('stopDeviceLocation').onclick=deviceLocation.stop;
+document.addEventListener('visibilitychange',deviceLocation.resume);
+window.addEventListener('pageshow',deviceLocation.resume);
 $('saveLocation').addEventListener('click',async()=>{
   const name=$('lname').value.trim(), lat=$('lat').valueAsNumber, lon=$('lon').valueAsNumber, station=$('station').value.trim().toUpperCase();
   const active=config, next=window.WCLocations.validSaved({kind:'custom',name,lat,lon,station});
@@ -685,6 +718,7 @@ for(const [id,mode] of [['dailyCalendar','calendar'],['dailyRanges','ranges']]){
   };
 }
 refresh();
+void deviceLocation.resume();
 </script>
 </body>
 </html>

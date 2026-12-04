@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-desktop-history-33';
+const CACHE='wc-frocast-device-location-34';
 const ASSETS=[
   "./",
   "./index.html",
@@ -18,7 +18,7 @@ const ASSETS=[
   "./editorial.js?v=calendar1",
   "./radar-screen.js?v=3",
   "./material-radar-page.js?v=3",
-  "./locations.js",
+  "./locations.js?v=device1",
   "./observations.js?v=metar-temp1",
   "./map-products.js?v=wind1",
   "./wind-flow.js?v=1",
