@@ -89,3 +89,27 @@ main>header .station-chip[aria-current="page"]{background:var(--tint);color:var(
 @media(max-width:760px){
  :root[data-theme=dark] .hero .hero-reading::before{width:min(40%,153px);right:2%}
 }
+
+/* Visible Frost Outlook pills; the graph and airport metrics stay in the details. */
+#frostReminder{margin-block:6px 0;line-height:1.5}
+.frost-pills{min-width:0;margin:16px 0 4px}
+.frost-pills[hidden]{display:none}
+.frost-pills-head{display:flex;gap:8px;align-items:flex-end;justify-content:space-between;margin-bottom:7px}
+.frost-pills-head :is(h4,p,.controls){margin:0}
+.frost-pills-head p{font-size:.8rem}
+.frost-pills-head .controls{flex-wrap:nowrap;gap:5px}
+.frost-pills-head button,.frost-periods button{min-height:42px;padding:5px 10px}
+.frost-pills-head button:disabled{opacity:.55}
+#frostHours{display:flex;gap:8px;min-width:0;max-width:100%;overflow-x:auto;list-style:none;margin:0;padding:3px 3px 10px;scroll-snap-type:x proximity;scroll-padding-inline:3px}
+#frostHours li{flex:0 0 80px;margin:0;scroll-snap-align:start}
+#frostHours .frost-pill{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;min-height:105px;padding:8px 4px;border-radius:30px;color:var(--ink);background:var(--surface-low);border:1px solid var(--line);font-size:.84rem;font-variant-numeric:tabular-nums}
+#frostHours .frost-pill time{font-weight:650}
+#frostHours .frost-pill :is(span,small){color:var(--muted);font-size:.73rem}
+#frostHours .frost-pill[aria-pressed=true]{border-color:var(--accent);background:var(--tint)}
+#frostHours .frost-pill[data-signal="Frost"]{background:var(--tint);border-color:var(--accent)}
+#frostHours .frost-pill[data-signal="Frost"] strong{color:var(--accent)}
+#frostHours .frost-pill:is([data-signal="Missing"],[data-signal="Limited"]){border-style:dashed}
+#frostHours .frost-pill[data-signal="Icing"] strong{text-decoration:underline}
+#frostHours .frost-pill:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.frost-periods{margin:4px 0 10px}
+@media(max-width:480px){#frostHours li{flex-basis:74px}.frost-pills-head p{font-size:.7rem}}
