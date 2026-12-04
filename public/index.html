@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="editorial-inner-type.css?v=1">
   <link rel="stylesheet" href="material-deice.css?v=2">
   <link rel="stylesheet" href="radar-screen.css?v=4">
-  <link rel="stylesheet" href="history-brief.css?v=2">
+  <link rel="stylesheet" href="history-brief.css?v=3">
   <script src="editorial.js?v=calendar1" defer></script>
   <script src="radar-screen.js?v=3" defer></script>
   <script src="material-radar-page.js?v=3" defer></script>
@@ -133,6 +133,7 @@
     <p id="historyHint" class="muted">Tap a report for wind, visibility and the raw METAR.</p>
     <div class="history-pager" id="historyPager" hidden><button id="historyNewer" type="button">‹ Newer</button><span id="historyPageLabel" aria-live="polite"></span><button id="historyOlder" type="button">Older ›</button></div>
     <table id="records"></table>
+    <div class="history-wide"><table id="recordsWide"></table></div>
   </div>
   <button class="history-airport" onclick="show('airport')">Current airport conditions</button>
 </section></div><div id="airport" hidden><section><h2>Airport conditions</h2><p id="airportStatus" class="muted"></p><div id="airportMetrics" class="metrics"></div><p id="screening"></p><small>Airport surface weather observations.</small><div class="controls"><button onclick="show('observations')">Observation trends →</button></div></section><section><h2>Latest METAR / SPECI</h2><p class="muted" id="metarStamp">Awaiting report…</p><p id="metar">Loading…</p><a id="taf" target="_blank" rel="noopener">Official METAR / aviation weather ↗</a></section></div><div id="settings" hidden><section><h2>Appearance</h2><label for="appearanceMode">Color theme</label>
@@ -348,18 +349,47 @@ function historyWeather(code){
   return joined?joined[0].toUpperCase()+joined.slice(1):'Not reported';
 }
 function historyTemp(value){return Number.isFinite(value)?Math.round(value*10)/10+'°':'—'}
-function historyDetails(r){
-  const units=(x,unit)=>historyDatum(x)===null?'—':historyDatum(x)+unit;
+function historyUnits(x,unit){const v=historyDatum(x);return v===null?'—':v+unit}
+function historyFacts(r){
   const cloud=[1,2,3,4].map(i=>{
     const amount=historyDatum(r['skyc'+i]),base=historyDatum(r['skyl'+i]);
     return amount?amount+(base?' '+base+' ft':''):'';
   }).filter(Boolean).join(' / ');
-  const v=[['Humidity',units(r.rh,'%')],['Dew point spread',r.t==null||r.d==null?'—':(r.t-r.d).toFixed(1)+'°F'],
-    ['Wind', [units(r.drct,'°'),units(r.sknt,' kt')].filter(x=>x!=='—').join(' · ')||'—'],
-    ['Wind gust',units(r.gust,' kt')],['Visibility',units(r.vsby,' mi')],['Clouds',cloud||'—'],
-    ['Altimeter',units(r.alti,' inHg')],['Precipitation',r.p01i==='T'?'Trace':units(r.p01i,' in')],['Weather code',historyDatum(r.wxcodes)||'Not reported']];
+  return {
+    humidity:historyUnits(r.rh,'%'), spread:r.t==null||r.d==null?'—':(r.t-r.d).toFixed(1)+'°F',
+    windDir:historyUnits(r.drct,'°'), windSpeed:historyUnits(r.sknt,' kt'), gust:historyUnits(r.gust,' kt'),
+    visibility:historyUnits(r.vsby,' mi'), cloud:cloud||'—', altimeter:historyUnits(r.alti,' inHg'),
+    precipitation:r.p01i==='T'?'Trace':historyUnits(r.p01i,' in'), code:historyDatum(r.wxcodes)||'Not reported',
+    raw:historyDatum(r.metar)||'No raw report provided'
+  };
+}
+function historyDetails(r){
+  const f=historyFacts(r);
+  const v=[['Humidity',f.humidity],['Dew point spread',f.spread],
+    ['Wind',[f.windDir,f.windSpeed].filter(x=>x!=='—').join(' · ')||'—'],
+    ['Wind gust',f.gust],['Visibility',f.visibility],['Clouds',f.cloud],
+    ['Altimeter',f.altimeter],['Precipitation',f.precipitation],['Weather code',f.code]];
   return '<dl>'+v.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('')+
-    '</dl><p class="history-raw-label">Raw METAR / SPECI (UTC)</p><pre>'+esc(historyDatum(r.metar)||'No raw report provided')+'</pre>';
+    '</dl><p class="history-raw-label">Raw METAR / SPECI (UTC)</p><pre>'+esc(f.raw)+'</pre>';
+}
+function historyWide(reports,daily){
+  const columns=daily?['Date','Low °F','High °F','Reports']:
+    ['Time','Temp °F','Dew °F','Weather','RH','Spread','Wind dir.','Wind','Gust','Vis.','Clouds','Altimeter','Precip.','Raw METAR / SPECI (UTC)'];
+  const body=reports.map(row=>{
+    if(daily){
+      const [day,group]=row,t=group.map(r=>r.t).filter(Number.isFinite);
+      return '<tr><th scope="row">'+esc(day)+'</th><td>'+historyTemp(t.length?Math.min(...t):null)+'</td><td>'+
+        historyTemp(t.length?Math.max(...t):null)+'</td><td>'+group.length+'</td></tr>';
+    }
+    const time=historyClock.at(row.ts),f=historyFacts(row),report=historyDatum(row.wxcodes);
+    const weather=historyWeather(report)+(report?' ('+report+')':'');
+    const fields=[historyTemp(row.t),historyTemp(row.d),weather,f.humidity,f.spread,f.windDir,f.windSpeed,
+      f.gust,f.visibility,f.cloud,f.altimeter,f.precipitation];
+    return '<tr><th scope="row"><b>'+esc(time.time+' '+time.name)+'</b><small>'+esc(time.date)+'</small></th>'+
+      fields.map(v=>'<td>'+esc(v)+'</td>').join('')+'<td><code>'+esc(f.raw)+'</code></td></tr>';
+  }).join('');
+  return '<caption class="history-sr">'+(daily?'All daily summaries in the selected range':'All airport reports in the selected range')+
+   '</caption><thead><tr>'+columns.map(n=>'<th scope="col">'+n+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody>';
 }
 const HISTORY_PAGE_SIZE=4;
 function render(clamp=true){
@@ -376,6 +406,8 @@ function render(clamp=true){
   $('historyPager').hidden=reports.length<=HISTORY_PAGE_SIZE;
   $('historyNewer').disabled=historyPage===0;$('historyOlder').disabled=start+HISTORY_PAGE_SIZE>=reports.length;
   $('historyPageLabel').textContent=page.length?(start+1)+'–'+(start+page.length)+' of '+reports.length:'';
+  $('recordsWide').className=daily?'history-wide-daily':'history-wide-hourly';
+  $('recordsWide').innerHTML=historyWide(reports,daily);
   $('historyHint').textContent=daily?'Daily ranges use available reports, not official extremes.':'Tap any row for details.';
   const headings=daily?['Date','Low °F','High °F','Reports']:['Time','Temp °F','Dew °F','Weather'];
   const cols=(daily?['day','low','high','count']:['time','temperature','dew','weather']).map(n=>'<col class="hist-col-'+n+'">').join('');
