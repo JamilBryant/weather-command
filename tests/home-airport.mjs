@@ -10,4 +10,17 @@ assert.doesNotMatch(html+css+sw,/home-airport\.js|renderHomeMetar|\.home-metar/)
 assert.match(html,/id="deiceOfficialMetar"/);
 assert.match(html,/renderCurrent\(r,station\);renderDeice\(metar,station\)/);
 assert.match(css,/main:has\(> #home:not\(\[hidden\]\)\) > \.desk-status\{display:none\}/);
-console.log('Homepage has no airport card or inline METAR; forecast and Deice Mode wiring remain.');
+console.log('Homepage renders a summary without the raw METAR; Deice Mode wiring remains.');
+
+await import('../public/airport-brief.js');
+const brief=globalThis.WCAirportBrief;
+const report={timestampMs:Date.parse('2026-12-03T23:56Z'),status:'fresh',ageMinutes:7};
+assert.match(brief.observation(report,'America/Kentucky/Louisville'),/18:56 EST · 7 min old/);
+assert.match(brief.observation({...report,status:'stale'},null),/23:56 UTC · Stale report/);
+assert.equal(brief.observation({status:'unavailable',timestampMs:null},null),'Unavailable');
+assert.equal(brief.outlook({title:'Incomplete overnight forecast',min:null}),'Incomplete overnight forecast');
+assert.match(home,/id="airportBriefTitle"[\s\S]+id="briefMetar"[\s\S]+id="briefFrost"[\s\S]+id="hourlySection"/);
+assert.match(html,/id="locationSettings"[^>]+onclick="openLocationSettings\(\)"/);
+assert.match(sw,/frocast-design\.css\?v=airport-brief1/);
+assert.match(sw,/lexend-latin\.woff2/);
+assert.doesNotMatch(html,/FrocastPreviewWeather|Layout preview|deice-desk-preview|Softer Blue Hour/);

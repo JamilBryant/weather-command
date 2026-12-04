@@ -22,11 +22,11 @@ const fake=new Function('Date','historyLoad','frostLoad',gate+`
 let calls=[],time=10000;
 const views=fake({now:()=>time},()=>calls.push('history'),()=>calls.push('frost'));
 views.set('observations',null,null);views.loadVisibleWeather();assert.deepEqual(calls,[]);
-views.ready();views.set('home',null,null);views.loadVisibleWeather(true);assert.deepEqual(calls,[]);
-views.set('observations',null,null);views.loadVisibleWeather();assert.deepEqual(calls,['history']);
-views.set('deice-mode',null,null);views.loadVisibleWeather();assert.deepEqual(calls,['history','frost']);
-views.set('deice-mode',null,time);views.loadVisibleWeather();assert.deepEqual(calls,['history','frost']);
-time+=1800000;views.loadVisibleWeather();assert.deepEqual(calls,['history','frost','frost']);
+views.ready();views.set('home',null,null);views.loadVisibleWeather(true);assert.deepEqual(calls,['frost']);
+views.set('observations',null,time);views.loadVisibleWeather();assert.deepEqual(calls,['frost','history']);
+views.set('radar',null,null);views.loadVisibleWeather(true);assert.deepEqual(calls,['frost','history']);
+views.set('deice-mode',null,time);views.loadVisibleWeather();assert.deepEqual(calls,['frost','history']);
+time+=1800000;views.loadVisibleWeather();assert.deepEqual(calls,['frost','history','frost']);
 
 const workerSource=readFileSync(new URL('../worker.js',import.meta.url),'utf8');
 const {default:worker}=await import('data:application/javascript,'+encodeURIComponent(workerSource));

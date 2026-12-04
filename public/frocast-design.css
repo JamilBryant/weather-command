@@ -1,0 +1,91 @@
+@font-face{font-family:Lexend;src:url("fonts/lexend-latin.woff2") format("woff2");font-style:normal;font-weight:400 800;font-display:swap}
+:root{--head:Lexend,system-ui,sans-serif;font-family:Lexend,system-ui,sans-serif}
+:root[data-material] main > :is(#deice-mode,#radar,#observations,#airport,#settings){--desk-inner-data:Lexend,system-ui,sans-serif}
+main :is(#frostTitle,.m3-hour-pill .hour-value,.m3-hour-board.has-plot .m3-hour-pill .hour-value){font-family:Lexend,system-ui,sans-serif}
+main .hero .temp{letter-spacing:-.075em;line-height:1}
+.weather-nav{grid-template-columns:repeat(3,minmax(0,1fr));width:min(375px,calc(100% - 22px))}
+.airport-brief{
+ grid-column:1/-1;display:grid;grid-template-columns:minmax(155px,.9fr) minmax(0,1.7fr) auto;gap:12px;align-items:center;
+ padding:12px 14px;margin:10px 0 8px;background:var(--surface-low);border:1px solid var(--line);border-radius:14px;
+}
+.brief-heading{display:flex;align-items:center;gap:8px;min-width:0}.brief-mark{display:grid;place-items:center;flex:none;width:36px;height:36px;color:var(--accent);background:var(--tint);border-radius:50%}.brief-mark svg{width:22px;height:22px}
+.airport-brief .brief-heading h2{margin:0;line-height:1;font-size:27px}.brief-heading p{margin:3px 0 0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.brief-facts{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px;min-width:0}
+.brief-fact{border-inline-start:1px solid var(--line);padding-inline-start:9px}
+.brief-fact span,.brief-fact strong{display:block}.brief-fact span{font-size:11px;color:var(--muted);margin-bottom:2px}.brief-fact strong{font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.brief-open{min-height:44px;border-radius:999px;border-color:var(--line);color:var(--deep);background:var(--tint);font-weight:700;font-size:13px;padding:5px 12px}
+@media(max-width:760px){
+ .airport-brief{grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px;padding:10px}
+ .brief-facts{grid-row:2;grid-column:1/-1;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:7px}
+ .brief-open{grid-column:2;grid-row:1;padding-inline:9px}.brief-fact:first-child{border-inline-start:0;padding-inline-start:0}
+}
+@media(max-width:410px){
+ main>header .brand h1{font-size:22px}
+ .airport-brief .brief-heading h2{font-size:23px}
+ .brief-mark{width:29px;height:29px}
+}
+
+
+main>header .station-chip,main>header .refresh{min-height:44px}
+main>header .station-chip[aria-current="page"]{background:var(--tint);color:var(--deep)}
+.brief-settings-title{margin:16px 0 0}
+@media(max-width:760px){
+ main>header{grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;grid-template-areas:"brand location refresh";gap:4px}
+ main>header .station-chip{margin-left:0;justify-self:end}
+}
+@media(max-width:365px){
+ main>header{grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;grid-template-areas:"brand brand brand" ". location refresh"}
+ main>header .station-chip{max-width:min(100%,27ch)}
+}
+
+/* A dedicated nameplate, independent of the preview's body font. */
+#frocastHome .frocast-wordmark{
+ font:680 clamp(23px,3.1vw,37px)/.98 Lexend,system-ui,sans-serif;
+ letter-spacing:-.067em;margin:0;padding:0 1px 2px 0;
+}
+#frocastHome .wordmark-article{
+ color:var(--accent);font-size:.55em;font-weight:530;letter-spacing:-.047em;
+ margin-inline-end:.04em;
+}
+#closeRadarExpanded .radar-wordmark{font:650 17px/1 Lexend,system-ui,sans-serif;letter-spacing:-.052em}
+@media(max-width:500px){
+ #frocastHome .frocast-wordmark{font-size:23px}
+}
+@media(min-width:900px) and (min-height:515px){
+ :root[data-material] #radarExpandedDialog #radarExpandedSlot #radarMap .wr-meta{
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+  align-content:start;align-items:start;column-gap:14px;
+  width:min(910px,calc(100% - 136px));padding:11px 14px 8px;
+  bottom:max(16px,env(safe-area-inset-bottom,0px));
+ }
+ #radarExpandedDialog #radarMap .wr-meta>:is(.wr-bar,.wr-controls,.wr-wind-controls,.wr-layer-key){grid-column:1;min-width:0}
+ #radarExpandedDialog #radarMap .wr-meta>.wr-bar{grid-row:1}
+ #radarExpandedDialog #radarMap .wr-meta>.wr-controls{grid-row:2}
+ #radarExpandedDialog #radarMap .wr-meta>.wr-wind-controls{grid-row:3}
+ #radarExpandedDialog #radarMap .wr-meta>.wr-layer-key{grid-row:4}
+ #radarExpandedDialog #radarMap .wr-meta>.wr-screen-footer{
+  grid-column:2;grid-row:1/5;min-width:0;align-self:stretch;
+  border-inline-start:1px solid var(--line);padding-inline-start:14px;
+ }
+ #radarExpandedDialog #radarMap #radarMetarToggle{min-height:52px;padding:4px 10px}
+ #radarExpandedDialog #radarMap .radar-screen-location :is(strong,b){
+  font-family:Lexend,system-ui,sans-serif;
+ }
+ #radarExpandedDialog #radarMap #radarMetarReadings{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #radarExpandedDialog #radarMap #radarMetarReadings dd{overflow-wrap:anywhere}
+ #radarExpandedDialog #radarMap #radarMetarRaw{font-size:12px}
+}
+
+/* Same Blue Hour surfaces. The ambient light cannot wash across the reading. */
+:root[data-theme=dark]{
+ --ink:#f2eae8;--on-primary-container:#f2eae8;--on-secondary-container:#f2eae8;
+}
+:root[data-theme=dark] .m3-lead .hero::before{content:none}
+:root[data-theme=dark] .hero .hero-reading::before{
+ content:"";position:absolute;inset:0 1% 0 auto;width:min(43%,214px);
+ pointer-events:none;z-index:-2;
+ background:radial-gradient(ellipse 49% 48% at 54% 50%,#ab96d235 0%,#ab96d217 44%,transparent 100%);
+}
+@media(max-width:760px){
+ :root[data-theme=dark] .hero .hero-reading::before{width:min(40%,153px);right:2%}
+}
