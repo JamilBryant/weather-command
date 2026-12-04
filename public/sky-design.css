@@ -1,0 +1,50 @@
+#sunMoon{
+ --sky2-gold:#8c5d39;--sky2-curve:#557a8b;--sky2-under:var(--tint);
+ --sky2-moon-shadow:#536d80;--sky2-moon-light:#c1ccd4;--sky2-moon-rim:#6d8191;--sky2-crater:#8da0ac;
+ padding:17px 0 0;margin:0 0 16px;font-variant-numeric:tabular-nums;container-type:inline-size
+}
+:root[data-theme=dark] #sunMoon{
+ --sky2-gold:#e4b98e;--sky2-curve:var(--chart);--sky2-under:var(--surface-low);
+ --sky2-moon-shadow:#303951;--sky2-moon-light:#d8e0e9;--sky2-moon-rim:#8796be;--sky2-crater:#8797b6
+}
+#sunMoon .sky2-head{padding-right:111px;margin-bottom:14px}
+#sunMoon .sky2-kicker{color:var(--accent);margin:0 0 4px;font-weight:650;font-size:10px;line-height:1.4;letter-spacing:.15em;text-transform:uppercase}
+#sunMoon h2{display:block;margin:0 0 4px;padding:0;font:580 clamp(24px,5.7vw,31px)/1.1 Lexend,system-ui,sans-serif;letter-spacing:-.05em}
+#sunMoon .sky2-date{color:var(--muted);margin:0;font-size:12px}
+#sunMoon .sky-status{margin:0 0 10px}
+.sky2-arc{position:relative;height:118px}
+.sky2-arc>svg{width:100%;height:100%;display:block}
+.sky2-fill{fill:var(--sky2-under)}
+.sky2-curve,.sky2-baseline{fill:none;vector-effect:non-scaling-stroke}
+.sky2-curve{stroke:var(--sky2-curve);stroke-width:2}.sky2-baseline{stroke:var(--line)}
+.sky2-dot{fill:var(--sky2-gold)}.sky2-medallion{fill:var(--surface-low)}
+.sky2-sun{fill:none;stroke:var(--sky2-gold);stroke-width:1.65;stroke-linecap:round}
+.sky2-span{position:absolute;inset:60px 0 auto;text-align:center}
+.sky2-span strong{display:block;font-size:23px;font-weight:570;letter-spacing:-.05em;line-height:1.05}
+.sky2-span span{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.sky2-arc-unavailable{height:auto;padding-block:6px}.sky2-arc-unavailable>svg{display:none}.sky2-arc-unavailable .sky2-span{position:static}.sky2-arc-unavailable .sky2-span strong{font-size:16px}
+.sky2-rise-set{display:flex;justify-content:space-between;gap:10px;margin-top:4px;padding-inline:8px}
+.sky2-rise-set>div{display:flex;align-items:center;gap:7px}
+.sky2-rise-set svg{width:20px;height:20px;color:var(--sky2-gold);flex:none}
+.sky2-rise-set span,.sky2-events span{display:block;color:var(--muted);font-size:11px}
+.sky2-rise-set b,.sky2-events b{display:block;line-height:1.4;font-size:16px;font-weight:590;letter-spacing:-.025em}
+.sky2-golden{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding:9px 11px;border-radius:10px;background:var(--surface-low);font-size:11px}
+.sky2-golden strong{color:var(--sky2-gold);font-weight:650;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.sky2-golden svg{width:14px;height:14px}.sky2-golden>span{font-weight:540;text-align:right}.sky2-golden span span{white-space:nowrap}
+#sunMoon .sky2-night{color:var(--muted);font-size:11px;margin:8px 0 0;padding-inline:2px}.sky2-night strong{color:var(--ink);font-weight:550}
+.sky2-lunar{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;gap:12px;border-block:1px solid var(--line);padding:14px 0;margin-top:13px}
+.sky2-moon svg{display:block;width:100%;height:auto}.sky2-moon-shadow{fill:var(--sky2-moon-shadow)}.sky2-moon-light{fill:var(--sky2-moon-light)}.sky2-moon-rim{fill:none;stroke:var(--sky2-moon-rim)}.sky2-craters{fill:var(--sky2-crater);opacity:.3}
+#sunMoon .sky2-lunar h3{font:570 20px/1.25 Lexend,system-ui,sans-serif;letter-spacing:-.035em;margin:0}
+#sunMoon .sky2-lunar p{font-size:11px;color:var(--muted);margin:1px 0 8px}
+.sky2-events{display:grid;grid-template-columns:1.25fr 1fr;gap:6px}
+.sky2-events b{font-size:13px;margin-top:1px;overflow-wrap:anywhere}
+.sky2-details summary{position:absolute;top:43px;right:0;min-height:44px;padding:7px 11px;display:flex;align-items:center;gap:4px;list-style:none;border-radius:999px;background:var(--tint);color:var(--deep);cursor:pointer;font-weight:600;font-size:11px;white-space:nowrap}
+.sky2-details summary::-webkit-details-marker{display:none}.sky2-details summary svg{width:15px;height:15px}.sky2-details[open] summary svg{transform:rotate(90deg)}
+.sky2-details[open]{padding:12px 0 3px}.sky2-details p{font-size:13px;margin:0 0 6px;color:var(--muted)}
+@container (max-width:315px){
+ #sunMoon .sky2-head{padding-right:94px}
+ #sunMoon h2{font-size:23px}
+ .sky2-details summary{padding-inline:8px}
+ .sky2-golden{padding-inline:8px;font-size:10px}
+ .sky2-lunar{grid-template-columns:52px minmax(0,1fr);gap:9px}
+}

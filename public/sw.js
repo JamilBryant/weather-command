@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-nav-frost-none-52';
+const CACHE='wc-frocast-sky-layout-53';
 const ASSETS=[
   "./",
   "./index.html",
@@ -16,6 +16,7 @@ const ASSETS=[
   "./radar-screen.css?v=blue-hour1",
   "./history-brief.css?v=full-day1",
   "./frocast-design.css?v=nav-frost-none1",
+  "./sky-design.css?v=1",
   "./airport-brief.js?v=1",
   "./fonts/lexend-latin.woff2",
   "./editorial.js?v=day-art1",
@@ -31,7 +32,7 @@ const ASSETS=[
   "./daily.js",
   "./compare.js?v=disclosure1",
   "./vendor/astronomy-engine-2.1.19.min.js",
-  "./sun-moon.js?v=local-sun1",
+  "./sun-moon.js?v=sky-layout1",
   "./home.js?v=local-sun1",
   "./airport-frost.js?v=airport1",
   "./frost-hourly.js?v=1",
