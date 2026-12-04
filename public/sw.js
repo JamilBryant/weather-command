@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-day-art-39';
+const CACHE='wc-frocast-frost-evidence-40';
 const ASSETS=[
   "./",
   "./index.html",
@@ -9,7 +9,7 @@ const ASSETS=[
   "./dashboard.css",
   "./radar.css",
   "./editorial-foundation.css",
-  "./material-deice.css?v=2",
+  "./material-deice.css?v=frost-evidence1",
   "./material-radar.css?v=2",
   "./editorial.css?v=day-art1",
   "./editorial-inner-type.css?v=1",
