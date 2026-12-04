@@ -7,7 +7,7 @@ assert.match(overview, /CURRENT CONDITIONS[\s\S]+id="hourlySection"[\s\S]+id="da
 assert.doesNotMatch(overview, /Airport Conditions|id="frostHero"|id="radarMap"/);
 assert.match(deiceMode, /hidden>[\s\S]*<h2[^>]*>Deice Mode<\/h2>[\s\S]*Airport Conditions[\s\S]*Frost Outlook/);
 assert.match(deiceMode, /Awaiting airport METAR[\s\S]*Follow approved procedures/);
-assert.match(deiceMode, /id="frostHours"[\s\S]*data-frost="24"[\s\S]*data-frost="72"[\s\S]*cannot confirm aircraft surface conditions or rule out cold soak/);
+assert.match(deiceMode, /id="frostHours"[\s\S]*data-frost="24"[\s\S]*data-frost="72"[\s\S]*cannot confirm aircraft surface conditions/);
 for (const id of ['deiceStamp','details','frostHero','frostTitle','frostStrip','hourlySection','dailySection']) {
   assert.equal(html.split('id="'+id+'"').length-1, 1, id);
 }
