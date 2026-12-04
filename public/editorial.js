@@ -72,6 +72,5 @@
   window.addEventListener('frocastthemechange',()=>{seen=null;apply()});
   function place(){id('heroPlace').textContent=id('location').textContent;apply()}
   new MutationObserver(place).observe(id('location'),{childList:true,characterData:true,subtree:true});place();
-  id('dailyRanges').click();
   apply();
 })();

@@ -46,12 +46,14 @@ console.log('History: hourly table, status, chart, local day boundaries, DST and
 
 for(let i=1;i<=10;i++)rows.push({ts:rows[1].ts+i*60000,t:39,metar:'fixture-'+i});
 api.hour();
-assert.equal((nodes.records.innerHTML.match(/data-history-report=/g)||[]).length,5);
+assert.equal((nodes.records.innerHTML.match(/data-history-report=/g)||[]).length,4);
 assert.equal(nodes.historyPager.hidden,false);
-assert.equal(nodes.historyPageLabel.textContent,'1–5 of 12');
+assert.equal(nodes.historyPageLabel.textContent,'1–4 of 12');
 assert.match(nodes.records.innerHTML,/fixture-10/);
 api.page(2);
-assert.equal(nodes.historyPageLabel.textContent,'11–12 of 12');
+assert.equal(nodes.historyPageLabel.textContent,'9–12 of 12');
 assert.equal(nodes.historyOlder.disabled,true);
 assert.match(nodes.records.innerHTML,/KSDF 030456Z/);
 assert.doesNotMatch(nodes.records.innerHTML,/fixture-10/);
+
+assert.match(html,/<option value="12" selected>Last 12 hours<\/option>/);
