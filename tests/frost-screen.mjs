@@ -39,7 +39,7 @@ const warmNight=[8.9,8.6,8.1,7.8,7.5,7.1,6.6,6.4].map((t,i)=>({ts:start+i*hr,t,d
 const morning={ts:start+8*hr,day:1,...f(6.2,4.2,100,8,1)};
 const nextNightRain={ts:start+18*hr,day:0,...f(11,8,100,8,0,2,3,61)};
 const later=[...warmNight,morning,nextNightRain];
-assert('warm overcast night earns a complete no-signal outlook', frostHeadline(later).title==='No frost expected');
+assert('warm overcast night earns a complete no-signal outlook', frostHeadline(later).title==='No modeled frost signal');
 assert('later rain does not change the current-night headline', frostHeadline(later).night.hours.length===8);
 const replace=(index,values)=>later.map((r,i)=>i===index?{...r,...values}:r);
 assert('a cold hour with low potential does not become no frost expected', frostHeadline(replace(4,f(1,-15,100,8))).title==='Low frost potential');
@@ -49,6 +49,7 @@ assert('fog and freezing precipitation prevent a no-frost headline',frostHeadlin
 assert('a nighttime forecast must include the transition into daytime',frostHeadline(warmNight).state==='unknown');
 assert('during daytime use next night, not daylight lows',frostHeadline([{...morning,ts:start-hr},...warmNight,morning]).state==='none');
 assert('high potential remains visible with partial coverage',frostHeadline(replace(4,f(1,-2)).slice(0,7)).state==='high');
+assert('a sparse timeline cannot earn a no-signal headline',frostHeadline(later.filter((_,i)=>i!==4)).state==='unknown');
 return done;
 `;
 
@@ -74,7 +75,8 @@ const integration = `
 return (async()=>{
   await frostLoad();
   if(getNode('frostTitle').textContent!=='Incomplete outlook') throw Error('partial low must not look complete');
-  if(!getNode('frostWindow').textContent.includes('Separate icing concern')) throw Error('hazard not surfaced');
+  if(getNode('frostIcingNote').hidden||!getNode('frostIcingNote').textContent.includes('Separate overnight icing concern')) throw Error('hazard not surfaced');
+  if(!getNode('frostCoverage').textContent.includes('Coverage incomplete')) throw Error('overnight coverage not surfaced');
   if(!getNode('frostDrivers').textContent.includes('1 of 24 hours')) throw Error('coverage not shown');
   if(!getNode('frostStrip').innerHTML.includes('data-level="null"')) throw Error('unassessed rows not rendered');
   frostRange=72;frostRender();
@@ -84,7 +86,7 @@ return (async()=>{
   if(!getNode('frostStrip').innerHTML.includes('data-hour="71"')||!getNode('frostNext').disabled) throw Error('72-hour final page unavailable');
   if(!getNode('frostPageLabel').textContent.includes('67–72 of 72')) throw Error('page position missing');
   offline=true;await frostLoad();
-  if(!getNode('frostPager').hidden||!getNode('frostAirLow').hidden) throw Error('stale forecast UI after failed refresh');
+  if(!getNode('frostPager').hidden||!getNode('frostAirLow').hidden||!getNode('frostIcingNote').hidden||getNode('frostCoverage').textContent) throw Error('stale forecast UI after failed refresh');
   if(getNode('frostTitle').textContent!=='Outlook unavailable') throw Error('upstream failure not surfaced');
   return ['fixture renders missing and icing hours in both horizons','upstream failure clears the forecast'];
 })();`;

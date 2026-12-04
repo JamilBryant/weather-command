@@ -7,7 +7,7 @@ assert.match(overview, /CURRENT CONDITIONS[\s\S]+id="hourlySection"[\s\S]+id="da
 assert.doesNotMatch(overview, /Airport Conditions|Frost Outlook|id="radarMap"/);
 assert.match(deiceMode, /hidden>[\s\S]*<h2[^>]*>Deice Mode<\/h2>[\s\S]*Airport Conditions[\s\S]*Frost Outlook/);
 assert.match(deiceMode, /Awaiting airport METAR[\s\S]*Follow approved procedures/);
-assert.match(deiceMode, /Experimental · Planning only[\s\S]*data-frost="24"[\s\S]*data-frost="72"/);
+assert.match(deiceMode, /Planning only. Aircraft surface frost is not measured here[\s\S]*data-frost="24"[\s\S]*data-frost="72"/);
 for (const id of ['deiceStamp','details','frostHero','frostTitle','frostStrip','hourlySection','dailySection']) {
   assert.equal(html.split('id="'+id+'"').length-1, 1, id);
 }

@@ -62,3 +62,10 @@
  #deice-mode #frostStrip{grid-template-columns:repeat(6,minmax(0,1fr))}
  #deice-mode #frostSelected dl{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+#deice-mode #frostCoverage{font-size:13px;margin:4px 0 0;line-height:1.36}
+#deice-mode #frostCoverage:empty{display:none}
+#deice-mode .frost-icing-note{margin:6px 0 8px;padding:7px 10px;border-inline-start:2px solid currentColor;font-size:14px;color:#873e21}
+:root[data-theme=dark] #deice-mode .frost-icing-note{color:#ffc194}
+#deice-mode .frost-evidence p{font-size:14px;margin:0 0 9px}
+#deice-mode .frost-source-links{display:flex;gap:6px 15px;flex-wrap:wrap}
