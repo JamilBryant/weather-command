@@ -36,10 +36,14 @@ export async function onRequestGet({request}) {
 
 export default { async fetch(request, env) {
  const path = new URL(request.url).pathname;
+ if (path === '/pilot/deice') return (await import('./pilot/route.mjs')).pilotRoute(request,env);
+ if (path.startsWith('/pilot/')) return new Response('Not found',{status:404});
  if (path === '/api/weather') {
   if (request.method !== 'GET') return new Response('Method not allowed', {status:405,headers:{Allow:'GET'}});
   return onRequestGet({request});
  }
  if (path.startsWith('/api/')) return new Response('Not found',{status:404});
  return env.ASSETS.fetch(request);
+}, scheduled(event,env,ctx) {
+ ctx.waitUntil(import('./pilot/data.mjs').then(({capturePilotForecast})=>capturePilotForecast(env,event.scheduledTime)));
 }};

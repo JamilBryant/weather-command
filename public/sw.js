@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-desk-glow-44';
+const CACHE='wc-frocast-shift-pilot-45';
 const ASSETS=[
   "./",
   "./index.html",
@@ -9,7 +9,7 @@ const ASSETS=[
   "./dashboard.css",
   "./radar.css",
   "./editorial-foundation.css",
-  "./material-deice.css?v=desktop1",
+  "./material-deice.css?v=shift-pilot1",
   "./material-radar.css?v=2",
   "./editorial.css?v=glow-fade1",
   "./editorial-inner-type.css?v=1",
@@ -37,4 +37,4 @@ const ASSETS=[
 ];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)))});
 self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('wc')&&k!==CACHE).map(k=>caches.delete(k))))])));
-self.addEventListener('fetch',e=>{let u=new URL(e.request.url);if(e.request.method==='GET'&&u.origin===self.location.origin&&!u.pathname.startsWith('/api/'))e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
+self.addEventListener('fetch',e=>{let u=new URL(e.request.url);if(e.request.method==='GET'&&u.origin===self.location.origin&&!u.pathname.startsWith('/api/')&&!u.pathname.startsWith('/pilot/'))e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
