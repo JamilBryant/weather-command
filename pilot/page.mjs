@@ -49,11 +49,11 @@ function draw(d){
  const s=d.shift, span=s.end-s.start, x=t=>100*(t-s.start)/span;
  by('window').textContent=df.format(s.start)+' – '+df.format(s.end)+(s.state==='in-progress'?' · Shift in progress':'');
  const ticks=by('ticks');ticks.replaceChildren();for(let i=0;i<=4;i++){const e=elem('span',tf.format(s.start+i*span/4),'tick');e.style.setProperty('--x',i*25+'%');ticks.append(e);}
- const fc=by('forecast');fc.replaceChildren();by('forecastSource').textContent=d.forecast?'Saved '+df.format(d.forecast.issued)+' · '+d.forecast.assessed+' of '+d.forecast.hours+' hours assessed':'Shift-start modeled forecast';
+ const fc=by('forecast');fc.replaceChildren();by('forecastSource').textContent=d.forecast?'Saved '+df.format(d.forecast.issued)+' · '+d.forecast.assessed+' of '+d.forecast.hours+(d.forecast.basis==='airport-air'?' hourly air temperatures available':' hours assessed'):'Shift-start modeled forecast';
  if(!d.forecast)laneEmpty(fc,'No forecast snapshot saved for this shift.');
  else for(const row of d.forecast.rows){
-   const type=row.kind==='icing'?'icing':row.level===null?'unknown':row.level===2?'high':row.level===1?'moderate':row.noSignal?'none':'low';
-   const label={icing:'Icing concern',unknown:'Not assessed',high:'High frost potential',moderate:'Moderate frost potential',none:'No modeled signal',low:'Low frost potential'}[type];
+   const type=row.kind==='icing'?'icing':d.forecast.basis==='airport-air'?'neutral':row.level===null?'unknown':row.level===2?'high':row.level===1?'moderate':row.noSignal?'none':'low';
+   const label=d.forecast.basis==='airport-air'?(row.kind==='icing'?'Separate icing cue':row.airF==null?'No air temperature':row.kind==='missing'?'Air forecast · Weather data incomplete':row.kind==='wet'?'Air forecast · Fog or precipitation':row.clearCalm?'Air forecast · Clearer and calmer':'Airport air forecast'):{icing:'Icing concern',unknown:'Not assessed',high:'High frost potential',moderate:'Moderate frost potential',none:'No modeled signal',low:'Low frost potential'}[type];
    const b=elem('button',tf.format(row.ts),'hour '+type);b.type='button';b.style.setProperty('--x',x(row.ts)+'%');b.style.setProperty('--w',(Math.min(3600000,s.end-row.ts)/span*100)+'%');b.setAttribute('aria-label',tf.format(row.ts)+' '+label);b.title=b.getAttribute('aria-label');
    b.onclick=()=>detail(df.format(row.ts)+' · '+label+(row.airF==null?'':' · Air '+row.airF+'°F')+' · Shift-start forecast, not an observation.');fc.append(b);
  }

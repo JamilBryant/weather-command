@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-shift-pilot-45';
+const CACHE='wc-frocast-airport-frost-46';
 const ASSETS=[
   "./",
   "./index.html",
@@ -9,7 +9,7 @@ const ASSETS=[
   "./dashboard.css",
   "./radar.css",
   "./editorial-foundation.css",
-  "./material-deice.css?v=shift-pilot1",
+  "./material-deice.css?v=airport-frost1",
   "./material-radar.css?v=2",
   "./editorial.css?v=glow-fade1",
   "./editorial-inner-type.css?v=1",
@@ -30,6 +30,7 @@ const ASSETS=[
   "./vendor/astronomy-engine-2.1.19.min.js",
   "./sun-moon.js",
   "./home.js?v=hourly2",
+  "./airport-frost.js?v=airport1",
   "./fonts/lato-bold-latin.woff2",
   "./fonts/lato-regular-latin.woff2",
   "./fonts/markazi-text-latin.woff2",

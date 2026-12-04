@@ -26,13 +26,16 @@ assert.equal(validateReport({...record,station:'KONT'},now),null);
 assert.equal(validateReport(record,now-1000),null);
 
 const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
-let core=readFileSync(new URL('../pilot/frost-core.mjs',import.meta.url),'utf8');
-assert(core.includes(html.slice(html.indexOf('function frostPointC'),html.indexOf('function frostTime'))));
+assert.match(html,/airport-frost\.js/);
+const core=globalThis.WCAirportFrost;
+assert.match(core.ENGINE,/airport-frost/);
 assert.match(html,/#deiceModeTitle|id="deiceModeTitle"/);
 const sample={hourly:{time:[0,1,2].map(i=>shift.start/1000+i*3600),
  temperature_2m:[1,1,1],dew_point_2m:[-2,-2,-2],cloud_cover:[10,10,10],wind_speed_10m:[5,5,5],is_day:[0,0,0],precipitation:[0,0,0],weather_code:[0,0,0]}};
 const projection=forecastProjection(sample,shift,shift.start);
-assert.equal(projection.assessed,2);
+assert.equal(projection.assessed,3);
+assert.equal(projection.basis,'airport-air');
+assert.equal(projection.engine,core.ENGINE);
 assert.equal(projection.hours,11);
 assert.equal(projection.rows[2].kind,'missing');
 assert.equal(forecastProjection({},shift,shift.start),null);
