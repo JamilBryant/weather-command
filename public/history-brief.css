@@ -45,3 +45,16 @@
  .history-caret{right:10px}
  .history-detail dl{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Place paging before the readings, and give History its own source line. */
+main:has(> #observations:not([hidden])) > :is(.desk-mast,.desk-status){display:none}
+#observations .history-pager{margin:2px 0 4px}
+@media(max-width:500px){
+ #observations .history-brief{margin-top:5px}
+ :root[data-material] main #observations .history-title h2{font-size:clamp(26px,7vw,33px)}
+ #observations .history-controls{gap:3px 5px;margin:5px 0}
+ #observations .history-controls :is(button,select){padding-inline:5px}
+ #observations #historyHint{margin:3px 0}
+ #observations #records :is(th,td){padding-block:4px}
+ #observations #records .history-report th{padding-block:0}
+}

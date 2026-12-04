@@ -49,3 +49,9 @@ assert.match(page,/<script src="daily\.js">/);
 assert.match(page,/WCDaily\.render\(\$\('daily'\),d\.properties\.periods,p\.timeZone\)/);
 assert.match(sw,/\.\/daily\.js/);
 console.log('Daily calendar: 22 checks passed');
+
+const {readFileSync}=await import('node:fs');
+const markup=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+const editorial=readFileSync(new URL('../public/editorial.js',import.meta.url),'utf8');
+assert.match(markup,/id="dailyCalendar" aria-pressed="true">Calendar<\/button><button type="button" id="dailyRanges" aria-pressed="false"/);
+assert.doesNotMatch(editorial,/dailyRanges['"]\)\.click\(/);
