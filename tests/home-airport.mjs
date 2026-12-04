@@ -21,6 +21,6 @@ assert.equal(brief.observation({status:'unavailable',timestampMs:null},null),'Un
 assert.equal(brief.outlook({title:'Incomplete overnight forecast',min:null}),'Incomplete overnight forecast');
 assert.match(home,/id="airportBriefTitle"[\s\S]+id="briefMetar"[\s\S]+id="briefFrost"[\s\S]+id="hourlySection"/);
 assert.match(html,/id="locationSettings"[^>]+onclick="openLocationSettings\(\)"/);
-assert.match(sw,/frocast-design\.css\?v=airport-brief1/);
+assert.match(sw,/frocast-design\.css\?v=frost-hourly1/);
 assert.match(sw,/lexend-latin\.woff2/);
 assert.doesNotMatch(html,/FrocastPreviewWeather|Layout preview|deice-desk-preview|Softer Blue Hour/);

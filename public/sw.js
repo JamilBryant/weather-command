@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-local-sun-50';
+const CACHE='wc-frocast-frost-hourly-51';
 const ASSETS=[
   "./",
   "./index.html",
@@ -15,7 +15,7 @@ const ASSETS=[
   "./editorial-inner-type.css?v=1",
   "./radar-screen.css?v=blue-hour1",
   "./history-brief.css?v=full-day1",
-  "./frocast-design.css?v=airport-brief1",
+  "./frocast-design.css?v=frost-hourly1",
   "./airport-brief.js?v=1",
   "./fonts/lexend-latin.woff2",
   "./editorial.js?v=day-art1",
@@ -34,6 +34,7 @@ const ASSETS=[
   "./sun-moon.js?v=local-sun1",
   "./home.js?v=local-sun1",
   "./airport-frost.js?v=airport1",
+  "./frost-hourly.js?v=1",
   "./fonts/lato-bold-latin.woff2",
   "./fonts/lato-regular-latin.woff2",
   "./fonts/markazi-text-latin.woff2",

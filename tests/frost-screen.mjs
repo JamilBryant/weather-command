@@ -2,7 +2,8 @@ import '../public/airport-brief.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import '../public/airport-frost.js';
-const f=globalThis.WCAirportFrost;
+import '../public/frost-hourly.js';
+const f=globalThis.WCAirportFrost, screen=globalThis.WCFrostHourly;
 const t=s=>Date.parse(s), h=3600000, first=t('2026-12-04T23:00Z');
 const start=t('2026-12-04T22:25Z'), end=t('2026-12-05T12:41Z');
 const time=Array.from({length:16},(_,i)=>(first+i*h)/1000);
@@ -44,23 +45,32 @@ const inline=html.match(/let frostGeneration=[\s\S]*?(?=<\/script>)/)[0];
 const main=html.match(/const \$=id[\s\S]*?(?=;let config)/)[0];
 const stub=`
 const nodes=new Map();
-function el(id){if(!nodes.has(id))nodes.set(id,{hidden:false,textContent:'',innerHTML:'',setAttribute(){}});return nodes.get(id);}
-const document={getElementById:el,querySelectorAll:()=>[]}, window={WCAirportFrost:core,WCAirportBrief:globalThis.WCAirportBrief};
+function el(id){if(!nodes.has(id))nodes.set(id,{hidden:false,textContent:'',innerHTML:'',setAttribute(){},querySelectorAll(){return []}});return nodes.get(id);}
+const document={getElementById:el,querySelectorAll:()=>[]}, window={WCAirportFrost:core,WCAirportBrief:globalThis.WCAirportBrief,WCFrostHourly:globalThis.WCFrostHourly};
 const config={name:'Nearby city',lat:38.5,lon:-85.7,station:'KSDF'};
-const Date={now:()=>before};
-let frostLoadStarted, offline=false;
-const get=async url=>{if(offline)throw Error('unavailable'); if(new URL(url).searchParams.get('latitude')!=='38.17406')throw Error('airport coordinates not used'); return precip;};
+class Date extends globalThis.Date{static now(){return before;}}
+let frostLoadStarted, offline=false, result=precip;
+const get=async url=>{if(offline)throw Error('unavailable'); if(new URL(url).searchParams.get('latitude')!=='38.17406')throw Error('airport coordinates not used'); return result;};
 `;
 await new Function('assert','core','before','precip',stub+'\n'+main+';\n'+inline+`
 return (async()=>{
  await frostLoad();
- assert.equal(el('frostTitle').textContent,'Separate icing concern');
- assert.match(el('frostCoverage').textContent,/14 of 14/);
+ assert.equal(el('frostTitle').textContent,'Modeled frost');
+ assert(el('frostReminder').hidden);
+ assert.match(el('frostWindow').textContent,/ to /);
+ assert.match(el('frostCoverage').textContent,/12 of 14/);
  assert.equal(el('frostAirLow').textContent,'30°F');
  assert.equal(el('briefFrost').textContent,'Separate icing concern · Air low 30°F');
  assert.equal(el('frostIcingNote').hidden,false);
  assert.equal(el('frostTimeline').hidden,false);
  frostRange='72';frostRender();assert.equal(el('frostHour').max,71);
+ result=structuredClone(precip);result.hourly.temperature_2m.fill(7);result.hourly.dew_point_2m.fill(4);result.hourly.weather_code.fill(0);result.hourly.precipitation.fill(0);frostRange='night';await frostLoad();
+ assert.equal(el('frostTitle').textContent,'Cold soak');
+ assert.match(el('frostReminder').textContent,/Wings don’t read the forecast/);
+ assert.equal((el('frostHours').innerHTML.match(/data-signal="None"/g)??[]).length,14);
+ result.hourly.dew_point_2m[5]=null;await frostLoad();
+ assert.equal(el('frostTitle').textContent,'Partial frost outlook');
+ assert(el('frostReminder').hidden);assert.match(el('frostHours').innerHTML,/data-signal="Missing"/);
  offline=true;await frostLoad();
  assert.equal(el('frostTitle').textContent,'Outlook unavailable');
  assert.equal(el('briefFrost').textContent,'Outlook unavailable');
@@ -69,3 +79,18 @@ return (async()=>{
 })();
 `)(assert,f,before,precip);
 console.log('Airport outlook: prototype agreement, freezing timestamp, missing observations, icing, station coordinates, and failure UI passed.');
+
+const dry=(ts,t,d,clearCalm=true)=>({ts,t,d,c:clearCalm?12:60,w:clearCalm?1:5,kind:'dry',clearCalm});
+const nightRanges=screen.nightRanges(fixture().daily);
+const sample=[dry(first,6,-4),dry(first+h,1,-.5),dry(first+2*h,-1,-1.5),dry(first+3*h,-.7,null),dry(first+4*h,-1,-1.4),dry(first+5*h,5,2)];
+const view=screen.summarize(sample,nightRanges);
+assert.deepEqual(view.marks.map(x=>x.label),['None','Frost','Frost','Missing','Frost','None']);
+assert.deepEqual(view.windows,[{start:first+h,end:first+2*h},{start:first+4*h,end:first+4*h}]);
+assert.equal(screen.classify(dry(first,1,-.5),[]).label,'None'); // no above-freezing radiative signal in daytime
+assert.equal(screen.classify(dry(first,1,1),nightRanges).label,'None'); // no deposition cue with above-freezing dew point
+assert.equal(screen.classify({...dry(first,1,-.5),kind:'icing'},nightRanges).label,'Icing');
+assert.equal(screen.classify({...dry(first,1,-.5),kind:'wet'},nightRanges).label,'Limited');
+assert.equal(screen.summarize([],nightRanges).state,'unavailable');
+assert.match(html,/id="frostPills"[\s\S]*id="frostHours"[\s\S]*id="frostDetails"/);
+assert.doesNotMatch(html,/Sample (METAR|data)/);
+console.log('Hourly frost: no signal, night cue, separate windows, fog, icing and missing data passed.');
