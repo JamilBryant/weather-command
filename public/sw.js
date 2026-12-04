@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-morning-38';
+const CACHE='wc-frocast-day-art-39';
 const ASSETS=[
   "./",
   "./index.html",
@@ -11,11 +11,11 @@ const ASSETS=[
   "./editorial-foundation.css",
   "./material-deice.css?v=2",
   "./material-radar.css?v=2",
-  "./editorial.css?v=morning1",
+  "./editorial.css?v=day-art1",
   "./editorial-inner-type.css?v=1",
   "./radar-screen.css?v=4",
   "./history-brief.css?v=full-day1",
-  "./editorial.js?v=morning1",
+  "./editorial.js?v=day-art1",
   "./radar-screen.js?v=3",
   "./material-radar-page.js?v=3",
   "./locations.js?v=device1",

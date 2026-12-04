@@ -51,7 +51,7 @@ console.log('Appearance: default light, saved Night mode, system behavior, block
 const css=await readFile(new URL('../public/editorial.css',import.meta.url),'utf8');
 const compare=await readFile(new URL('../public/compare.js',import.meta.url),'utf8');
 const cache=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-for(const asset of ['theme.js?v=morning1','editorial.js?v=morning1','editorial.css?v=morning1','compare.js?v=disclosure1']){
+for(const asset of ['theme.js?v=morning1','editorial.js?v=day-art1','editorial.css?v=day-art1','compare.js?v=disclosure1']){
   assert.ok(html.includes(asset)&&cache.includes(asset),asset+' is versioned everywhere');
 }
 const warm=css.match(/:root\[data-theme=dark\]\{([^}]+)\}/)[1];
@@ -83,5 +83,9 @@ assert.equal(dayColors.paper,'#f8f7f4');
 for(const bg of [dayColors.paper,dayColors.tint,dayColors['surface-low'],dayColors['surface-high'],'#f1dfce']){
  for(const fg of ['ink','muted','accent'])assert.ok((luminance(bg)+.05)/(luminance(dayColors[fg])+.05)>=4.5,`${fg} on ${bg}`);
 }
-assert.match(css,/:root\[data-theme=light\] \.m3-lead \.hero::before\{[^}]*radial-gradient/);
-console.log('Daylight palette and warm-wash foreground contrast passed.');
+assert.doesNotMatch(css,/:root\[data-theme=light\][^{}]*\.hero::before/);
+assert.match(css,/:root\[data-theme=dark\] \.m3-lead \.hero::before\{[^}]*radial-gradient/);
+const art=await readFile(new URL('../public/editorial.js',import.meta.url),'utf8');
+assert.match(art,/<circle cx="139" cy="114" r="57" fill="var\(--tint\)"/);
+assert.doesNotMatch(art,/sun-cloud|M48 158q69/);
+console.log('Daylight contrast, restored daytime art and night-only glow passed.');

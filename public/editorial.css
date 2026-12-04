@@ -176,13 +176,7 @@ main:has(> #home:not([hidden])) > .desk-status{display:none}
 :root[data-theme=dark] .m3-hour-secondary,:root[data-theme=dark] #hourModels:not([aria-pressed=true]){color:var(--muted)}
 :root[data-theme=dark] #compareLabel{color:var(--ink)}
 
-/* Stone-paper daylight: warmth belongs in the hero, not over the whole page. */
-:root[data-theme=light] .m3-lead .hero::before{
- content:"";position:absolute;pointer-events:none;z-index:-2;inset:-14% -1% -16%;
- background:radial-gradient(ellipse at 78% 48%,#e5b48a5c 0%,#ecd0b138 31%,#ecd0b100 69%);
-}
-:root[data-theme=light]:is([data-weather-ink=rain],[data-weather-ink=snow]) .m3-lead .hero::before{opacity:.52}
-:root[data-theme=light] .hero .material-art{color:#866042}
+/* Stone-paper daytime surfaces without a tinted hero backdrop. */
 :root[data-theme=light] .hero .eyebrow,:root[data-theme=light] .m3-glance .eyebrow{color:var(--muted)}
 :root[data-theme=light] .m3-lead .m3-glance{border-inline-start-color:var(--line)}
 :root[data-theme=light] .weather-nav{background:var(--surface-low);box-shadow:0 4px 18px #2e302617}
