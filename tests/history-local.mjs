@@ -56,7 +56,7 @@ assert.equal(nodes.historyOlder.disabled,true);
 assert.match(nodes.records.innerHTML,/KSDF 030456Z/);
 assert.doesNotMatch(nodes.records.innerHTML,/fixture-10/);
 
-assert.match(html,/<option value="12" selected>Last 12 hours<\/option>/);
+assert.match(html,/<option value="24" selected>Last 24 hours<\/option>/);
 
 assert.equal((nodes.recordsWide.innerHTML.match(/<th scope="col">/g)||[]).length,14);
 assert.equal((nodes.recordsWide.innerHTML.match(/<th scope="row">/g)||[]).length,12);

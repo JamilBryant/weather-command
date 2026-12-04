@@ -15,7 +15,7 @@
     if(coordinates(p.stationLat,p.stationLon)){out.stationLat=p.stationLat;out.stationLon=p.stationLon}
     if(Number.isFinite(p.stationMiles)&&p.stationMiles>=0)out.stationMiles=p.stationMiles;
     if(clean(p.timeZone))out.timeZone=clean(p.timeZone);
-    if(p.kind==='city'||p.kind==='airport'||p.kind==='custom')out.kind=p.kind;
+    if(p.kind==='city'||p.kind==='airport'||p.kind==='custom'||p.kind==='device')out.kind=p.kind;
     return out;
   }
   const placeKey=p=>[p.lat.toFixed(4),p.lon.toFixed(4),p.station].join('|');
@@ -27,7 +27,7 @@
   }
   function remember(p,store){
     const place=validSaved(p);
-    if(!place)return;
+    if(!place||place.kind==='device')return;
     const next=[place,...readSaved(store).filter(item=>placeKey(item)!==placeKey(place))].slice(0,20);
     try{store.setItem(storageKey,JSON.stringify(next))}catch{}
   }
@@ -81,6 +81,90 @@
     if(p.kind==='airport')return validSaved(p);
     const station=nearby(await get(nearUrl(p)),p);
     return station?validSaved({...p,...station}):null;
+  }
+  const deviceKey='frocast-use-device-location';
+  const deviceRecheckMs=30*60_000;
+  function approximate(coords){
+    if(!lower48(coords?.latitude,coords?.longitude))return null;
+    return {lat:Number(coords.latitude.toFixed(2)),lon:Number(coords.longitude.toFixed(2))};
+  }
+  async function resolveDevice(coords,get){
+    const point=approximate(coords);
+    if(!point)throw Error('outside');
+    const [data,reports]=await Promise.all([
+      get('https://api.weather.gov/points/'+point.lat.toFixed(2)+','+point.lon.toFixed(2)),
+      get(nearUrl(point))
+    ]);
+    const p=data?.properties;
+    if(!p?.forecast)throw Error('coverage');
+    const station=nearby(reports,point);
+    if(!station)throw Error('airport');
+    const r=p.relativeLocation?.properties;
+    const city=clean(r?.city,70), state=clean(r?.state,30);
+    return validSaved({...point,...station,kind:'device',name:city?[city,state].filter(Boolean).join(', '):'Current location',
+      timeZone:clean(p.timeZone)});
+  }
+  function mountDevice({geo,permissions,get,store,apply,restore,status,update,now=Date.now,isVisible=()=>true}){
+    let serial=0,busy=false,lastAutomatic=-Infinity,enabled=false;
+    try{enabled=store.getItem(deviceKey)==='1'}catch{}
+    function publish(next){
+      enabled=next;
+      try{store.setItem(deviceKey,next?'1':'0')}catch{}
+      update({enabled,busy,supported:typeof geo?.getCurrentPosition==='function'});
+    }
+    function sync(){update({enabled,busy,supported:typeof geo?.getCurrentPosition==='function'})}
+    function cancel({reset=false,message=''}={}){
+      serial++;busy=false;publish(false);
+      if(reset)restore();
+      status(message);
+    }
+    const errorText={
+      1:'Location access is off. Allow it in your browser settings or search for a city or airport.',
+      2:'Your device couldn’t find its location. Try again or use the search below.',
+      3:'Location lookup timed out. Try again or use the search below.',
+      outside:'Device location is only supported in the continental U.S. Search for a supported city or airport.',
+      coverage:'No forecast is available for that location. Try a city or airport instead.',
+      airport:'No nearby airport with a recent report was found. Your location was not changed.'
+    };
+    async function locate(manual,id){
+      if(typeof geo?.getCurrentPosition!=='function'){
+        status('This browser doesn’t provide location access. Search for a city or airport.');return;
+      }
+      if(id!==serial)return;
+      busy=true;sync();status('Finding your location…');
+      try{
+        const pos=await new Promise((done,fail)=>geo.getCurrentPosition(done,fail,{enableHighAccuracy:false,timeout:9000,maximumAge:120000}));
+        if(id!==serial)return;
+        status('Finding the local forecast and a nearby airport…');
+        const place=await resolveDevice(pos.coords,get);
+        if(id!==serial)return;
+        busy=false;publish(true);lastAutomatic=now();
+        status('Using device location · Airport reports from '+place.station+'.');
+        apply(place,{manual});
+      }catch(e){
+        if(id!==serial)return;
+        busy=false;
+        if(e?.code===1){cancel({reset:true,message:errorText[1]});return;}
+        sync();status(errorText[e?.code]||errorText[e?.message]||'Location lookup is unavailable. Your active location was not changed.');
+      }
+    }
+    async function resume(){
+      if(!enabled||busy||!isVisible()||now()-lastAutomatic<deviceRecheckMs)return;
+      lastAutomatic=now();
+      const id=++serial;
+      let permission;
+      try{permission=await permissions?.query?.({name:'geolocation'})}catch{}
+      if(id!==serial||!enabled||!isVisible())return;
+      // Never trigger a prompt automatically, even after a previous browser grant expired.
+      if(permission?.state!=='granted'){
+        if(permission?.state==='denied')cancel({reset:true,message:errorText[1]});
+        else status('Tap Use My Location to grant or renew browser permission.');
+        return;
+      }
+      await locate(false,id);
+    }
+    sync();
+    return {start:()=>locate(true,++serial), resume, stop:()=>cancel({reset:true,message:'Device location is off.'}), cancel};
   }
   function mount({get,active,setActive,store,on,element,make}){
     const output=element('placeResults'), status=element('placeSearchStatus'), input=element('placeQuery');
@@ -139,5 +223,5 @@
     updateSaved();
     return {updateSaved};
   }
-  root.WCLocations=Object.freeze({validSaved,placeKey,remember,readSaved,nearby,nearUrl,searchCityResults,find,resolve,mount});
+  root.WCLocations=Object.freeze({validSaved,placeKey,remember,readSaved,nearby,nearUrl,searchCityResults,find,resolve,mount,approximate,resolveDevice,mountDevice});
 })(typeof window==='undefined'?globalThis:window);
