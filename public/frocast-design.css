@@ -4,6 +4,8 @@
 main :is(#frostTitle,.m3-hour-pill .hour-value,.m3-hour-board.has-plot .m3-hour-pill .hour-value){font-family:Lexend,system-ui,sans-serif}
 main .hero .temp{letter-spacing:-.075em;line-height:1}
 .weather-nav{grid-template-columns:repeat(3,minmax(0,1fr));width:min(375px,calc(100% - 22px))}
+/* Touch browsers can retain :hover after leaving a tab. Only selection fills the pill. */
+.weather-nav button:not(.active):hover{background:transparent}
 .airport-brief{
  grid-column:1/-1;display:grid;grid-template-columns:minmax(155px,.9fr) minmax(0,1.7fr) auto;gap:12px;align-items:center;
  padding:12px 14px;margin:10px 0 8px;background:var(--surface-low);border:1px solid var(--line);border-radius:14px;
@@ -91,7 +93,6 @@ main>header .station-chip[aria-current="page"]{background:var(--tint);color:var(
 }
 
 /* Visible Frost Outlook pills; the graph and airport metrics stay in the details. */
-#frostReminder{margin-block:6px 0;line-height:1.5}
 .frost-pills{min-width:0;margin:16px 0 4px}
 .frost-pills[hidden]{display:none}
 .frost-pills-head{display:flex;gap:8px;align-items:flex-end;justify-content:space-between;margin-bottom:7px}

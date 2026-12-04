@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="material-deice.css?v=airport-frost1">
   <link rel="stylesheet" href="radar-screen.css?v=blue-hour1">
   <link rel="stylesheet" href="history-brief.css?v=full-day1">
-  <link rel="stylesheet" href="frocast-design.css?v=frost-hourly1">
+  <link rel="stylesheet" href="frocast-design.css?v=nav-frost-none1">
   <script src="editorial.js?v=day-art1" defer></script>
   <script src="radar-screen.js?v=systemradar1" defer></script>
   <script src="material-radar-page.js?v=systemradar1" defer></script>
@@ -124,7 +124,7 @@
 </section>
 <section id="frostHero" aria-labelledby="frostHeading">
   <div class="frost-heading"><h3 id="frostHeading">Frost Outlook</h3><small>Modeled · Overnight planning</small></div>
-  <div class="frost-overnight"><div><h4 id="frostTitle" aria-live="polite">Loading outlook…</h4><p id="frostWindow"></p><p id="frostCoverage" class="muted"></p><p id="frostReminder" class="muted" hidden></p></div>
+  <div class="frost-overnight"><div><h4 id="frostTitle" aria-live="polite">Loading outlook…</h4><p id="frostWindow"></p><p id="frostCoverage" class="muted"></p></div>
     <dl class="frost-key"><div><dt id="frostLowLabel">Modeled airport air low</dt><dd id="frostAirLow">—</dd></div><div><dt id="frostFreezeLabel">First modeled freezing hour</dt><dd id="frostFreeze">—</dd></div></dl>
   </div>
   <p id="frostIcingNote" class="frost-icing-note" hidden></p>
@@ -134,7 +134,7 @@
     <ul id="frostHours" aria-label="Hourly modeled frost signals"></ul>
   </div>
   <div class="controls frost-periods" aria-label="Forecast window"><button type="button" data-frost="night" aria-pressed="true" class="active">Overnight</button><button type="button" data-frost="24" aria-pressed="false">24 hours</button><button type="button" data-frost="72" aria-pressed="false">72 hours</button></div>
-  <p class="planning-label"><strong>Planning only.</strong> “None” means no modeled frost signal. This outlook cannot confirm aircraft surface conditions or rule out cold soak. Follow approved inspection and deicing procedures.</p>
+  <p class="planning-label"><strong>Planning only.</strong> “None” means no modeled frost signal. This outlook cannot confirm aircraft surface conditions. Follow approved inspection and deicing procedures.</p>
   <details id="frostDetails" class="frost-detail"><summary>Hour details and forecast drivers</summary>
     <p id="frostStamp" class="muted"></p>
     <div id="frostTimeline" hidden><p class="muted frost-chart-key">Airport air temperature · °F · Dashed line: 32°F</p><svg id="frostStrip" viewBox="0 0 620 145" role="img" aria-label="Modeled airport air temperature chart"></svg>
@@ -609,12 +609,9 @@ function frostRender(){
   const n=frostData?.night;
   $('briefFrost').textContent=window.WCAirportBrief.outlook(n);
   const summary=window.WCFrostHourly.summarize(n?.hours??[],frostNights);
-  const reminder=summary.state==='none';
-  $('frostTitle').textContent=({frost:'Modeled frost',none:'Cold soak',partial:'Partial frost outlook',icing:'Separate icing concern',unavailable:'Overnight window unavailable'})[summary.state];
-  $('frostReminder').hidden=!reminder;
-  $('frostReminder').textContent=reminder?'Wings don’t read the forecast. Cold soak can still happen.':'';
+  $('frostTitle').textContent=({frost:'Modeled frost',none:'None',partial:'Partial frost outlook',icing:'Separate icing concern',unavailable:'Overnight window unavailable'})[summary.state];
   $('frostWindow').textContent=summary.state==='frost'?summary.windows.map(w=>w.start===w.end?frostTime(w.start):frostTime(w.start)+' to '+frostTime(w.end)).join(' · '):
-    reminder?'No modeled frost in the overnight window.':!n?'':(n.remaining?'Rest of night':'Overnight')+' · '+frostTime(n.hours[0]?.ts??n.start)+' to '+frostTime(n.end);
+    summary.state==='none'||!n?'':(n.remaining?'Rest of night':'Overnight')+' · '+frostTime(n.hours[0]?.ts??n.start)+' to '+frostTime(n.end);
   $('frostCoverage').textContent=n?summary.complete+' of '+n.expected+' hours assessed for frost.':'';
   $('frostLowLabel').textContent=n?.remaining?'Modeled air low · Rest of night':'Modeled airport air low';
   $('frostAirLow').textContent=n?.min==null?'Unavailable':fmt(f(n.min),'°F');
@@ -639,7 +636,7 @@ function frostRender(){
 async function frostLoad(){
   frostLoadStarted=Date.now();const id=++frostGeneration, place={...config};frostData=null;frostNights=[];
   $('briefFrost').textContent='Loading…';
-  $('frostTimeline').hidden=$('frostPills').hidden=$('frostIcingNote').hidden=$('frostReminder').hidden=true;
+  $('frostTimeline').hidden=$('frostPills').hidden=$('frostIcingNote').hidden=true;
   $('frostTitle').textContent='Loading outlook…';
   for(const k of ['frostWindow','frostCoverage','frostIcingNote','frostDrivers','frostSelected'])$(k).textContent='';
   $('frostAirLow').textContent=$('frostFreeze').textContent='—';
