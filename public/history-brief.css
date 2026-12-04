@@ -3,7 +3,7 @@
 .history-title{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
 #observations .history-title h2{margin:0}
 #observations #official{display:inline-flex;min-height:44px;align-items:center;gap:4px;font-size:13px}
-#observations #obsSource,#observations #historyZone,#observations #historyStatus{font-size:13px;line-height:1.35;margin:0 0 4px}
+#observations #obsSource,#observations #historyZone,#observations #historyWindow,#observations #historyStatus{font-size:13px;line-height:1.35;margin:0 0 4px}
 .history-controls{display:flex;gap:5px 8px;flex-wrap:wrap;align-items:center;margin:7px 0}
 #observations .history-controls :is(button,select){min-height:44px;font-size:13px;padding:4px 8px;white-space:nowrap}
 #observations .history-controls .controls{margin:0;gap:3px}
@@ -11,7 +11,8 @@
 #observations #historyHint{font-size:13px;margin:5px 0 6px}
 #observations #records{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px;line-height:1.2}
 #observations #records :is(th,td){padding:6px 4px;text-align:left;white-space:normal;overflow-wrap:anywhere}
-#observations #records thead th{font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+#observations #records thead th{font-size:13px;color:var(--accent);background:var(--tint);border-top:1px solid var(--line)}
+#observations #records .history-date th{color:var(--accent);font-size:13px;font-weight:700;padding-block:8px;border-bottom:1px solid var(--line)}
 #observations #records .hist-col-time{width:26%}
 #observations #records :is(.hist-col-temperature,.hist-col-dew){width:18%}
 #observations #records .hist-col-weather{width:38%}
@@ -32,10 +33,6 @@
 .history-detail dd{margin:0;font-size:14px;font-weight:700}
 .history-detail .history-raw-label{margin:8px 0 3px}
 .history-detail pre{font:12px/1.42 ui-monospace,monospace;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.history-pager{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px}
-.history-pager button{min-height:44px;font-size:13px;color:var(--accent)}
-.history-pager button:disabled{opacity:.48;cursor:default}
-.history-pager span{font-size:13px;color:var(--muted)}
 #observations .history-airport{margin-top:10px;font-size:13px;color:var(--accent)}
 .history-sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 @media(min-width:580px){
@@ -46,9 +43,8 @@
  .history-detail dl{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
-/* Place paging before the readings, and give History its own source line. */
+/* Give History its own source line and keep the compact table unpaged. */
 main:has(> #observations:not([hidden])) > :is(.desk-mast,.desk-status){display:none}
-#observations .history-pager{margin:2px 0 4px}
 @media(max-width:500px){
  #observations .history-brief{margin-top:5px}
  :root[data-material] main #observations .history-title h2{font-size:clamp(26px,7vw,33px)}
@@ -64,7 +60,7 @@ main:has(> #observations:not([hidden])) > :is(.desk-mast,.desk-status){display:n
 @media(min-width:1024px){
  main:has(> #observations:not([hidden])){width:min(100%,1540px);padding-inline:clamp(19px,3vw,42px)}
  main #observations,main #observations .history-brief{max-width:none}
- #observations :is(#records,#historyPager,#historyHint){display:none}
+ #observations :is(#records,#historyHint){display:none}
  #observations .history-wide{display:block;max-width:100%}
  #observations #recordsWide{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.3}
  #observations #recordsWide :is(th,td){padding:7px 5px;text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere}

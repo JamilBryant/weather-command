@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-inline-airport-35';
+const CACHE='wc-frocast-full-day-history-36';
 const ASSETS=[
   "./",
   "./index.html",
@@ -11,16 +11,15 @@ const ASSETS=[
   "./editorial-foundation.css",
   "./material-deice.css?v=2",
   "./material-radar.css?v=2",
-  "./editorial.css?v=airport-inline1",
+  "./editorial.css?v=home-clean1",
   "./editorial-inner-type.css?v=1",
   "./radar-screen.css?v=4",
-  "./history-brief.css?v=3",
+  "./history-brief.css?v=full-day1",
   "./editorial.js?v=airport-inline1",
   "./radar-screen.js?v=3",
   "./material-radar-page.js?v=3",
   "./locations.js?v=device1",
   "./observations.js?v=metar-temp1",
-  "./home-airport.js?v=1",
   "./map-products.js?v=wind1",
   "./wind-flow.js?v=1",
   "./radar.js?v=wind1",
