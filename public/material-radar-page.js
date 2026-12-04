@@ -1,8 +1,7 @@
 (() => {
   'use strict';
   const map = document.getElementById('radarMap');
-  const location = document.getElementById('location');
-  if (!map || !location) return;
+  if (!map) return;
   const layerKinds = Object.freeze({
     radar:['Observed radar','observed'],
     futurecast:['Modeled forecast','forecast'],
@@ -22,15 +21,16 @@
     const kind=layerKinds[picker.value];
     if(!kind)return;
     if(heading.textContent!==product.label)heading.textContent=product.label;
+    heading.hidden=picker.value==='radar'||picker.value==='futurecast';
     if(tag.textContent!==kind[0]) tag.textContent=kind[0];
     tag.dataset.kind=kind[1];
   }
   function mountToolbar() {
     const bar=map.querySelector('.wr-bar');
     if(!bar || bar===toolbar) return;
-    const productPicker=bar.querySelector('.wr-product');
+    const productPicker=map.querySelector('.wr-product');
     const title=bar.querySelector('strong');
-    const provider=bar.querySelector('.wr-eyebrow');
+    const provider=map.querySelector('.wr-eyebrow');
     if(!productPicker || !title || !provider) return;
     providerObserver.disconnect();
     toolbar=bar;picker=productPicker;heading=title;
@@ -44,15 +44,7 @@
     providerObserver.observe(provider,{childList:true,characterData:true,subtree:true});
     updateIdentity();
   }
-  function updatePlace() {
-    const name=location.textContent.trim();
-    if(!name) return;
-    const target=document.getElementById('radarPageLocation');
-    if(target && target.textContent!==name) target.textContent=name;
-  }
   new MutationObserver(mountToolbar).observe(map,{childList:true});
-  new MutationObserver(updatePlace).observe(location,{childList:true,characterData:true,subtree:true});
   map.addEventListener('change',e=>{if(e.target===picker)updateIdentity();});
   mountToolbar();
-  updatePlace();
 })();

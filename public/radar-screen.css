@@ -29,13 +29,6 @@
 :root[data-material] #radarExpandedSlot #radarMap .wr-stage,
 :root[data-material] #radarExpandedSlot #radarMap .wr-view{position:absolute;inset:0;height:100%;width:100%;border:0;border-radius:0}
 :root[data-material] #radarExpandedSlot #radarMap .wr-view:focus-visible{outline-offset:-4px}
-:root[data-theme=dark] #radarExpandedSlot #radarMap .wr-base{
- filter:saturate(.42) brightness(.82) contrast(1.13);
-}
-#radarExpandedSlot .wr-top-dock{
- position:absolute;z-index:4;top:var(--rd-top);left:calc(var(--rd-left) + 52px);
- right:var(--rd-right);width:auto;max-width:660px;background:var(--rd-float);border:var(--rd-border);border-radius:15px;color:var(--ink)
-}
 :root[data-material] #radarExpandedSlot #radarMap .wr-bar{
  padding:6px 9px;gap:3px 8px;min-height:44px;border:0;border-radius:15px;background:none;align-items:center;flex-wrap:nowrap
 }
@@ -106,7 +99,6 @@
  .radar-screen-location strong{font-size:13px}
 }
 @media(max-height:530px) and (orientation:landscape){
- #radarExpandedSlot .wr-top-dock{max-width:460px}
  :root[data-material] #radarExpandedSlot #radarMap .wr-zoom{top:var(--rd-top);right:var(--rd-right)}
  :root[data-material] #radarExpandedSlot #radarMap .wr-meta{max-width:410px;max-height:41%}
 }
@@ -141,3 +133,88 @@
 :root[data-material] #radarMap .radar-screen-sources[open]{grid-column:1/-1;grid-row:3;width:100%;border-top:var(--rd-border)}
 :root[data-material] #radarMap .radar-screen-sources[open] summary{justify-content:flex-start}
 :root[data-material] #radarMap .radar-screen-sources :is(.wr-links,.wr-note){font-size:12px;margin:0 0 4px}
+
+/* Pale terrain and compact radar controls stay readable in either app theme. */
+#radarExpandedDialog.radar-screen{
+ --ink:#26333d;--muted:#485660;--deep:#2a526a;--accent:#2c5c79;--paper:#f8f7f4;
+ --surface:#fffdf9;--tint:#e8eff3;--line:#cdd3d5;--rd-float:#faf9f6;
+ --primary:#2c5c79;--on-primary:#fff;--on-surface:#26333d;--on-surface-variant:#485660;
+ --map-border:#cdd3d5;--map-control:#fffdf9;--rd-dock:490px;
+ color-scheme:light;
+}
+:root[data-material] #radarExpandedDialog #closeRadarExpanded{
+ display:flex;gap:5px;width:auto;padding:0 12px 0 7px;border-radius:999px;
+ font:700 18px/1 var(--head);box-shadow:0 1px 5px #29333c22
+}
+:root[data-material] #radarExpandedDialog #closeRadarExpanded svg{width:20px;height:20px;stroke:currentColor}
+:root[data-material] #radarExpandedDialog #radarMap{color-scheme:light}
+:root[data-material] #radarExpandedDialog #radarExpandedSlot #radarMap .wr-view{background:#e9e7e1}
+:root[data-material] #radarExpandedDialog #radarExpandedSlot #radarMap .wr-base{
+ filter:saturate(.30) sepia(.075) brightness(1.015) contrast(1.06)
+}
+:root[data-material] #radarExpandedDialog #radarMap .wr-pin{background:#2c5c79;color:#fff;border-color:#fff}
+:root[data-material] #radarExpandedDialog #radarMap .wr-pin::before{background:#bde4fc}
+:root[data-material] #radarExpandedDialog #radarMap .wr-shell>.wr-picker{
+ position:absolute;z-index:5;top:var(--rd-top);right:var(--rd-right);margin:0;width:auto;
+ display:grid;place-items:center;padding:0 12px;min-height:44px;border:var(--rd-border);border-radius:999px;
+ background:var(--rd-float);color:var(--ink);box-shadow:0 1px 5px #29333c22;
+}
+:root[data-material] #radarExpandedDialog #radarMap .wr-picker .wr-layers-label{
+ position:static;width:auto;height:auto;clip-path:none;display:flex;align-items:center;gap:5px;
+ font:700 13px/1.2 Lato,system-ui,sans-serif
+}
+.wr-layers-label svg{width:18px;height:18px}
+:root[data-material] #radarExpandedDialog #radarMap .wr-picker .wr-product{
+ position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0;cursor:pointer;color-scheme:light;
+}
+#radarExpandedDialog #radarMap .wr-picker:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+:root[data-material] #radarExpandedDialog #radarExpandedSlot #radarMap .wr-meta{
+ right:auto;width:min(var(--rd-dock),calc(100% - var(--rd-left) - var(--rd-right)));max-width:none;
+ max-height:calc(100% - var(--rd-top) - var(--rd-bottom) - 56px);
+ padding:6px 8px 2px;border-radius:17px;background:var(--rd-float);box-shadow:0 2px 12px #29333c28
+}
+:root[data-material] #radarExpandedDialog #radarMap .wr-meta>.wr-bar{min-height:0;padding:0 0 4px}
+#radarExpandedDialog #radarMap .wr-mode-group{display:flex;flex:0 1 auto;min-width:0;gap:2px;padding:2px;background:#e8e7e3;border-radius:999px}
+#radarExpandedDialog #radarMap .wr-mode{
+ border:0;border-radius:999px;padding:0 12px;min-height:40px;background:none;color:var(--ink);font-size:13px
+}
+#radarExpandedDialog #radarMap .wr-mode:hover{background:var(--tint)}
+#radarExpandedDialog #radarMap .wr-mode[aria-pressed=true]{background:var(--accent);color:#fff}
+:root[data-material] #radarExpandedDialog #radarMap .wr-controls{border:0;padding:0 0 5px;gap:7px}
+:root[data-material] #radarExpandedDialog #radarMap .wr-controls .wr-play{
+ padding:0;width:44px;height:44px;font-size:16px;border-radius:50%
+}
+:root[data-material] #radarExpandedDialog #radarMap .wr-controls .wr-play[aria-pressed=true]{background:#e8eff3;color:#244b63;border-color:#9aabb5}
+:root[data-material] #radarExpandedDialog #radarMap .wr-controls .wr-latest{padding:0 8px;color:var(--deep);border-color:var(--line)}
+:root[data-material] #radarExpandedDialog #radarMap .wr-range-label{gap:0;color:var(--muted)}
+:root[data-material] #radarExpandedDialog #radarMap .wr-range{min-height:28px}
+#radarExpandedDialog #radarMap #radarMetarToggle{grid-template-columns:minmax(0,1fr) auto auto}
+#radarExpandedDialog #radarMap #radarMetarDetails{max-height:clamp(108px,25dvh,240px);overflow:auto}
+:root[data-material] #radarExpandedDialog #radarMap .wr-screen-information .wr-status{background:none;color:var(--ink)}
+:root[data-material] #radarExpandedDialog #radarMap .wr-zoom{
+ top:calc(var(--rd-top) + 54px);z-index:3
+}
+#radarExpandedDialog #radarMap :is(.wr-zoom button,.wr-wind-animation){background:var(--surface);color:var(--ink)}
+#radarExpandedDialog #radarMap a{color:var(--deep)}
+#radarExpandedDialog #radarMap .wr-layer-key{margin:0 0 5px}
+@media(min-width:700px){
+ :root[data-material] #radarExpandedDialog #radarExpandedSlot #radarMap .wr-meta{left:50%;transform:translateX(-50%)}
+}
+@media(max-height:480px) and (orientation:landscape){
+ :root[data-material] #radarExpandedDialog #radarExpandedSlot #radarMap .wr-meta{
+ left:var(--rd-left);transform:none;width:min(390px,calc(100% - var(--rd-left) - 70px))
+ }
+}
+
+:root[data-material] #radarExpandedDialog #radarMap .wr-meta>.wr-bar>.wr-identity{
+ flex:0 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:right;align-items:flex-end
+}
+:root[data-material] #radarExpandedDialog #radarMap .wr-meta .wr-identity strong{
+ font:700 13px/1.15 Lato,system-ui,sans-serif
+}
+:root[data-material] #radarExpandedDialog #radarMap .wr-kind{
+ background:#e8eff3;color:#244b63;white-space:normal;text-align:right;font-size:10px;line-height:1.15
+}
+@media(max-width:340px){
+ #radarExpandedDialog #radarMap .wr-mode{padding-inline:8px}
+}
