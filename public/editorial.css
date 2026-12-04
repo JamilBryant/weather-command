@@ -1,11 +1,11 @@
 @font-face{font-family:Newsreader;src:url("fonts/newsreader-latin.woff2") format("woff2");font-weight:400 700;font-display:swap}
 :root{
  color-scheme:light;
- --paper:#fbfcfe;--ink:#142332;--muted:#526476;--line:#d9e0e8;--tint:#edf3f9;
- --accent:#1c57a2;--deep:#184c88;--chart:#2865ac;
- --surface:var(--paper);--surface-low:#f6f9fc;--surface-container:#f0f4f9;--surface-high:#e7eef6;--outline:#718195;
- --primary:#164b8d;--on-primary:#fff;--primary-container:var(--tint);--on-primary-container:var(--ink);
- --secondary-container:#e9f0f8;--on-secondary-container:#203d60;--on-surface:var(--ink);--on-surface-variant:var(--muted);
+ --paper:#f8f7f4;--ink:#293139;--muted:#555f67;--line:#dddad4;--tint:#e5ecee;
+ --accent:#3a5f74;--deep:#304f61;--chart:#3a5f74;
+ --surface:var(--paper);--surface-low:#efede8;--surface-container:#ebe8e2;--surface-high:#e2e8e9;--outline:#81766b;
+ --primary:#3a5f74;--on-primary:#fff;--primary-container:var(--tint);--on-primary-container:var(--ink);
+ --secondary-container:#e5ecee;--on-secondary-container:#304f61;--on-surface:var(--ink);--on-surface-variant:var(--muted);
  --head:Newsreader,"Iowan Old Style",Georgia,serif;
  font-family:"DM Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;
 }
@@ -17,8 +17,8 @@
  --primary:#deb791;--on-primary:#2a211c;--primary-container:#44332a;
  --secondary-container:#3b302b;--on-secondary-container:#eadccc;
 }
-:root[data-theme=light][data-weather-ink=rain]{--chart:#2b5996}
-:root[data-theme=light][data-weather-ink=snow]{--chart:#235d7d}
+:root[data-theme=light][data-weather-ink=rain]{--chart:#355e78}
+:root[data-theme=light][data-weather-ink=snow]{--chart:#2d5e72}
 body{font-size:16px;line-height:1.55;transition:background-color .25s,color .25s}
 main{width:min(1164px,100%);padding-inline:clamp(15px,4.6vw,48px);padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 main>header{padding-block:17px 12px;gap:7px 15px}
@@ -175,3 +175,19 @@ main:has(> #home:not([hidden])) > .desk-status{display:none}
 :root[data-theme=dark] main .m3-hour-pill:hover:not([aria-pressed=true]){background:var(--surface-high)}
 :root[data-theme=dark] .m3-hour-secondary,:root[data-theme=dark] #hourModels:not([aria-pressed=true]){color:var(--muted)}
 :root[data-theme=dark] #compareLabel{color:var(--ink)}
+
+/* Stone-paper daylight: warmth belongs in the hero, not over the whole page. */
+:root[data-theme=light] .m3-lead .hero::before{
+ content:"";position:absolute;pointer-events:none;z-index:-2;inset:-14% -1% -16%;
+ background:radial-gradient(ellipse at 78% 48%,#e5b48a5c 0%,#ecd0b138 31%,#ecd0b100 69%);
+}
+:root[data-theme=light]:is([data-weather-ink=rain],[data-weather-ink=snow]) .m3-lead .hero::before{opacity:.52}
+:root[data-theme=light] .hero .material-art{color:#866042}
+:root[data-theme=light] .hero .eyebrow,:root[data-theme=light] .m3-glance .eyebrow{color:var(--muted)}
+:root[data-theme=light] .m3-lead .m3-glance{border-inline-start-color:var(--line)}
+:root[data-theme=light] .weather-nav{background:var(--surface-low);box-shadow:0 4px 18px #2e302617}
+:root[data-theme=light] main .m3-hour-pill{border:0;border-radius:26px;background:var(--surface-low)}
+:root[data-theme=light] main .m3-hour-pill[aria-pressed=true]{border:0;border-radius:26px;background:var(--tint);color:var(--ink)}
+:root[data-theme=light] main .m3-hour-pill:hover:not([aria-pressed=true]){background:var(--surface-high)}
+:root[data-theme=light] .m3-hour-secondary,:root[data-theme=light] #hourModels:not([aria-pressed=true]){color:var(--muted)}
+:root[data-theme=light] #compareLabel{color:var(--ink)}
