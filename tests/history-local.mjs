@@ -11,7 +11,7 @@ const config={station:'KSDF'};
 const text=[], g={};
 for(const name of ['scale','clearRect','beginPath','moveTo','lineTo','stroke'])g[name]=()=>{};
 g.fillText=(x)=>text.push(x);
-const nodes={historyPager:{},historyHint:{},historyNewer:{},historyOlder:{},historyPageLabel:{},records:{},historyStatus:{},historyZone:{},chart:{offsetWidth:350,getContext:()=>g},ct:{checked:true},cd:{},ch:{}};
+const nodes={recordsWide:{},historyPager:{},historyHint:{},historyNewer:{},historyOlder:{},historyPageLabel:{},records:{},historyStatus:{},historyZone:{},chart:{offsetWidth:350,getContext:()=>g},ct:{checked:true},cd:{},ch:{}};
 const api=new Function('config','document','rows','$','esc','devicePixelRatio',`let interval='60';${source};return {createHistoryClock,historyReportStatus,historyWeather,render,setHistoryClock,page(n){historyPage=n;render()},hour(){interval='60';render()},day(){interval='day';render()}};`)(config,{querySelectorAll:()=>[]},rows,id=>nodes[id],x=>String(x??'—'),1);
 assert.deepEqual(api.createHistoryClock('America/Kentucky/Louisville').at(rows[1].ts),{date:'2026-12-03',time:'0000',name:'EST'});
 assert.deepEqual(api.createHistoryClock('America/Kentucky/Louisville').at(Date.parse('2026-07-04T04:00:00Z')),{date:'2026-07-04',time:'0000',name:'EDT'});
@@ -57,3 +57,8 @@ assert.match(nodes.records.innerHTML,/KSDF 030456Z/);
 assert.doesNotMatch(nodes.records.innerHTML,/fixture-10/);
 
 assert.match(html,/<option value="12" selected>Last 12 hours<\/option>/);
+
+assert.equal((nodes.recordsWide.innerHTML.match(/<th scope="col">/g)||[]).length,14);
+assert.equal((nodes.recordsWide.innerHTML.match(/<th scope="row">/g)||[]).length,12);
+assert.match(nodes.recordsWide.innerHTML,/Light rain, mist \(-RA BR\)/);
+assert.match(nodes.recordsWide.innerHTML,/fixture-10/);
