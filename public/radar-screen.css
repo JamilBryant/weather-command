@@ -218,3 +218,135 @@
 @media(max-width:340px){
  #radarExpandedDialog #radarMap .wr-mode{padding-inline:8px}
 }
+
+/* Reference design: regional vector cartography, labels above weather and a compact timeline. */
+#radarExpandedDialog.radar-screen{
+ --rd-land:#ece9e3;--rd-water:#d0e1e8;--rd-road:#a49e97;--rd-state:#888582;--rd-river:#709fb6;
+ --rd-label:#27323a;--rd-halo:#fbf8f1;--rd-segment:#e8e4df;--rd-selected:#28658c;--rd-on-selected:#fff;
+ --rd-float:#fbf9f5;--surface:#f4f1ea;--rd-dock:465px;--rd-edge:12px;
+}
+:root[data-material] #radarExpandedDialog #radarExpandedSlot #radarMap .wr-view{background:var(--rd-water)}
+#radarExpandedDialog .wr-vector,#radarExpandedDialog .wr-map-labels{
+ position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;
+}
+#radarExpandedDialog .wr-geo-land{fill:var(--rd-land);fill-rule:evenodd}
+#radarExpandedDialog .wr-geo-lakes{fill:var(--rd-water);fill-rule:evenodd}
+#radarExpandedDialog :is(.wr-geo-road,.wr-geo-river,.wr-geo-state){fill:none;stroke-linecap:round;stroke-linejoin:round}
+#radarExpandedDialog .wr-geo-road{stroke:var(--rd-road);stroke-width:.85;opacity:.62}
+#radarExpandedDialog .wr-geo-state{stroke:var(--rd-state);stroke-width:.85;stroke-dasharray:2 1.6}
+#radarExpandedDialog .wr-geo-river{stroke:var(--rd-river);stroke-width:1.2}
+#radarExpandedDialog .wr-vector:is([data-map-zoom="4"],[data-map-zoom="5"]) :is(.wr-geo-road,.wr-geo-river){display:none}
+#radarExpandedDialog .wr-city{
+ text-anchor:middle;fill:var(--rd-label);stroke:var(--rd-halo);stroke-width:2.7px;stroke-linejoin:round;
+ paint-order:stroke fill;font:600 12px Georgia,serif;
+}
+#radarExpandedDialog .wr-city-major{font-size:16px;font-weight:750;stroke-width:3.5px}
+:root[data-material] #radarExpandedDialog #radarMap .wr-pin{
+ background:#327eac;border:2px solid white;box-shadow:0 1px 3px #18262e70;
+ min-width:0;min-height:0;width:13px;height:13px;overflow:hidden;padding:0;border-radius:50%;font-size:0;
+}
+:root[data-material] #radarExpandedDialog #radarMap .wr-pin::before{display:none}
+:root[data-material] #radarExpandedDialog #closeRadarExpanded{
+ padding:0 13px 0 9px;font:700 18px/1 Georgia,serif
+}
+#radarExpandedDialog .wr-side-controls{
+ position:absolute;z-index:5;right:max(12px,env(safe-area-inset-right,0px));
+ bottom:clamp(64px,calc(var(--rd-dock-height,165px) + var(--rd-edge) + 10px),calc(100% - 169px));
+ display:flex;flex-direction:column;align-items:flex-end;gap:7px;
+}
+:root[data-material] #radarExpandedDialog #radarMap .wr-side-controls .wr-picker{
+ position:relative;display:grid;place-items:center;padding:0 12px;margin:0;width:auto;min-height:44px;
+ border:var(--rd-border);border-radius:999px;background:var(--rd-float);color:var(--ink);box-shadow:0 1px 6px #29333c33;
+}
+:root[data-material] #radarExpandedDialog #radarMap .wr-side-controls .wr-zoom{
+ position:static;display:flex;flex-direction:column;gap:4px;max-height:none;align-items:center;
+ border:0;background:none;box-shadow:none;padding:0;margin:0;
+}
+:root[data-material] #radarExpandedDialog #radarMap .wr-side-controls .wr-zoom button{
+ display:grid;place-items:center;width:44px;height:44px;border-radius:50%;box-shadow:0 1px 6px #29333c33;
+ background:var(--rd-float);color:var(--ink);border:var(--rd-border);font:650 20px/1 system-ui;
+}
+:root[data-material] #radarExpandedDialog #radarMap .wr-side-controls .wr-home{order:3}
+:root[data-material] #radarExpandedDialog #radarExpandedSlot #radarMap .wr-meta{
+ left:50%;transform:translateX(-50%);bottom:var(--rd-edge);width:min(var(--rd-dock),calc(100% - 20px));padding:8px 12px 3px;
+ border-radius:20px;background:var(--rd-float);box-shadow:0 -2px 12px #242e3228;
+ max-height:min(48%,calc(100% - 80px));
+}
+:root[data-material] #radarExpandedDialog #radarMap .wr-meta>.wr-bar{padding:0 0 3px;gap:4px}
+#radarExpandedDialog #radarMap .wr-mode-group{background:var(--rd-segment)}
+#radarExpandedDialog #radarMap .wr-mode{min-height:38px}
+#radarExpandedDialog #radarMap .wr-mode[aria-pressed=true]{color:var(--rd-on-selected);background:var(--rd-selected)}
+#radarExpandedDialog #radarMap .wr-frame-time{
+ font:800 14px/1.12 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)
+}
+:root[data-material] #radarExpandedDialog #radarMap .wr-meta .wr-kind{
+ background:none;color:var(--muted);font-size:10px;padding:0;border:0
+}
+:root[data-material] #radarExpandedDialog #radarMap .wr-meta .wr-kind::before{display:none}
+:root[data-material] #radarExpandedDialog #radarMap .wr-controls{padding:0 0 2px;gap:7px}
+:root[data-material] #radarExpandedDialog #radarMap .wr-controls .wr-play{
+ position:relative;color:var(--rd-on-selected);background:var(--rd-selected);border:0;font-size:0
+}
+#radarExpandedDialog #radarMap .wr-play::before{
+ content:"";position:absolute;left:18px;top:15px;border-left:10px solid currentColor;border-block:6px solid transparent
+}
+:root[data-material] #radarExpandedDialog #radarMap .wr-controls .wr-play[aria-pressed=true]{
+ color:var(--rd-selected);background:var(--tint);border:1px solid var(--line)
+}
+#radarExpandedDialog #radarMap .wr-play[aria-pressed=true]::before{
+ left:15px;width:10px;height:12px;border:0;border-inline:3px solid currentColor
+}
+#radarExpandedDialog #radarMap .wr-reflectivity-key{display:flex;width:100%;align-items:center;gap:6px;font-size:10px;font-weight:650;color:var(--muted)}
+#radarExpandedDialog #radarMap .wr-reflectivity-key i{
+ flex:1;height:6px;background:linear-gradient(90deg,#59b5d3,#258859 23%,#e4cb28 47%,#e4761d 61%,#c82e29 78%,#a6349e)
+}
+#radarExpandedDialog #radarMap .radar-screen-location strong{font:750 15px/1.14 Georgia,serif}
+#radarExpandedDialog #radarMap .radar-screen-location b{color:var(--ink);font:700 24px/1 Georgia,serif}
+#radarExpandedDialog #radarMap #radarMetarToggle{background:var(--surface)}
+#radarExpandedDialog #radarMap #radarMetarToggle:hover{background:var(--tint)}
+@media(max-width:650px){
+ #radarExpandedDialog.radar-screen{--rd-edge:0px}
+ :root[data-material] #radarExpandedDialog #radarExpandedSlot #radarMap .wr-meta{
+  left:0;transform:none;width:100%;border-radius:20px 20px 0 0;
+  padding-bottom:max(3px,env(safe-area-inset-bottom,0px));
+ }
+ :root[data-material] #radarExpandedDialog #radarMap .wr-zoom :is(.wr-in,.wr-out):not(:focus-visible){
+  position:absolute;clip-path:inset(50%);width:1px;height:1px;min-height:0;padding:0;overflow:hidden
+ }
+}
+@media(max-height:470px) and (orientation:landscape){
+ #radarExpandedDialog .wr-side-controls{bottom:var(--rd-bottom)}
+ :root[data-material] #radarExpandedDialog #radarExpandedSlot #radarMap .wr-meta{
+  left:var(--rd-left);transform:none;width:min(var(--rd-dock),calc(100% - 115px));
+ }
+}
+@media(prefers-color-scheme:dark){
+ #radarExpandedDialog.radar-screen{
+  color-scheme:dark;
+  --rd-land:#555954;--rd-water:#334954;--rd-road:#aaa89b;--rd-state:#c3bcab;--rd-river:#91c0d2;
+  --rd-label:#fffbf3;--rd-halo:#292e2c;--rd-segment:#3e3934;--rd-selected:#346e8f;--rd-on-selected:#fff;
+  --rd-float:#302d2a;--paper:#302d2a;--surface:#3e3934;--tint:#4d4841;--line:#71685e;
+  --ink:#f0e9df;--muted:#d6cfc6;--deep:#c8dce8;--accent:#b7d7eb;--primary:#a7cde5;--on-primary:#202a31;
+  --on-surface:var(--ink);--on-surface-variant:var(--muted);--map-border:var(--line);--map-control:var(--surface);
+ }
+ :root[data-material] #radarExpandedDialog #radarMap,:root[data-material] #radarExpandedDialog #radarMap .wr-picker .wr-product{color-scheme:dark}
+ :root[data-material] #radarExpandedDialog #radarExpandedSlot #radarMap .wr-base{
+  filter:saturate(.33) brightness(.71) contrast(.83)
+ }
+}
+@media(prefers-color-scheme:dark){
+ :root[data-material] #radarExpandedDialog #radarMap .wr-controls .wr-play[aria-pressed=true]{color:var(--accent)}
+ :root[data-material] #radarExpandedDialog #radarMap .wr-controls input{accent-color:var(--primary)}
+}
+/* Keep the mode switch horizontal, with time alongside it, even at phone widths. */
+:root[data-material] #radarExpandedDialog #radarMap .wr-meta>.wr-bar>.wr-mode-group{
+ flex:0 0 auto;flex-direction:row;align-items:center;order:0;width:auto;
+}
+:root[data-material] #radarExpandedDialog #radarMap .wr-meta>.wr-bar>.wr-identity{
+ order:0;margin-left:auto;line-height:1.1;
+}
+:root[data-material] #radarExpandedDialog #radarMap .wr-controls .wr-latest{
+ background:var(--surface);border-color:var(--line);color:var(--ink);min-height:36px
+}
+:root[data-material] #radarExpandedDialog #radarMap .wr-controls .wr-latest:hover{background:var(--tint)}
+:root[data-material] #radarExpandedDialog #radarMap .wr-screen-sources summary{min-height:32px}

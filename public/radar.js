@@ -55,12 +55,13 @@
             <button type="button" class="wr-mode" data-mode="futurecast" aria-pressed="false">Futurecast</button>
           </div>
           <strong class="wr-active-title">Radar</strong>
+          <time class="wr-frame-time" hidden></time>
           <span class="wr-eyebrow wr-source-name">NOAA / NWS · CONUS MRMS</span>
           <label class="wr-picker"><span class="wr-layers-label" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Layers</span><select class="wr-product" aria-label="Map layers">${Object.entries(products).map(([key,p])=>'<option value="'+key+'">'+p.label+'</option>').join('')}</select></label>
         </div>
         <div class="wr-stage">
           <div class="wr-view" role="region" aria-label="Interactive weather map. Arrow keys to pan, plus and minus to zoom." tabindex="0">
-            <div class="wr-pan"><div class="wr-base" aria-hidden="true"></div><div class="wr-layer" aria-hidden="true"></div><canvas class="wr-wind-canvas" aria-hidden="true" hidden></canvas><div class="wr-pin" aria-hidden="true"></div></div>
+            <div class="wr-pan"><div class="wr-base" aria-hidden="true"></div><svg class="wr-vector" aria-hidden="true" hidden></svg><div class="wr-layer" aria-hidden="true"></div><canvas class="wr-wind-canvas" aria-hidden="true" hidden></canvas><svg class="wr-map-labels" aria-hidden="true" hidden></svg><div class="wr-pin" aria-hidden="true"></div></div>
           </div>
           <div class="wr-zoom">
             <button type="button" class="wr-in" aria-label="Zoom in">+</button>
@@ -77,13 +78,17 @@
           <p class="wr-status" role="status">Loading map…</p>
           <div class="wr-wind-controls" hidden><button type="button" class="wr-wind-animation" disabled>Pause wind</button><span class="wr-wind-status" role="status">Loading modeled wind direction…</span></div>
           <div class="wr-layer-key" hidden></div>
-          <div class="wr-links"><a class="wr-source-link" href="https://radar.weather.gov/" target="_blank" rel="noopener">Open official NWS radar ↗</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+          <div class="wr-links"><a class="wr-source-link" href="https://radar.weather.gov/" target="_blank" rel="noopener">Open official NWS radar ↗</a> · <a href="https://www.naturalearthdata.com/" class="wr-natural-credit" hidden>Natural Earth</a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
           <div class="wr-note">Continental U.S. radar; reflectivity does not identify precipitation type or runway conditions.</div>
         </div>
       </div>`;
     const $ = s => root.querySelector(s);
     const view = $('.wr-view'), base = $('.wr-base'), pan = $('.wr-pan'), layer = $('.wr-layer'), pin = $('.wr-pin');
     const status = $('.wr-status'), range = $('.wr-range'), controls = $('.wr-controls'), play = $('.wr-play');
+    const frameClock=$('.wr-frame-time');
+    const vector=window.WCRadarBasemap?.make($('.wr-vector'),$('.wr-map-labels'),()=>{
+      if(visible&&center){renderBase(viewport());writeStatus();}
+    });
     const windFlow=window.WCWindFlow?.make($('.wr-wind-canvas'),$('.wr-wind-controls'),$('.wr-wind-animation'),$('.wr-wind-status'));
     const zoomIn = $('.wr-in'), zoomOut = $('.wr-out'), picker=$('.wr-product'), modes=root.querySelectorAll('.wr-mode');
     let product='radar',manualProduct=false,snowCache,snowRequest;
@@ -98,7 +103,18 @@
     function writeStatus() {
       status.textContent = [radarNotice, baseNotice].filter(Boolean).join(' · ');
     }
+    function showFrameTime(t){
+      frameClock.hidden=!Number.isFinite(t);
+      if(frameClock.hidden){frameClock.removeAttribute('datetime');frameClock.textContent='';return;}
+      frameClock.dateTime=new Date(t).toISOString();
+      frameClock.textContent=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(t);
+    }
     function renderBase(v) {
+      const vectorReady=Boolean(vector?.update(v,point(site.stationLat,site.stationLon,v.z)));
+      base.hidden=vectorReady;
+      $('.wr-natural-credit').hidden=!vectorReady;
+      $('a[href="https://www.openstreetmap.org/copyright"]').hidden=vectorReady;
+      if(vectorReady){++tileGeneration;baseNotice='';for(const img of tiles.values())img.remove();tiles.clear();return;}
       const found=new Set(), generation=++tileGeneration;
       let total=0, failed=0;
       const tall=2 ** z;
@@ -157,6 +173,7 @@
         clearTimeout(retryId);
         layer.replaceChildren(img);
         lastFrame=key;
+        showFrameTime(frame.t);
         radarNotice=frame.t && Date.now()-frame.t>20*60000?label+' · delayed':label;
         range.setAttribute('aria-valuetext',label);
         writeStatus();
@@ -165,7 +182,7 @@
       function fail(){
         if(id!==loadId||!visible) return;
         clearTimeout(retryId);
-        frameImages.delete(key);layer.replaceChildren();lastFrame='';wanted='';
+        frameImages.delete(key);layer.replaceChildren();lastFrame='';wanted='';showFrameTime();
         radarNotice='Radar image unavailable. Open official NWS radar.';writeStatus();
         setPlay(false);
       }
@@ -184,6 +201,7 @@
     function renderFuture(v){
       const frame=future[futureIndex];
       if(!frame){
+        showFrameTime();
         radarNotice=futureUnavailable?'A current Futurecast run is unavailable. Switch to Radar for observations.':'Loading Futurecast…';
         writeStatus();return;
       }
@@ -195,7 +213,7 @@
       const caption='Forecast valid '+textTime(frame.t)+' · HRRR run '+textTime(frame.run);
       const tiles=futureTiles(frame,v);
       layer.replaceChildren();lastFrame='';range.setAttribute('aria-valuetext',caption);
-      renderTileLayer(tiles,key,id,caption,v);
+      renderTileLayer(tiles,key,id,caption,v,frame.t);
     }
     async function refreshFuture(){
       if(!visible||product!=='futurecast')return;
@@ -251,7 +269,7 @@
       const spec=products[product];
       renderTileLayer(forecastTiles(product,v,now),key,id,spec.badge+' · valid '+textTime(forecastHour(now)));
     }
-    function renderTileLayer(tiles,key,id,caption,futureView){
+    function renderTileLayer(tiles,key,id,caption,futureView,validTime){
       const spec=products[product];
       let good=0, pending=tiles.length, closed=false, readable=0, echoes=false, ctx=null;
       if(futureView)ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
@@ -270,7 +288,7 @@
       }
       const readyLayer=document.createDocumentFragment();
       const failed=()=>{if(id!==loadId||!visible)return;clearTimeout(retryId);++loadId;layer.replaceChildren();lastFrame='';wanted='';
-        radarNotice=spec.label+' imagery unavailable here. Check the source below.';writeStatus();setPlay(false);};
+        showFrameTime();radarNotice=spec.label+' imagery unavailable here. Check the source below.';writeStatus();setPlay(false);};
       function finish(){
         if(id!==loadId||!visible||closed)return;
         closed=true;
@@ -283,7 +301,7 @@
           if(good<tiles.length)return 'Partial map coverage · ';
           return '';
         }
-        if(product==='futurecast'){range.setAttribute('aria-valuetext',caption);scheduleFrame();}
+        if(product==='futurecast'){showFrameTime(validTime);range.setAttribute('aria-valuetext',caption);scheduleFrame();}
         writeStatus();
       }
       radarNotice=product==='futurecast'?'Loading '+caption.toLowerCase()+'…':'Loading '+spec.label.toLowerCase()+' imagery…';writeStatus();
@@ -349,11 +367,16 @@
     }
     function updateProduct(){
       const p=products[product];
+      showFrameTime();
       $('.wr-eyebrow').textContent=p.eyebrow;
       for(const mode of modes)mode.setAttribute('aria-pressed',String(mode.dataset.mode===product));
       $('.wr-note').textContent=p.note;
       const a=$('.wr-source-link');a.href=p.url;a.textContent=p.link+' ↗';
-      const key=$('.wr-layer-key');key.hidden=!p.legend;key.innerHTML=p.legend||'';
+      const key=$('.wr-layer-key'), reflectivity=product==='radar'||product==='futurecast';
+      key.hidden=!p.legend&&!reflectivity;
+      key.innerHTML=reflectivity
+        ? '<div class="wr-reflectivity-key"><span>Weaker echoes</span><i aria-hidden="true"></i><span>Stronger echoes</span></div>'
+        : p.legend||'';
       updateTimeline();
     }
     function updateTimeline(){
@@ -394,7 +417,7 @@
       pan.style.transform='';
       const k=[v.z,v.left,v.top,v.w,v.h].join('|');
       if(k!==viewKey) {
-        viewKey=k; lastFrame=''; wanted=''; radarNotice='Loading '+products[product].label.toLowerCase()+'…';baseNotice='';
+        viewKey=k; lastFrame=''; wanted=''; showFrameTime(); radarNotice='Loading '+products[product].label.toLowerCase()+'…';baseNotice='';
         layer.replaceChildren();frameImages.clear();renderBase(v);writeStatus();
       }
       const p=point(site.stationLat,site.stationLon,z);
