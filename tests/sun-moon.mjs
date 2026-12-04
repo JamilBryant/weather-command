@@ -38,5 +38,5 @@ assert.equal(calculate(coords,'unknown-zone',at,astronomy),null);
 assert.equal(calculate(coords,zone,at,null),null);
 const html=await readFile(new URL('../public/index.html', import.meta.url),'utf8');
 assert.match(html,/<section class="sun-moon" id="sunMoon">[\s\S]+Sun and Moon[\s\S]+<h2>Air quality/);
-assert.match(html,/astronomy-engine-2\.1\.19\.min\.js"><\/script><script src="sun-moon\.js"/);
+assert.match(html,/astronomy-engine-2\.1\.19\.min\.js"><\/script><script src="sun-moon\.js\?v=local-sun1"/);
 console.log('Sun and Moon: Louisville day/night, location, golden hours, phase, moonrise, DST and mark-up passed.');

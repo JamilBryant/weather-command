@@ -22,7 +22,7 @@
   <meta name="twitter:image" content="https://thefrocast.com/frocast-share-v1.png">
   <meta name="twitter:image:alt" content="The Frocast’s blue Afro logo with a cutout F and degree symbol.">
   <link rel="manifest" href="manifest.json">
-  <script src="theme.js?v=blue-hour1"></script>
+  <script src="theme.js?v=local-sun1"></script>
   <meta name="apple-mobile-web-app-title" content="The Frocast">
   <link rel="icon" href="icon.svg?v=afro3" type="image/svg+xml">
   <link rel="stylesheet" href="dashboard.css">
@@ -181,7 +181,7 @@
 <h3 class="saved-place-heading">Saved locations</h3><div id="savedPlaces" class="controls"></div>
 <details><summary>Advanced location settings</summary><p>Set exact forecast coordinates and an airport for observations.</p><p><label>Location name <input id="lname" maxlength="96" value="Louisville, KY"></label></p><p><label>Latitude <input id="lat" type="number" step="any" value="38.17406"></label></p><p><label>Longitude <input id="lon" type="number" step="any" value="-85.73650"></label></p><p><label>US airport ICAO <input id="station" maxlength="4" value="KSDF"></label></p><button type="button" id="saveLocation">Save &amp; load weather</button></details></section><section><h2>Appearance</h2><label for="appearanceMode">Color theme</label>
 <select id="appearanceMode" aria-describedby="appearanceNote"><option value="solar">Sunrise &amp; sunset (auto)</option><option value="light">Light</option><option value="dark">Night mode (always on)</option><option value="system">Use device setting</option></select>
-<p class="muted" id="appearanceNote">Auto follows sunrise and sunset at your selected location. If sun times are unavailable, it uses your device setting. Your choice is saved on this device.</p></section><section><h2>Data integrity</h2><p>Missing reports remain missing. Daily history is calculated from available observations, not official climate extremes. History uses local 24-hour time when the airport time zone is known. Raw METAR reports keep their original UTC codes.</p></section></div></main>
+<p class="muted" id="appearanceNote">Auto follows sunrise and sunset at your selected location. It calculates the change on your device and works without a weather feed. Your choice is saved on this device.</p></section><section><h2>Data integrity</h2><p>Missing reports remain missing. Daily history is calculated from available observations, not official climate extremes. History uses local 24-hour time when the airport time zone is known. Raw METAR reports keep their original UTC codes.</p></section></div></main>
 <dialog class="radar-expanded radar-screen" id="radarExpandedDialog" aria-labelledby="radarExpandedTitle">
   <header class="radar-expanded-header">
     <button type="button" id="closeRadarExpanded" aria-label="The Frocast: close radar and return" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg><span class="radar-wordmark">the frocast</span></button>
@@ -536,7 +536,7 @@ function clearPlaceForecast(){
   clearHourModels();
   window.WCDaily.clear($('daily'));
 }
-</script><script src="compare.js?v=disclosure1"></script><script src="vendor/astronomy-engine-2.1.19.min.js"></script><script src="sun-moon.js"></script><script src="home.js?v=hourly2"></script><script src="airport-frost.js?v=airport1"></script><script>
+</script><script src="compare.js?v=disclosure1"></script><script src="vendor/astronomy-engine-2.1.19.min.js"></script><script src="sun-moon.js?v=local-sun1"></script><script src="home.js?v=local-sun1"></script><script src="airport-frost.js?v=airport1"></script><script>
 let frostGeneration=0,frostData=null,frostRange='night';
 function frostTime(ts,zone=frostData?.zone||'UTC'){
   return new Intl.DateTimeFormat('en-US',{timeZone:zone,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'}).format(ts);

@@ -1,10 +1,10 @@
-const CACHE='wc-frocast-airport-brief-49';
+const CACHE='wc-frocast-local-sun-50';
 const ASSETS=[
   "./",
   "./index.html",
   "./icon.svg",
   "./manifest.json",
-  "./theme.js?v=blue-hour1",
+  "./theme.js?v=local-sun1",
   "./icon.svg?v=afro3",
   "./dashboard.css",
   "./radar.css",
@@ -31,8 +31,8 @@ const ASSETS=[
   "./daily.js",
   "./compare.js?v=disclosure1",
   "./vendor/astronomy-engine-2.1.19.min.js",
-  "./sun-moon.js",
-  "./home.js?v=hourly2",
+  "./sun-moon.js?v=local-sun1",
+  "./home.js?v=local-sun1",
   "./airport-frost.js?v=airport1",
   "./fonts/lato-bold-latin.woff2",
   "./fonts/lato-regular-latin.woff2",
