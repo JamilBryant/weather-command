@@ -21,14 +21,6 @@
       return;
     }
 
-    if(mode==='day'&&(kind==='sunny'||kind==='sun-cloud'||kind==='cloud')){
-      const sky='<path d="M48 158q69-69 167-38m-144 58q56-46 119-38" opacity=".38"/>';
-      const sun=kind==='cloud'?'':kind==='sunny'?'<circle cx="141" cy="106" r="37"/>':'<path d="M92 122a34 34 0 1 1 65-17"/>';
-      const rays=kind==='cloud'?'':'<path d="M125 51v-13m-38 30-9-9m-7 40H58m104-29 9-9" opacity=".76"/>';
-      const cloud=kind==='sunny'?'':'<path d="M101 157a18 18 0 1 1 0-36c7-17 31-20 43-5a21 21 0 1 1 16 41Z"/>';
-      id('materialArt').innerHTML='<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8">'+sky+sun+rays+cloud+'</g>';
-      return;
-    }
     const disc='<circle cx="139" cy="114" r="57" fill="var(--tint)"/>';
     const ring='<g fill="none" stroke="var(--line)" stroke-width="1.2"><circle cx="139" cy="114" r="86" stroke-dasharray="1 5"/><path d="M130 27h18m-9-9v18M43 114h17m-8-8v16m175-8h-9"/></g>';
     const cloud='<path d="M84 136c-15 0-27-11-27-25s11-25 27-25c6-19 23-31 42-31 23 0 40 15 44 37 3-1 6-2 10-2 13 0 25 11 25 24s-11 22-24 22Z" fill="var(--paper)" stroke="var(--chart)" stroke-width="2.8" stroke-linejoin="round"/>';
@@ -45,9 +37,7 @@
     const mode=root.dataset.theme==='dark'?'night':'day';
     const classified=classify(weather,mode==='night');
     const cloudy=weather?.status==='fresh'&&(/cloud|overcast/i.test(weather.textDescription||'')||/\b(?:FEW|SCT|BKN|OVC)\d{3}\b/.test(weather.rawMessage||''));
-    const partly=weather?.status==='fresh'&&/partly|mostly sunny|scattered/i.test(weather.textDescription||'');
-    const kind=classified==='night'&&cloudy?'night-cloud':
-      mode==='day'&&partly&&(classified==='sunny'||classified==='cloud')?'sun-cloud':classified;
+    const kind=classified==='night'&&cloudy?'night-cloud':classified;
     const key=mode+':'+kind;
     if(key!==seen){
       seen=key;
