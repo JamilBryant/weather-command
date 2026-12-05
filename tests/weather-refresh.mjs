@@ -33,7 +33,7 @@ const doc={hidden:false,addEventListener(_,f){this.visible=f}};
 const win={addEventListener(k,f){this[k]=f}};
 const boot=new Function('document','window','setTimeout','clearTimeout','Date','onRefresh',`
  const REFRESH_INTERVAL=1800000;
- let lastRefreshStarted=0,refreshTimer,currentPage='home';
+ let lastRefreshStarted=0,refreshTimer;
  function refresh(){lastRefreshStarted=Date.now();onRefresh();scheduleRefresh()}
  ${scheduler}
  return {refresh,refreshIfDue};`);

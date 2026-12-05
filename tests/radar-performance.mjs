@@ -16,17 +16,17 @@ assert.equal(padded({...v,left:32768-v.w,top:32768-v.h}).w,v.w+128);
 
 const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 const gate=html.slice(html.indexOf('let deferredPagesReady'),html.indexOf('function pageFromURL'));
-const fake=new Function('Date','historyLoad','frostLoad','window','document','$','weatherFetch','setInterval','config',gate+`
+const fake=new Function('Date','historyLoad','frostLoad',gate+`
  const REFRESH_INTERVAL=1800000;let currentPage='home';
  return {ready:()=>{deferredPagesReady=true},set:(p,h,f)=>{currentPage=p;historyLoadStarted=h;frostLoadStarted=f},loadVisibleWeather};`);
 let calls=[],time=10000;
-const views=fake({now:()=>time},()=>calls.push('history'),()=>calls.push('frost'),{WCAirportTaf:{mount:()=>({update:()=>calls.push('taf')})}},{hidden:false},()=>({}),()=>{},()=>{},{station:'KSDF'});
+const views=fake({now:()=>time},()=>calls.push('history'),()=>calls.push('frost'));
 views.set('observations',null,null);views.loadVisibleWeather();assert.deepEqual(calls,[]);
 views.ready();views.set('home',null,null);views.loadVisibleWeather(true);assert.deepEqual(calls,['frost']);
 views.set('observations',null,time);views.loadVisibleWeather();assert.deepEqual(calls,['frost','history']);
 views.set('radar',null,null);views.loadVisibleWeather(true);assert.deepEqual(calls,['frost','history']);
-views.set('deice-mode',null,time);views.loadVisibleWeather();assert.deepEqual(calls,['frost','history','taf']);
-time+=1800000;views.loadVisibleWeather();assert.deepEqual(calls,['frost','history','taf','taf','frost']);
+views.set('deice-mode',null,time);views.loadVisibleWeather();assert.deepEqual(calls,['frost','history']);
+time+=1800000;views.loadVisibleWeather();assert.deepEqual(calls,['frost','history','frost']);
 
 const workerSource=readFileSync(new URL('../worker.js',import.meta.url),'utf8');
 const {default:worker}=await import('data:application/javascript,'+encodeURIComponent(workerSource));
@@ -38,16 +38,13 @@ try{
   ['https://api.weather.gov/points/38.17,-85.74',900],
   ['https://api.weather.gov/alerts/active?point=38.17,-85.74',60],
   ['https://aviationweather.gov/api/data/metar?ids=KSDF&format=json&hours=3',60],
-  ['https://aviationweather.gov/api/data/stationinfo?ids=KSDF&format=json',3600],
-  ['https://aviationweather.gov/api/data/taf?ids=KSDF&format=json',120]
+  ['https://aviationweather.gov/api/data/stationinfo?ids=KSDF&format=json',3600]
  ]){
    assert.equal((await req(url)).headers.get('cache-control'),'public, max-age='+ttl);
    assert.deepEqual(seen.cf.cacheTtlByStatus,{'200':ttl,'201-599':-1});
  }
- for(const suffix of ['ids=KSDF,KSFO&format=json','ids=KSDF&format=json&hours=3','ids=KSDF&ids=KORD&format=json','ids=KSDF&format=xml']) assert.equal((await req('https://aviationweather.gov/api/data/taf?'+suffix)).status,400);
  status=204;
  assert.equal((await req('https://aviationweather.gov/api/data/metar?ids=KSDF&format=json&hours=3')).headers.get('cache-control'),'no-store');
- assert.equal((await req('https://aviationweather.gov/api/data/taf?ids=KSDF&format=json')).status,204);
  status=503;
  assert.equal((await req('https://api.weather.gov/points/38.17,-85.74')).headers.get('cache-control'),'no-store');
 }finally{globalThis.fetch=original;}

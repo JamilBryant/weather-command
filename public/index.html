@@ -36,7 +36,6 @@
   <link rel="stylesheet" href="history-brief.css?v=full-day1">
   <link rel="stylesheet" href="frocast-design.css?v=nav-frost-none1">
   <link rel="stylesheet" href="sky-design.css?v=1">
-  <link rel="stylesheet" href="airport-taf.css?v=1">
   <script src="editorial.js?v=day-art1" defer></script>
   <script src="radar-screen.js?v=systemradar1" defer></script>
   <script src="material-radar-page.js?v=systemradar1" defer></script>
@@ -131,21 +130,6 @@
   </details>
   <small class="deice-caution">Airport readings do not establish aircraft surface conditions. Follow approved procedures.</small>
 </section>
-<section id="airportForecast" aria-labelledby="airportForecastTitle">
-  <header class="taf-head">
-    <div><p class="taf-kicker">Official airport forecast · TAF</p><h3 id="airportForecastTitle">Airport Forecast</h3></div>
-    <details class="taf-source" data-taf="rawBlock" hidden>
-      <summary>Raw TAF <span aria-hidden="true">›</span></summary>
-      <pre data-taf="raw"></pre>
-    </details>
-  </header>
-  <p class="taf-meta" data-taf="stamp"></p>
-  <p class="taf-meta" data-taf="status" role="status">Checking for the latest airport forecast…</p>
-  <div class="taf-focus" data-taf="highlight" hidden><strong data-taf="highlightTitle"></strong><small data-taf="highlightTime"></small></div>
-  <ol class="taf-list" data-taf="list" aria-label="Official forecast changes" hidden></ol>
-  <p class="taf-valid" data-taf="valid" hidden></p>
-  <a class="taf-official" data-taf="official" href="https://aviationweather.gov/data/taf/?id=KSDF" target="_blank" rel="noopener">NOAA Aviation Weather Center ↗</a>
-</section>
 <section id="frostHero" aria-labelledby="frostHeading">
   <div class="frost-heading"><h3 id="frostHeading">Frost Outlook</h3><small>Modeled · Overnight planning</small></div>
   <div class="frost-overnight"><div><h4 id="frostTitle" aria-live="polite">Loading outlook…</h4><p id="frostWindow"></p><p id="frostCoverage" class="muted"></p></div>
@@ -228,15 +212,12 @@
   </div>
   <details class="radar-page-sources radar-screen-sources"><summary>Map info</summary><div class="radar-page-source-links"><a href="https://www.tropicaltidbits.com/analysis/models/?model=hrrr">HRRR model viewer</a><a href="https://www.pivotalweather.com/model.php">Forecast models</a><a href="https://www.star.nesdis.noaa.gov/GOES/">GOES satellite</a><a href="https://www.spc.noaa.gov/">SPC outlooks</a><a href="https://www.kymesonet.org/">Kentucky Mesonet</a></div></details>
 </dialog>
-<script src="airport-taf.js?v=1"></script><script src="airport-brief.js?v=1"></script><script src="locations.js?v=device1"></script><script src="observations.js?v=metar-temp1"></script><script src="radar-viewport.js?v=1"></script><script src="radar-basemap.js?v=pan2"></script><script src="map-products.js?v=wind1"></script><script src="wind-flow.js?v=1"></script><script src="radar.js?v=pan2"></script><script src="daily.js"></script><script>
+<script src="airport-brief.js?v=1"></script><script src="locations.js?v=device1"></script><script src="observations.js?v=metar-temp1"></script><script src="radar-viewport.js?v=1"></script><script src="radar-basemap.js?v=pan2"></script><script src="map-products.js?v=wind1"></script><script src="wind-flow.js?v=1"></script><script src="radar.js?v=pan2"></script><script src="daily.js"></script><script>
 const $=id=>document.getElementById(id), esc=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), val=x=>x==null||x===''||x==='M'||!Number.isFinite(+x)?null:+x, fmt=(x,s='')=>x==null?'—':Math.round(x)+s, f=x=>x==null?null:x*9/5+32;let config={name:'Louisville, KY',lat:38.17406,lon:-85.7365,station:'KSDF'},interval='60',rows=[],generation=0;try{config=window.WCLocations.validSaved(JSON.parse(localStorage.getItem('wc3')||'null'))||config}catch{};const pageHashes={home:'', 'deice-mode':'#deice-mode',radar:'#radar',observations:'#history',settings:'#settings',airport:'#airport'};
 let deferredPagesReady=false,historyLoadStarted=null,frostLoadStarted=null;
-const airportTaf=window.WCAirportTaf.mount($('airportForecast'),weatherFetch);
-setInterval(()=>{if(currentPage==='deice-mode'&&!document.hidden)airportTaf.update(config.station)},60000);
 function loadVisibleWeather(force=false){
   if(!deferredPagesReady)return;
   const due=start=>force||start===null||Date.now()-start>=REFRESH_INTERVAL;
-  if(currentPage==='deice-mode'&&!document.hidden)airportTaf.update(config.station,{force});
   if(currentPage==='observations'&&due(historyLoadStarted))void historyLoad();
   if((currentPage==='home'||currentPage==='deice-mode')&&due(frostLoadStarted))void frostLoad();
 }
@@ -548,7 +529,7 @@ if($('records').addEventListener){
 }
 function draw(){let c=$('chart');if(c.offsetWidth===0)return;let w=c.width=c.offsetWidth*devicePixelRatio,h=c.height=250*devicePixelRatio,g=c.getContext('2d');g.scale(devicePixelRatio,devicePixelRatio);w/=devicePixelRatio;h/=devicePixelRatio;g.clearRect(0,0,w,h);const dark=typeof document!=='undefined'&&document.documentElement?.dataset.theme==='dark',label=dark?'#bfaf9f':'#4b5968';if(!rows.length){g.fillStyle=label;g.fillText('No observations to plot',20,30);return}let a=rows[0].ts,b=rows.at(-1).ts,temps=rows.flatMap(r=>[r.t,r.d]).filter(x=>x!=null),lo=temps.length?Math.floor(Math.min(...temps)/5)*5-5:0,hi=temps.length?Math.ceil(Math.max(...temps)/5)*5+5:100;let X=t=>40+(t-a)/(b-a||1)*(w-80),Y=(v,low,high)=>15+(high-v)/(high-low)*(h-45);g.font='11px system-ui';for(let i=0;i<=4;i++){let y=15+i*(h-45)/4;g.strokeStyle=dark?'#514239':'#d8dee5';g.beginPath();g.moveTo(40,y);g.lineTo(w-40,y);g.stroke();g.fillStyle=label;g.fillText(Math.round(hi-i*(hi-lo)/4)+'°',0,y+4);g.fillText(100-i*25+'%',w-36,y+4)}for(let [key,color,check,l,u] of [['t',dark?'#deb791':'#215783','ct',lo,hi],['d',dark?'#ffba90':'#ad4e27','cd',lo,hi],['rh',dark?'#81d5b8':'#26704e','ch',0,100]]){if(!$(check).checked)continue;g.strokeStyle=color;g.lineWidth=2;g.beginPath();let prev=null;for(let r of rows){let v=r[key];if(v==null){prev=null;continue}let x=X(r.ts),y=Y(v,l,u);if(prev==null||r.ts-prev>90*60000)g.moveTo(x,y);else g.lineTo(x,y);prev=r.ts}g.stroke()}g.fillStyle=label;const left=historyClock.at(a),right=historyClock.at(b);g.textAlign='left';g.fillText(left.time+' '+left.name,40,h-8);if(a!==b){g.textAlign='right';g.fillText(right.time+' '+right.name,w-36,h-8)}};const REFRESH_INTERVAL=30*60*1000;
 let lastRefreshStarted=0, refreshTimer;
-function refresh(){lastRefreshStarted=Date.now();scheduleRefresh();const key=[config.station,config.lat,config.lon].join('|');const changed=key!==historyLocationKey;if(changed){airportTaf.reset();historyLocationKey=key;$('briefFrost').textContent='Loading…';historyLoadStarted=frostLoadStarted=null;++generation;++frostGeneration;historyExpanded=null;rows=[];setHistoryClock(defaultHistoryZone());clearPlaceForecast()}$('location').textContent=config.name;$('location').parentElement.title=config.name;$('locationIcao').hidden=config.kind!=='airport';$('locationIcao').textContent=config.kind==='airport'?config.station:'';$('obsSource').textContent=config.station+' · Iowa Environmental Mesonet · METAR / SPECI';if(changed||currentPage!=='settings')for(let [a,b] of [['lname','name'],['lat','lat'],['lon','lon'],['station','station']])$(a).value=config[b];$('official').href='https://www.weather.gov/wrh/timeseries?site='+config.station;$('deiceOfficialMetar').href=$('taf').href='https://aviationweather.gov/data/metar/?id='+config.station;weather();current();extras();deferredPagesReady=true;loadVisibleWeather(true);syncRadar();if(!$('comparePanel').hidden)compareLoad()};window.addEventListener('resize',draw);window.addEventListener('frocastthemechange',draw);function scheduleRefresh(){
+function refresh(){lastRefreshStarted=Date.now();scheduleRefresh();const key=[config.station,config.lat,config.lon].join('|');const changed=key!==historyLocationKey;if(changed){historyLocationKey=key;$('briefFrost').textContent='Loading…';historyLoadStarted=frostLoadStarted=null;++generation;++frostGeneration;historyExpanded=null;rows=[];setHistoryClock(defaultHistoryZone());clearPlaceForecast()}$('location').textContent=config.name;$('location').parentElement.title=config.name;$('locationIcao').hidden=config.kind!=='airport';$('locationIcao').textContent=config.kind==='airport'?config.station:'';$('obsSource').textContent=config.station+' · Iowa Environmental Mesonet · METAR / SPECI';if(changed||currentPage!=='settings')for(let [a,b] of [['lname','name'],['lat','lat'],['lon','lon'],['station','station']])$(a).value=config[b];$('official').href='https://www.weather.gov/wrh/timeseries?site='+config.station;$('deiceOfficialMetar').href=$('taf').href='https://aviationweather.gov/data/metar/?id='+config.station;weather();current();extras();deferredPagesReady=true;loadVisibleWeather(true);syncRadar();if(!$('comparePanel').hidden)compareLoad()};window.addEventListener('resize',draw);window.addEventListener('frocastthemechange',draw);function scheduleRefresh(){
   clearTimeout(refreshTimer);
   if(!document.hidden)refreshTimer=setTimeout(refreshIfDue,Math.max(0,REFRESH_INTERVAL-(Date.now()-lastRefreshStarted)));
 }
@@ -556,7 +537,7 @@ function refreshIfDue(){
   if(!document.hidden&&Date.now()-lastRefreshStarted>=REFRESH_INTERVAL)refresh();
   else scheduleRefresh();
 }
-document.addEventListener('visibilitychange',()=>{refreshIfDue();if(currentPage==='deice-mode'&&!document.hidden)airportTaf.update(config.station)});
+document.addEventListener('visibilitychange',refreshIfDue);
 window.addEventListener('pageshow',refreshIfDue);
 window.addEventListener('online',()=>{if(!document.hidden)refresh()});if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 function clearPlaceForecast(){
