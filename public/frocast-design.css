@@ -35,9 +35,9 @@ main>header .station-chip[aria-current="page"]{background:var(--tint);color:var(
  main>header{grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;grid-template-areas:"brand location refresh";gap:4px}
  main>header .station-chip{margin-left:0;justify-self:end}
 }
-@media(max-width:365px){
- main>header{grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;grid-template-areas:"brand brand brand" ". location refresh"}
- main>header .station-chip{max-width:min(100%,27ch)}
+@media(max-width:475px){
+ main>header{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand refresh" "location location"}
+ main>header .station-chip{justify-self:start;max-width:100%}
 }
 
 /* A dedicated nameplate, independent of the preview's body font. */
