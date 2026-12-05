@@ -71,7 +71,7 @@ console.log('Appearance: default light, saved Night mode, system behavior, block
 const css=await readFile(new URL('../public/editorial.css',import.meta.url),'utf8');
 const compare=await readFile(new URL('../public/compare.js',import.meta.url),'utf8');
 const cache=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-for(const asset of ['theme.js?v=local-sun1','sun-moon.js?v=sky-layout1','home.js?v=local-sun1','editorial.js?v=day-art1','editorial.css?v=install1','compare.js?v=disclosure1']){
+for(const asset of ['theme.js?v=local-sun1','sun-moon.js?v=sky-layout1','home.js?v=local-sun1','editorial.js?v=day-art1','editorial.css?v=location2','compare.js?v=disclosure1']){
   assert.ok(html.includes(asset)&&cache.includes(asset),asset+' is versioned everywhere');
 }
 const night=css.match(/:root\[data-theme=dark\]\{([^}]+)\}/)[1];
@@ -111,3 +111,7 @@ const art=await readFile(new URL('../public/editorial.js',import.meta.url),'utf8
 assert.match(art,/<circle cx="139" cy="114" r="57" fill="var\(--tint\)"/);
 assert.doesNotMatch(art,/sun-cloud|M48 158q69/);
 console.log('Daylight contrast, restored daytime art and night-only glow passed.');
+
+assert.match(css,/@media\(hover:hover\) and \(pointer:fine\)\{#hourlySection \.compare-disclosure:hover/);
+assert.match(html,/id="locationSettingsLabel"[^>]*>.*Settings<\/span>/);
+assert.match(html,/id="frostHeading">Frost Outlook <span[^>]*>Experimental<\/span>/);

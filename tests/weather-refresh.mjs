@@ -28,16 +28,16 @@ assert.equal(chooseObservation(null,null,now,'KSDF').status,'unavailable');
 
 const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
 const scheduler=html.slice(html.indexOf('function scheduleRefresh'),html.indexOf("if(location.protocol==='https:'&&'serviceWorker'"));
-let t=0, pending=null, calls=0;
+let t=0, pending=null, calls=0, locationChecks=0;
 const doc={hidden:false,addEventListener(_,f){this.visible=f}};
 const win={addEventListener(k,f){this[k]=f}};
-const boot=new Function('document','window','setTimeout','clearTimeout','Date','onRefresh',`
+const boot=new Function('document','window','setTimeout','clearTimeout','Date','onRefresh','deviceLocation',`
  const REFRESH_INTERVAL=1800000;
  let lastRefreshStarted=0,refreshTimer;
  function refresh(){lastRefreshStarted=Date.now();onRefresh();scheduleRefresh()}
  ${scheduler}
  return {refresh,refreshIfDue};`);
-const api=boot(doc,win,(f,delay)=>{pending={f,delay};return 1},()=>{pending=null},{now:()=>t},()=>calls++);
+const api=boot(doc,win,(f,delay)=>{pending={f,delay};return 1},()=>{pending=null},{now:()=>t},()=>calls++,{resume:()=>locationChecks++});
 api.refresh();
 assert.equal(pending.delay,1800000);
 t=1800000;doc.hidden=true;pending.f();
@@ -46,7 +46,7 @@ assert.equal(pending,null);
 t+=120000;doc.hidden=false;doc.visible();
 assert.equal(calls,2);
 assert.equal(pending.delay,1800000);
-win.pageshow();assert.equal(calls,2);
+win.pageshow();assert.equal(calls,2);assert.equal(locationChecks,3);
 t+=300000;api.refresh();assert.equal(pending.delay,1800000);
 win.online();assert.equal(calls,4);
 console.log('Observation freshness: newer feed, source isolation, rollover protection and foreground refresh passed.');

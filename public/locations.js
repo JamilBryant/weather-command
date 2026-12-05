@@ -105,16 +105,17 @@
       timeZone:clean(p.timeZone)});
   }
   function mountDevice({geo,permissions,get,store,apply,restore,status,update,now=Date.now,isVisible=()=>true}){
-    let serial=0,busy=false,lastAutomatic=-Infinity,enabled=false;
-    try{enabled=store.getItem(deviceKey)==='1'}catch{}
+    let serial=0,busy=false,lastAutomatic=-Infinity,preference=null,checking=false;
+    const supported=typeof geo?.getCurrentPosition==='function';
+    try{preference=store.getItem(deviceKey)??null}catch{}
     function publish(next){
-      enabled=next;
-      try{store.setItem(deviceKey,next?'1':'0')}catch{}
-      update({enabled,busy,supported:typeof geo?.getCurrentPosition==='function'});
+      preference=next;
+      try{store.setItem(deviceKey,next)}catch{}
+      sync();
     }
-    function sync(){update({enabled,busy,supported:typeof geo?.getCurrentPosition==='function'})}
+    function sync(){update({enabled:preference==='1',busy,supported})}
     function cancel({reset=false,message=''}={}){
-      serial++;busy=false;publish(false);
+      serial++;busy=false;publish('0');
       if(reset)restore();
       status(message);
     }
@@ -133,38 +134,51 @@
       if(id!==serial)return;
       busy=true;sync();status('Finding your location…');
       try{
-        const pos=await new Promise((done,fail)=>geo.getCurrentPosition(done,fail,{enableHighAccuracy:false,timeout:9000,maximumAge:120000}));
+        const readPosition=enableHighAccuracy=>new Promise((done,fail)=>geo.getCurrentPosition(done,fail,{enableHighAccuracy,timeout:enableHighAccuracy?12000:6000,maximumAge:60000}));
+        let pos;
+        try{pos=await readPosition(true)}catch(error){
+          if(id!==serial)return;
+          if(error?.code!==2&&error?.code!==3)throw error;
+          pos=await readPosition(false);
+        }
         if(id!==serial)return;
+        // Keep permission separate from weather API availability.
+        publish('1');
         status('Finding the local forecast and a nearby airport…');
         const place=await resolveDevice(pos.coords,get);
         if(id!==serial)return;
-        busy=false;publish(true);lastAutomatic=now();
+        busy=false;sync();lastAutomatic=now();
         status('Using device location · Airport reports from '+place.station+'.');
         apply(place,{manual});
       }catch(e){
         if(id!==serial)return;
         busy=false;
-        if(e?.code===1){cancel({reset:true,message:errorText[1]});return;}
+        if(e?.code===1){restore();sync();status(errorText[1]);return;}
         sync();status(errorText[e?.code]||errorText[e?.message]||'Location lookup is unavailable. Your active location was not changed.');
       }
     }
     async function resume(){
-      if(!enabled||busy||!isVisible()||now()-lastAutomatic<deviceRecheckMs)return;
-      lastAutomatic=now();
+      if(!supported||preference==='0'||busy||checking||!isVisible()||now()-lastAutomatic<deviceRecheckMs)return;
       const id=++serial;
       let permission;
+      checking=true;
       try{permission=await permissions?.query?.({name:'geolocation'})}catch{}
-      if(id!==serial||!enabled||!isVisible())return;
-      // Never trigger a prompt automatically, even after a previous browser grant expired.
+      finally{checking=false}
+      if(id!==serial||preference==='0'||!isVisible())return;
+      if(permission?.state==='denied'){restore();status(errorText[1]);return;}
       if(permission?.state!=='granted'){
-        if(permission?.state==='denied')cancel({reset:true,message:errorText[1]});
-        else status('Tap Use My Location to grant or renew browser permission.');
-        return;
+        if(permission?.state!=='prompt'||preference!==null){
+          status('Tap Use My Location to grant or renew browser permission.');
+          return;
+        }
+        // Ask once for a new visitor. A dismiss/deny never triggers repeated prompts.
+        publish('asked');
       }
+      lastAutomatic=now();
       await locate(false,id);
     }
     sync();
-    return {start:()=>locate(true,++serial), resume, stop:()=>cancel({reset:true,message:'Device location is off.'}), cancel};
+    return {start:()=>{if(preference===null)publish('asked');return locate(true,++serial)}, resume, stop:()=>cancel({reset:true,message:'Device location is off.'}), cancel};
   }
   function mount({get,active,setActive,store,on,element,make}){
     const output=element('placeResults'), status=element('placeSearchStatus'), input=element('placeQuery');
