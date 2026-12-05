@@ -9,7 +9,7 @@ const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8'
 const manifest=JSON.parse(await readFile(new URL('../public/manifest.json',import.meta.url),'utf8'));
 assert.equal(manifest.name,'The Frocast');
 assert.equal(manifest.short_name,'The Frocast');
-assert.equal(manifest.start_url,'./');
+assert.equal(manifest.start_url,'/');
 assert.match(html,/id="appearanceMode"/);
 assert.ok(html.indexOf('<script src="theme.js?v=local-sun1">') < html.indexOf('href="dashboard.css"'));
 function setup(saved,system=true,blocked=false,start=Date.parse('2026-12-04T20:20:00Z'),initialPlace=null){
@@ -71,7 +71,7 @@ console.log('Appearance: default light, saved Night mode, system behavior, block
 const css=await readFile(new URL('../public/editorial.css',import.meta.url),'utf8');
 const compare=await readFile(new URL('../public/compare.js',import.meta.url),'utf8');
 const cache=await readFile(new URL('../public/sw.js',import.meta.url),'utf8');
-for(const asset of ['theme.js?v=local-sun1','sun-moon.js?v=sky-layout1','home.js?v=local-sun1','editorial.js?v=day-art1','editorial.css?v=blue-hour1','compare.js?v=disclosure1']){
+for(const asset of ['theme.js?v=local-sun1','sun-moon.js?v=sky-layout1','home.js?v=local-sun1','editorial.js?v=day-art1','editorial.css?v=install1','compare.js?v=disclosure1']){
   assert.ok(html.includes(asset)&&cache.includes(asset),asset+' is versioned everywhere');
 }
 const night=css.match(/:root\[data-theme=dark\]\{([^}]+)\}/)[1];

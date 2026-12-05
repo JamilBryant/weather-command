@@ -1,0 +1,32 @@
+@font-face{font-family:Lexend;src:url('/fonts/lexend-latin.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--paper:#f8f7f4;--ink:#293139;--muted:#505c65;--line:#d1d6da;--panel:#f0f2f3;--tint:#e0e9f2;--accent:#164b8d;--button:#214e82;--on-button:#fff;--focus:#164b8d}
+:root[data-theme=dark]{color-scheme:dark;--paper:#171e32;--ink:#f1edf4;--muted:#c0c6da;--line:#424d6b;--panel:#222b44;--tint:#343e5c;--accent:#c7c9f4;--button:#c7c9f4;--on-button:#222f49;--focus:#c7c9f4}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper);font:400 15px/1.5 Lexend,system-ui,sans-serif}
+header,main{max-width:33rem;margin:auto;padding-inline:clamp(16px,5vw,28px)}
+header{padding-top:10px}header a{border-bottom:1px solid var(--line)}
+a{color:var(--accent)}a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.wordmark,.back{display:flex;align-items:center;gap:9px;min-height:48px;text-decoration:none;width:fit-content}
+.wordmark{width:100%;font-size:19px;font-weight:650;color:var(--ink)}
+.wordmark svg{color:var(--accent);width:30px;height:30px}
+.back{font-size:14px;margin-block:5px 9px}.back svg{width:18px;height:18px}
+.eyebrow{color:var(--muted);text-transform:uppercase;letter-spacing:.13em;font-size:.73rem;font-weight:650;margin:0 0 10px}
+h1{font-size:clamp(1.8rem,8vw,2.65rem);line-height:1.1;letter-spacing:-.045em;margin:0 0 8px}
+.deck{color:var(--muted);margin:0 0 18px}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border:1px solid var(--line);border-radius:28px;margin-bottom:18px}
+.switch a{display:grid;place-content:center;text-decoration:none;border-radius:25px;min-height:48px;text-align:center;padding:5px;font-size:.87rem;font-weight:600;color:var(--muted)}
+.switch a[aria-current=true],.switch a:hover{background:var(--tint);color:var(--ink)}
+section{margin-block:0 16px;scroll-margin-top:16px}
+.install-button{background:var(--button);color:var(--on-button);border:0;border-radius:12px;width:100%;min-height:48px;font:650 1rem Lexend,system-ui,sans-serif;display:flex;justify-content:center;align-items:center;gap:9px;cursor:pointer}
+.install-button svg,.note svg,.glyph svg{width:22px;height:22px;flex:none}
+.hint,.status{margin:8px 0 15px;color:var(--muted);font-size:.85rem}
+.note{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid var(--line);background:var(--panel);border-radius:14px;margin-bottom:17px}
+.note svg{color:var(--accent)}.note img{border-radius:10px}
+.note p,.steps p{font-size:.875rem;line-height:1.45;color:var(--muted);margin:2px 0 0;overflow-wrap:anywhere}
+.steps{list-style:none;counter-reset:stage;margin:0;padding:0 13px;border:1px solid var(--line);background:var(--panel);border-radius:15px}
+.steps li{counter-increment:stage;display:flex;align-items:flex-start;gap:10px;padding:12px 0}
+.steps li+li{border-top:1px solid var(--line)}
+.steps li:before{content:counter(stage);width:29px;height:29px;flex:0 0 29px;border-radius:50%;background:var(--tint);display:grid;place-content:center;font-size:.78rem;font-weight:650}
+.glyph{display:grid;place-content:center;margin-top:6px;width:42px;height:26px;border-radius:7px;background:var(--tint);color:var(--accent)}
+.glyph svg{width:17px;height:17px}
+.outcome{margin-bottom:max(22px,env(safe-area-inset-bottom))}
