@@ -1,9 +1,14 @@
-const CACHE='wc-frocast-deice-layout-55';
+const CACHE='wc-frocast-install-56';
 const ASSETS=[
   "./",
   "./index.html",
   "./icon.svg",
   "./manifest.json",
+  "./install",
+  "./install.css",
+  "./install.js",
+  "./install-icon-192.png",
+  "./install-icon-512.png",
   "./theme.js?v=local-sun1",
   "./icon.svg?v=afro3",
   "./dashboard.css",
@@ -11,7 +16,7 @@ const ASSETS=[
   "./editorial-foundation.css",
   "./material-deice.css?v=airport-frost1",
   "./material-radar.css?v=2",
-  "./editorial.css?v=blue-hour1",
+  "./editorial.css?v=install1",
   "./editorial-inner-type.css?v=1",
   "./radar-screen.css?v=blue-hour1",
   "./history-brief.css?v=full-day1",

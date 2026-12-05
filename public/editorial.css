@@ -201,3 +201,5 @@ main:has(> #home:not([hidden])) > .desk-status{display:none}
 :root[data-theme=light] main .m3-hour-pill:hover:not([aria-pressed=true]){background:var(--surface-high)}
 :root[data-theme=light] .m3-hour-secondary,:root[data-theme=light] #hourModels:not([aria-pressed=true]){color:var(--muted)}
 :root[data-theme=light] #compareLabel{color:var(--ink)}
+
+#settings .frocast-install-link{display:inline-flex;min-height:48px;align-items:center;gap:.65rem;padding:.35rem .85rem;border:1px solid var(--line);border-radius:12px;background:var(--tint);color:var(--ink);font-weight:650;text-decoration:none}#settings .frocast-install-link:hover{text-decoration:underline}#settings .frocast-install-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
