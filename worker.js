@@ -12,7 +12,6 @@ function weatherCacheSeconds(url,geocoding){
  // Keep observations, alerts and gridded forecasts at the existing cadence.
  if(url.hostname==='api.weather.gov'&&url.pathname.startsWith('/points/'))return 900;
  if(url.hostname==='aviationweather.gov'&&url.pathname==='/api/data/stationinfo')return 3600;
- if(url.hostname==='aviationweather.gov'&&url.pathname==='/api/data/taf')return 120;
  if(geocoding)return 300;
  return 60;
 }
@@ -24,7 +23,7 @@ export async function onRequestGet({request}) {
    (u.pathname==='/api/data/metar' && q.get('hours')==='3' &&
      (exactParams(q,['ids','format','hours'])&&/^K[A-Z0-9]{3}$/.test(q.get('ids')||'') ||
       exactParams(q,['bbox','format','hours'])&&localBox(q.get('bbox')))) ||
-   (['/api/data/stationinfo','/api/data/taf'].includes(u.pathname) && exactParams(q,['ids','format'])&&/^K[A-Z0-9]{3}$/.test(q.get('ids')||''))
+   (u.pathname==='/api/data/stationinfo' && exactParams(q,['ids','format'])&&/^K[A-Z0-9]{3}$/.test(q.get('ids')||''))
  );
  const geocoding=u.hostname==='geocoding-api.open-meteo.com'&&u.pathname==='/v1/search'&&
    exactParams(q,['name','language','countryCode','count'])&&q.get('language')==='en'&&q.get('countryCode')==='US'&&q.get('count')==='20'&&
