@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-location-57';
+const CACHE='wc-frocast-alerts-58';
 const ASSETS=[
   "./",
   "./index.html",
@@ -22,6 +22,8 @@ const ASSETS=[
   "./history-brief.css?v=full-day1",
   "./frocast-design.css?v=location2",
   "./sky-design.css?v=1",
+  "./nws-alerts.css?v=1",
+  "./nws-alerts.js?v=1",
   "./airport-brief.js?v=1",
   "./fonts/lexend-latin.woff2",
   "./editorial.js?v=day-art1",
