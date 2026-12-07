@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-alerts-58';
+const CACHE='wc-frocast-brand-59';
 const ASSETS=[
   "./",
   "./index.html",
