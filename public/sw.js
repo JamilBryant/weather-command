@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-brand-59';
+const CACHE='wc-frocast-hour-60';
 const ASSETS=[
   "./",
   "./index.html",
@@ -41,7 +41,7 @@ const ASSETS=[
   "./vendor/astronomy-engine-2.1.19.min.js",
   "./sun-moon.js?v=sky-layout1",
   "./home.js?v=local-sun1",
-  "./airport-frost.js?v=airport1",
+  "./airport-frost.js?v=local-hour2",
   "./frost-hourly.js?v=1",
   "./fonts/lato-bold-latin.woff2",
   "./fonts/lato-regular-latin.woff2",

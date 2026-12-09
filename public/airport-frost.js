@@ -7,12 +7,13 @@
   const num=(x,a,b)=>typeof x==='number'&&Number.isFinite(x)&&x>=a&&x<=b?x:null;
   const fmtCode=x=>[0,1,2,3,45,48,51,53,55,56,57,61,63,65,66,67,71,73,75,77,80,81,82,85,86,95,96,99].includes(x)?x:null;
   const freezing=x=>[56,57,66,67].includes(x);
-  const ceilHour=t=>Math.ceil(t/H)*H;
+  const floorHour=(t,phase)=>Math.floor((t-phase)/H)*H+phase;
+  const ceilHour=(t,phase)=>-Math.floor((phase-t)/H)*H+phase;
   function forecastUrl(lat,lon) {
     if(num(lat,-90,90)===null||num(lon,-180,180)===null)throw Error('Invalid forecast coordinates');
     return URL+'?'+new URLSearchParams({latitude:lat,longitude:lon,
       hourly:'temperature_2m,dew_point_2m,cloud_cover,wind_speed_10m,precipitation,weather_code',
-      daily:'sunrise,sunset',timezone:'auto',timeformat:'unixtime',forecast_days:5,temperature_unit:'celsius',wind_speed_unit:'ms'});
+      daily:'sunrise,sunset',timezone:'auto',timeformat:'unixtime',past_days:1,forecast_days:5,temperature_unit:'celsius',wind_speed_unit:'ms'});
   }
   function weather(t,code,precip,endCode){
     if(code===48||(code===45&&t!==null&&t<=0)||freezing(endCode))return 'icing';
@@ -47,7 +48,9 @@
     return null;
   }
   function evaluateNight(rows,{start,end},now){
-    const nightFirst=ceilHour(start),first=Math.max(ceilHour(now),nightFirst);
+    // Anchor to the actual forecast hour grid, including airports with fractional UTC offsets.
+    const phase=rows[0]?.ts%H||0;
+    const nightFirst=ceilHour(start,phase),first=Math.max(floorHour(now,phase),nightFirst);
     const expected=Math.max(0,Math.ceil((end-first)/H));
     const source=new Map(rows.map(r=>[r.ts,r]));
     const hours=Array.from({length:expected},(_,i)=>source.get(first+i*H)||{
@@ -84,7 +87,10 @@
       throw Error('Hourly forecast missing');
     const zone=typeof data.timezone==='string'?data.timezone:'UTC';
     try{new Intl.DateTimeFormat('en-US',{timeZone:zone});}catch{throw Error('Invalid forecast timezone');}
-    const rows=rawRows(data.hourly,ceilHour(now),72);
+    const firstSample=data.hourly.time.find(Number.isFinite);
+    if(firstSample===undefined)throw Error('Hourly forecast timestamps missing');
+    const phase=(firstSample*1000)%H;
+    const rows=rawRows(data.hourly,floorHour(now,phase),72);
     const window=nightWindow(data.daily,now);
     const night=window?evaluateNight(rows,window,now):null;
     return {rows,night,zone,engine:ENGINE};

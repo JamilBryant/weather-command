@@ -140,11 +140,11 @@
   </div>
   <p id="frostIcingNote" class="frost-icing-note" hidden></p>
   <div id="frostPills" class="frost-pills" hidden aria-labelledby="frostHourlyHeading">
-    <div class="frost-pills-head"><div><h4 id="frostHourlyHeading">Hourly frost</h4><p class="muted">Local time · Select an hour for details</p></div>
+    <div class="frost-pills-head"><div><h4 id="frostHourlyHeading">Hourly frost</h4><p class="muted">Airport local time · Select an hour for details</p></div>
       <div class="controls" aria-label="Scroll the hourly frost outlook"><button type="button" id="frostEarlier">Earlier</button><button type="button" id="frostLater">Later</button></div></div>
     <ul id="frostHours" aria-label="Hourly modeled frost signals"></ul>
   </div>
-  <div class="controls frost-periods" aria-label="Forecast window"><button type="button" data-frost="night" aria-pressed="true" class="active">Overnight</button><button type="button" data-frost="24" aria-pressed="false">24 hours</button><button type="button" data-frost="72" aria-pressed="false">72 hours</button></div>
+  <div class="controls frost-periods" aria-label="Forecast window"><button type="button" data-frost="24" aria-pressed="true" class="active">24 hours</button><button type="button" data-frost="night" aria-pressed="false">Overnight</button><button type="button" data-frost="72" aria-pressed="false">72 hours</button></div>
   <p class="planning-label"><strong>Planning only.</strong> This model is still being evaluated. “None” means no modeled frost signal. This outlook cannot confirm aircraft surface conditions. Follow approved inspection and deicing procedures.</p>
   <details id="frostDetails" class="frost-detail"><summary>Hour details and forecast drivers</summary>
     <p id="frostStamp" class="muted"></p>
@@ -554,8 +554,8 @@ function clearPlaceForecast(){
   clearHourModels();
   window.WCDaily.clear($('daily'));
 }
-</script><script src="compare.js?v=disclosure1"></script><script src="vendor/astronomy-engine-2.1.19.min.js"></script><script src="sun-moon.js?v=sky-layout1"></script><script src="home.js?v=local-sun1"></script><script src="airport-frost.js?v=airport1"></script><script src="frost-hourly.js?v=1"></script><script>
-let frostGeneration=0,frostData=null,frostRange='night',frostNights=[];
+</script><script src="compare.js?v=disclosure1"></script><script src="vendor/astronomy-engine-2.1.19.min.js"></script><script src="sun-moon.js?v=sky-layout1"></script><script src="home.js?v=local-sun1"></script><script src="airport-frost.js?v=local-hour2"></script><script src="frost-hourly.js?v=1"></script><script>
+let frostGeneration=0,frostData=null,frostRange='24',frostNights=[],frostHourTimer;
 function frostTime(ts,zone=frostData?.zone||'UTC'){
   return new Intl.DateTimeFormat('en-US',{timeZone:zone,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'}).format(ts);
 }
@@ -580,10 +580,12 @@ function frostPillRender(list,slider){
   const strip=$('frostHours');
   const fmtHour=new Intl.DateTimeFormat('en-US',{timeZone:frostData.zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const fmtDay=new Intl.DateTimeFormat('en-US',{timeZone:frostData.zone,weekday:'short'});
+  const now=Date.now();
   strip.innerHTML=list.map((r,i)=>{
     const mark=window.WCFrostHourly.classify(r,frostNights);
-    const label=frostTime(r.ts)+' · '+mark.reason;
-    return '<li><button class="frost-pill" type="button" aria-pressed="false" data-hour="'+i+'" data-signal="'+mark.label+'" aria-label="'+esc(label)+'"><small>'+esc(fmtDay.format(r.ts))+'</small><time datetime="'+new Date(r.ts).toISOString()+'">'+esc(fmtHour.format(r.ts))+'</time><strong>'+mark.label+'</strong><span>'+fmt(f(r.t),'°F')+'</span></button></li>';
+    const current=r.ts<=now&&now<r.ts+3_600_000;
+    const label=(current?'Now · ':'')+frostTime(r.ts)+' · '+mark.reason;
+    return '<li><button class="frost-pill" type="button" aria-pressed="false" data-hour="'+i+'" data-signal="'+mark.label+'" aria-label="'+esc(label)+'"><small>'+(current?'Now':esc(fmtDay.format(r.ts)))+'</small><time datetime="'+new Date(r.ts).toISOString()+'">'+esc(fmtHour.format(r.ts))+'</time><strong>'+mark.label+'</strong><span>'+fmt(f(r.t),'°F')+'</span></button></li>';
   }).join('');
   strip.scrollLeft=0;
   const select=i=>{
@@ -646,7 +648,16 @@ function frostRender(){
     frostSelect(list,0);
   }
 }
+function rollFrostHours(data,id){
+  if(id!==frostGeneration)return;
+  const now=Date.now();
+  frostData=window.WCAirportFrost.project(data,now);
+  frostRender();
+  // Advance from the already-loaded forecast on the airport's actual hour boundary.
+  frostHourTimer=setTimeout(()=>rollFrostHours(data,id),Math.max(1,frostData.rows[0].ts+3_600_000-now));
+}
 async function frostLoad(){
+  clearTimeout(frostHourTimer);
   frostLoadStarted=Date.now();const id=++frostGeneration, place={...config};frostData=null;frostNights=[];
   $('briefFrost').textContent='Loading…';
   $('frostTimeline').hidden=$('frostPills').hidden=$('frostIcingNote').hidden=true;
@@ -662,10 +673,10 @@ async function frostLoad(){
     const lat=hasStation?place.stationLat:knownSdf?38.17406:place.lat,lon=hasStation?place.stationLon:knownSdf?-85.7365:place.lon;
     const data=await get(core.forecastUrl(lat,lon));
     if(id!==frostGeneration)return;
-    const now=Date.now();frostData=core.project(data,now);frostNights=window.WCFrostHourly.nightRanges(data.daily);
+    const now=Date.now();frostNights=window.WCFrostHourly.nightRanges(data.daily);
+    rollFrostHours(data,id);
     const at=hasStation||knownSdf||place.kind==='airport'?place.station+' area':place.name+' forecast point, not the '+place.station+' station';
     $('frostStamp').textContent='Open-Meteo modeled forecast · '+at+' · Retrieved '+frostTime(now);
-    frostRender();
   }catch(e){
     if(id!==frostGeneration)return;
     $('frostTitle').textContent='Outlook unavailable';
