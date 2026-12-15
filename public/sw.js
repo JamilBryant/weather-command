@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-hour-60';
+const CACHE='wc-frocast-snow-61';
 const ASSETS=[
   "./",
   "./index.html",
@@ -43,6 +43,8 @@ const ASSETS=[
   "./home.js?v=local-sun1",
   "./airport-frost.js?v=local-hour2",
   "./frost-hourly.js?v=1",
+  "./snow-outlook.js?v=1",
+  "./snow-outlook.css?v=1",
   "./fonts/lato-bold-latin.woff2",
   "./fonts/lato-regular-latin.woff2",
   "./fonts/markazi-text-latin.woff2",
