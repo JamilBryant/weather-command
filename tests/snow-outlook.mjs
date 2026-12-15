@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import '../public/airport-frost.js';
+import '../public/snow-outlook.js';
+const {withSnowfall,project,amount}=globalThis.WCSnowOutlook;
+const h=3600000, first=Date.parse('2026-12-15T07:00:00Z');
+const ts=Array.from({length:25},(_,i)=>(first+i*h)/1000);
+function sample(values={},unit='cm'){
+  return { hourly:{time:ts,snowfall:ts.map((_,i)=>Object.hasOwn(values,i)?values[i]:0)},hourly_units:{snowfall:unit} };
+}
+const plain=WCAirportFrost.forecastUrl(38.17406,-85.7365);
+const extended=new URL(withSnowfall(plain));
+assert.equal(extended.searchParams.get('hourly'),new URL(plain).searchParams.get('hourly')+',snowfall');
+assert.equal(extended.searchParams.get('timeformat'),'unixtime');
+assert.equal(project(sample({0:20}),first).state,'dry');
+assert.equal(project(sample({24:2.54}),first).windows[0].end,first+24*h);
+const snow=project(sample({2:.254,3:.508,4:.508,5:.02,7:.254}),first);
+assert.equal(snow.state,'snow');
+assert.deepEqual(snow.windows,[{start:first+h,end:first+5*h},{start:first+6*h,end:first+7*h}]);
+assert.equal(amount(snow.total),'0.6 in');
+assert.equal(amount(snow.hours[4].inches),'Trace');
+assert.equal(project(sample({1:null}),first).state,'partial');
+assert.equal(project(sample({2:-1,3:'0'}),first).count,22);
+assert.equal(project(sample({1:1},'inch'),first).total,1);
+assert.equal(project(sample({},'mm'),first).state,'unavailable');
+assert.equal(project({},first).state,'unavailable');
+assert.equal(project(sample({1:1}),first+h).state,'partial');
+const shift=5.5*h;
+const phased=sample({1:2.54});
+phased.hourly.time=phased.hourly.time.map(t=>t+shift/1000);
+assert.equal(project(phased,first+shift).windows[0].start,first+shift);
+console.log('Snow Outlook: interval alignment, amounts, separate periods and missing data passed.');
