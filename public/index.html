@@ -38,6 +38,7 @@
   <link rel="stylesheet" href="history-brief.css?v=full-day1">
   <link rel="stylesheet" href="frocast-design.css?v=location2">
   <link rel="stylesheet" href="sky-design.css?v=1">
+  <link rel="stylesheet" href="snow-outlook.css?v=1">
   <link rel="stylesheet" href="nws-alerts.css?v=1">
   <script src="editorial.js?v=day-art1" defer></script>
   <script src="radar-screen.js?v=systemradar1" defer></script>
@@ -158,6 +159,20 @@
     <p>The hourly frost screen looks for subfreezing air near its dew point, or a clear, light-wind night near freezing with enough moisture. It is a screening rule, not a calibrated aircraft frost forecast. Airport air temperature is not the aircraft surface temperature.</p>
     <p>A forecast that does not favor radiational cooling does not rule out frost, existing contamination or cold soak. Separate icing cues only describe the model. Use approved weather sources, inspections and procedures.</p>
   </details>
+</section>
+<section id="snowHero" aria-labelledby="snowHeading">
+  <div class="snow-heading"><h3 id="snowHeading">Snow Outlook</h3><small>Next 24 hours</small></div>
+  <p id="snowPlace" class="snow-place">Forecast · Airport local time</p>
+  <p id="snowStatus" class="snow-status" role="status">Loading snowfall forecast…</p>
+  <dl id="snowStats" class="snow-summary" hidden>
+    <div><dt id="snowWindowLabel">Snow window</dt><dd id="snowWindow"></dd><small id="snowMore"></small></div>
+    <div><dt id="snowAmountLabel">Total snowfall</dt><dd id="snowAmount"></dd></div>
+  </dl>
+  <div id="snowHourly" hidden>
+    <h4 id="snowHourlyHeading">Hourly snowfall <span>· Scroll for more</span></h4>
+    <ul id="snowHours" tabindex="0" aria-labelledby="snowHourlyHeading"></ul>
+  </div>
+  <p class="snow-note">Modeled forecast, not accumulation on aircraft or pavement. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
 </section>
 <section class="deice-pilot-entry" aria-labelledby="deicePilotHeading">
   <div><h3 id="deicePilotHeading">Shift Replay <small>Private KSDF pilot</small></h3><p>Compare the saved forecast, airport reports, and surface checks.</p></div>
@@ -554,7 +569,7 @@ function clearPlaceForecast(){
   clearHourModels();
   window.WCDaily.clear($('daily'));
 }
-</script><script src="compare.js?v=disclosure1"></script><script src="vendor/astronomy-engine-2.1.19.min.js"></script><script src="sun-moon.js?v=sky-layout1"></script><script src="home.js?v=local-sun1"></script><script src="airport-frost.js?v=local-hour2"></script><script src="frost-hourly.js?v=1"></script><script>
+</script><script src="compare.js?v=disclosure1"></script><script src="vendor/astronomy-engine-2.1.19.min.js"></script><script src="sun-moon.js?v=sky-layout1"></script><script src="home.js?v=local-sun1"></script><script src="airport-frost.js?v=local-hour2"></script><script src="frost-hourly.js?v=1"></script><script src="snow-outlook.js?v=1"></script><script>
 let frostGeneration=0,frostData=null,frostRange='24',frostNights=[],frostHourTimer;
 function frostTime(ts,zone=frostData?.zone||'UTC'){
   return new Intl.DateTimeFormat('en-US',{timeZone:zone,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'}).format(ts);
@@ -653,8 +668,17 @@ function rollFrostHours(data,id){
   const now=Date.now();
   frostData=window.WCAirportFrost.project(data,now);
   frostRender();
+  try{
+    window.WCSnowOutlook.render($('snowHero'),data,frostData.rows[0].ts,frostData.zone,snowPlaceLabel);
+  }catch(e){resetSnowOutlook('Snow forecast unavailable.');}
   // Advance from the already-loaded forecast on the airport's actual hour boundary.
   frostHourTimer=setTimeout(()=>rollFrostHours(data,id),Math.max(1,frostData.rows[0].ts+3_600_000-now));
+}
+let snowPlaceLabel='Airport';
+function resetSnowOutlook(message){
+  $('snowPlace').textContent='Forecast · '+snowPlaceLabel+' local time';
+  $('snowStatus').textContent=message;
+  $('snowStats').hidden=$('snowHourly').hidden=true;
 }
 async function frostLoad(){
   clearTimeout(frostHourTimer);
@@ -666,12 +690,21 @@ async function frostLoad(){
   $('frostAirLow').textContent=$('frostFreeze').textContent='—';
   $('frostLowLabel').textContent='Modeled airport air low';$('frostFreezeLabel').textContent='First modeled freezing hour';
   $('frostStamp').textContent='Requesting modeled forecast…';
+  snowPlaceLabel=Number.isFinite(place.stationLat)&&Number.isFinite(place.stationLon)||place.station==='KSDF'||place.kind==='airport'?place.station:place.name;
+  resetSnowOutlook('Loading snowfall forecast…');
+  $('snowHours').scrollLeft=0;
   try{
     const core=window.WCAirportFrost;
     const hasStation=Number.isFinite(place.stationLat)&&Number.isFinite(place.stationLon);
     const knownSdf=place.station==='KSDF'&&!hasStation;
     const lat=hasStation?place.stationLat:knownSdf?38.17406:place.lat,lon=hasStation?place.stationLon:knownSdf?-85.7365:place.lon;
-    const data=await get(core.forecastUrl(lat,lon));
+    const baseUrl=core.forecastUrl(lat,lon);
+    let data;
+    try{data=await get(window.WCSnowOutlook.withSnowfall(baseUrl));}
+    catch(error){
+      if(id!==frostGeneration)return;
+      data=await get(baseUrl);
+    }
     if(id!==frostGeneration)return;
     const now=Date.now();frostNights=window.WCFrostHourly.nightRanges(data.daily);
     rollFrostHours(data,id);
@@ -682,6 +715,7 @@ async function frostLoad(){
     $('frostTitle').textContent='Outlook unavailable';
     $('briefFrost').textContent='Outlook unavailable';
     $('frostStamp').textContent='Forecast request failed; use approved weather sources.';
+    resetSnowOutlook('Snow forecast unavailable.');
   }
 }
 if(typeof ResizeObserver==='function')new ResizeObserver(frostPillScroll).observe($('frostHours'));
