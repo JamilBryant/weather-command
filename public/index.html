@@ -61,7 +61,7 @@
 <div class="m3-lead"><div class="nws-hero-column"><section class="hero"><span class="eyebrow">CURRENT CONDITIONS</span><h2 id="heroPlace">Louisville, KY</h2><div class="hero-reading"><span class="hero-sky" id="heroSky" hidden aria-hidden="true"></span><svg id="materialArt" class="material-art" viewBox="0 0 260 245" aria-hidden="true"></svg><div><div class="temp" id="temperature">—</div><div id="condition">Awaiting observation</div><div id="highlow">NWS forecast loading…</div></div></div></section><div id="nwsAlerts" class="nws-alerts" role="region" aria-label="Active National Weather Service alerts" aria-live="polite" hidden></div></div><section class="m3-glance" aria-labelledby="glanceTitle"><span class="eyebrow">THE OUTLOOK</span><h2 id="glanceTitle">Local outlook</h2><p id="outlookText">Loading official forecast…</p><small id="glanceSource"><span aria-hidden="true"></span> National Weather Service</small></section></div>
 <section class="airport-brief" aria-labelledby="airportBriefTitle">
  <div class="brief-heading"><span class="brief-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v18M6 15l6-5 6 5m-8 4 2-2 2 2"/></svg></span><div><h2 id="airportBriefTitle">Airport Brief</h2><p id="briefAirport">KSDF</p></div></div>
- <div class="brief-facts"><div class="brief-fact"><span>Latest METAR</span><strong id="briefMetar">Checking…</strong></div><div class="brief-fact"><span>Frost Outlook · Experimental</span><strong id="briefFrost">Loading…</strong></div></div>
+ <div class="brief-facts"><div class="brief-fact"><span>Latest METAR</span><strong id="briefMetar">Checking…</strong></div><div class="brief-fact"><span>Frost Potential · Experimental</span><strong id="briefFrost">Loading…</strong></div></div>
  <button type="button" id="briefOpen" class="brief-open" onclick="openDeiceBrief()">Open Deice Mode</button>
 </section>
 <section id="hourlySection"><div class="m3-hour-heading"><div><h2>Next 24 Hours</h2><p class="muted">Temperature curve · Chance of precipitation</p></div><div class="hour-scroll-controls" id="hourScrollControls" hidden><button type="button" id="hourPrev" aria-label="Earlier forecast hours" aria-controls="hourly" aria-disabled="true">‹</button><button type="button" id="hourNext" aria-label="Later forecast hours" aria-controls="hourly" aria-disabled="true">›</button></div></div><div class="controls" id="homeTabs"><button class="active" data-m="temp">Temp °F</button><button data-m="pop">Precip. chance %</button><button data-m="wind">Wind mph</button></div><p class="hour-time-note muted" id="hourTimeNote">Local time at selected location · NWS</p>
@@ -118,7 +118,7 @@
 <section><h2>Air quality</h2><div id="airInfo">Loading…</div><small>US AQI · Open-Meteo / CAMS modeled estimate, not a station measurement</small></section></div></div><div id="deice-mode" aria-labelledby="deiceModeTitle" hidden>
   <div class="deice-mode-intro">
     <h2 id="deiceModeTitle" tabindex="-1">Deice Mode</h2>
-    <p class="muted" id="deiceStationName">Airport observations and frost outlook</p>
+    <p class="muted" id="deiceStationName">Airport observations and frost potential</p>
   </div>
   <div class="deice-mode-grid">
 <section class="deice" aria-labelledby="deiceConditionsTitle">
@@ -135,18 +135,18 @@
   <small class="deice-caution">Airport readings do not establish aircraft surface conditions. Follow approved procedures.</small>
 </section>
 <section id="frostHero" aria-labelledby="frostHeading">
-  <div class="frost-heading"><h3 id="frostHeading">Frost Outlook <span class="frost-experimental">Experimental</span></h3><small>Modeled · Overnight planning</small></div>
-  <div class="frost-overnight"><div><h4 id="frostTitle" aria-live="polite">Loading outlook…</h4><p id="frostWindow"></p><p id="frostCoverage" class="muted"></p></div>
+  <div class="frost-heading"><h3 id="frostHeading">Frost Potential <span class="frost-experimental">Experimental</span></h3><small id="frostPlace">Modeled forecast · Location loading…</small></div>
+  <div class="frost-overnight"><div><h4 id="frostTitle" aria-live="polite">Loading frost potential…</h4><p id="frostWindow"></p><p id="frostCoverage" class="muted"></p></div>
     <dl class="frost-key"><div><dt id="frostLowLabel">Modeled airport air low</dt><dd id="frostAirLow">—</dd></div><div><dt id="frostFreezeLabel">First modeled freezing hour</dt><dd id="frostFreeze">—</dd></div></dl>
   </div>
   <p id="frostIcingNote" class="frost-icing-note" hidden></p>
   <div id="frostPills" class="frost-pills" hidden aria-labelledby="frostHourlyHeading">
     <div class="frost-pills-head"><div><h4 id="frostHourlyHeading">Hourly frost</h4><p class="muted">Airport local time · Select an hour for details</p></div>
-      <div class="controls" aria-label="Scroll the hourly frost outlook"><button type="button" id="frostEarlier">Earlier</button><button type="button" id="frostLater">Later</button></div></div>
+      <div class="controls" aria-label="Scroll hourly frost potential"><button type="button" id="frostEarlier">Earlier</button><button type="button" id="frostLater">Later</button></div></div>
     <ul id="frostHours" aria-label="Hourly modeled frost signals"></ul>
   </div>
   <div class="controls frost-periods" aria-label="Forecast window"><button type="button" data-frost="24" aria-pressed="true" class="active">24 hours</button><button type="button" data-frost="night" aria-pressed="false">Overnight</button><button type="button" data-frost="72" aria-pressed="false">72 hours</button></div>
-  <p class="planning-label"><strong>Planning only.</strong> This model is still being evaluated. “None” means no modeled frost signal. This outlook cannot confirm aircraft surface conditions. Follow approved inspection and deicing procedures.</p>
+  <p class="planning-label"><strong>Planning only.</strong> Based on forecast conditions, not a surface observation. “None” means no modeled frost signal, not frost-free. Follow approved aircraft inspection and deicing procedures.</p>
   <details id="frostDetails" class="frost-detail"><summary>Hour details and forecast drivers</summary>
     <p id="frostStamp" class="muted"></p>
     <div id="frostTimeline" hidden><p class="muted frost-chart-key">Airport air temperature · °F · Dashed line: 32°F</p><svg id="frostStrip" viewBox="0 0 620 145" role="img" aria-label="Modeled airport air temperature chart"></svg>
@@ -639,7 +639,7 @@ function frostRender(){
   const n=frostData?.night;
   $('briefFrost').textContent=window.WCAirportBrief.outlook(n);
   const summary=window.WCFrostHourly.summarize(n?.hours??[],frostNights);
-  $('frostTitle').textContent=({frost:'Modeled frost',none:'None',partial:'Partial frost outlook',icing:'Separate icing concern',unavailable:'Overnight window unavailable'})[summary.state];
+  $('frostTitle').textContent=({frost:'Modeled frost',none:'None',partial:'Incomplete frost assessment',icing:'Separate icing concern',unavailable:'Overnight window unavailable'})[summary.state];
   $('frostWindow').textContent=summary.state==='frost'?summary.windows.map(w=>w.start===w.end?frostTime(w.start):frostTime(w.start)+' to '+frostTime(w.end)).join(' · '):
     summary.state==='none'||!n?'':(n.remaining?'Rest of night':'Overnight')+' · '+frostTime(n.hours[0]?.ts??n.start)+' to '+frostTime(n.end);
   $('frostCoverage').textContent=n?summary.complete+' of '+n.expected+' hours assessed for frost.':'';
@@ -685,10 +685,11 @@ async function frostLoad(){
   frostLoadStarted=Date.now();const id=++frostGeneration, place={...config};frostData=null;frostNights=[];
   $('briefFrost').textContent='Loading…';
   $('frostTimeline').hidden=$('frostPills').hidden=$('frostIcingNote').hidden=true;
-  $('frostTitle').textContent='Loading outlook…';
+  $('frostTitle').textContent='Loading frost potential…';
   for(const k of ['frostWindow','frostCoverage','frostIcingNote','frostDrivers','frostSelected'])$(k).textContent='';
   $('frostAirLow').textContent=$('frostFreeze').textContent='—';
   $('frostLowLabel').textContent='Modeled airport air low';$('frostFreezeLabel').textContent='First modeled freezing hour';
+  $('frostPlace').textContent='Modeled forecast · Location loading…';
   $('frostStamp').textContent='Requesting modeled forecast…';
   snowPlaceLabel=Number.isFinite(place.stationLat)&&Number.isFinite(place.stationLon)||place.station==='KSDF'||place.kind==='airport'?place.station:place.name;
   resetSnowOutlook('Loading snowfall forecast…');
@@ -698,6 +699,9 @@ async function frostLoad(){
     const hasStation=Number.isFinite(place.stationLat)&&Number.isFinite(place.stationLon);
     const knownSdf=place.station==='KSDF'&&!hasStation;
     const lat=hasStation?place.stationLat:knownSdf?38.17406:place.lat,lon=hasStation?place.stationLon:knownSdf?-85.7365:place.lon;
+    const airportPoint=hasStation||knownSdf||place.kind==='airport';
+    const at=airportPoint?place.station+' area':place.name+' forecast point, not the '+place.station+' station';
+    $('frostPlace').textContent='Modeled forecast · '+(airportPoint?at:place.name);
     const baseUrl=core.forecastUrl(lat,lon);
     let data;
     try{data=await get(window.WCSnowOutlook.withSnowfall(baseUrl));}
@@ -708,12 +712,12 @@ async function frostLoad(){
     if(id!==frostGeneration)return;
     const now=Date.now();frostNights=window.WCFrostHourly.nightRanges(data.daily);
     rollFrostHours(data,id);
-    const at=hasStation||knownSdf||place.kind==='airport'?place.station+' area':place.name+' forecast point, not the '+place.station+' station';
+
     $('frostStamp').textContent='Open-Meteo modeled forecast · '+at+' · Retrieved '+frostTime(now);
   }catch(e){
     if(id!==frostGeneration)return;
-    $('frostTitle').textContent='Outlook unavailable';
-    $('briefFrost').textContent='Outlook unavailable';
+    $('frostTitle').textContent='Frost forecast unavailable';
+    $('briefFrost').textContent='Frost forecast unavailable';
     $('frostStamp').textContent='Forecast request failed; use approved weather sources.';
     resetSnowOutlook('Snow forecast unavailable.');
   }

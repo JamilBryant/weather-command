@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-compact-dock-65';
+const CACHE='wc-frocast-frost-potential-66';
 const ASSETS=[
   "./",
   "./index.html",

@@ -66,13 +66,24 @@ let clock=before, rollover=null;
 const setTimeout=(handler,delay)=>{rollover={handler,delay};return 1;};
 const clearTimeout=()=>{rollover=null;};
 class Date extends globalThis.Date{static now(){return clock;}}
-let frostLoadStarted, offline=false, result=precip;
-const get=async url=>{if(offline)throw Error('unavailable'); if(new URL(url).searchParams.get('latitude')!=='38.17406')throw Error('airport coordinates not used'); return result;};
+let frostLoadStarted, offline=false, result=precip, expectedLat='38.17406';
+const get=async url=>{if(offline)throw Error('unavailable'); if(new URL(url).searchParams.get('latitude')!==expectedLat)throw Error('airport coordinates not used'); return result;};
 `;
 await new Function('assert','core','before','precip',stub+'\n'+main+';\n'+inline+`
 return (async()=>{
  await frostLoad();
  assert.equal(el('frostTitle').textContent,'Modeled frost');
+ assert.equal(el('frostPlace').textContent,'Modeled forecast · KSDF area');
+ Object.assign(config,{station:'KLOU',stationLat:38.2,stationLon:-85.65});
+ expectedLat='38.2';
+ await frostLoad();
+ assert.equal(el('frostPlace').textContent,'Modeled forecast · KLOU area');
+ delete config.stationLat;delete config.stationLon;
+ expectedLat='38.5';
+ await frostLoad();
+ assert.equal(el('frostPlace').textContent,'Modeled forecast · Nearby city');
+ config.station='KSDF';expectedLat='38.17406';
+ await frostLoad();
  assert.equal(el('frostHour').max,23);
  assert.ok(el('frostHours').innerHTML.includes('>09:00</time>'));
  assert.ok(el('frostHours').innerHTML.includes('<small>Now</small>'));
@@ -100,11 +111,11 @@ return (async()=>{
  assert.equal(el('frostWindow').textContent,'');
  assert.equal((el('frostHours').innerHTML.match(/data-signal="None"/g)??[]).length,14);
  result.hourly.dew_point_2m[5]=null;await frostLoad();
- assert.equal(el('frostTitle').textContent,'Partial frost outlook');
+ assert.equal(el('frostTitle').textContent,'Incomplete frost assessment');
  assert.match(el('frostHours').innerHTML,/data-signal="Missing"/);
  offline=true;await frostLoad();
- assert.equal(el('frostTitle').textContent,'Outlook unavailable');
- assert.equal(el('briefFrost').textContent,'Outlook unavailable');
+ assert.equal(el('frostTitle').textContent,'Frost forecast unavailable');
+ assert.equal(el('briefFrost').textContent,'Frost forecast unavailable');
  assert.equal(el('frostAirLow').textContent,'—');
  assert(el('frostIcingNote').hidden&&el('frostTimeline').hidden);
 })();

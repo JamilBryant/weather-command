@@ -5,9 +5,9 @@ const overview = html.slice(html.indexOf('<div id="home">'), html.indexOf('<div 
 const deiceMode = html.slice(html.indexOf('<div id="deice-mode"'), html.indexOf('<div id="radar" hidden>'));
 assert.match(overview, /CURRENT CONDITIONS[\s\S]+id="hourlySection"[\s\S]+id="dailySection"/);
 assert.doesNotMatch(overview, /Airport Conditions|id="frostHero"|id="radarMap"/);
-assert.match(deiceMode, /hidden>[\s\S]*<h2[^>]*>Deice Mode<\/h2>[\s\S]*Airport Conditions[\s\S]*Frost Outlook/);
+assert.match(deiceMode, /hidden>[\s\S]*<h2[^>]*>Deice Mode<\/h2>[\s\S]*Airport Conditions[\s\S]*Frost Potential/);
 assert.match(deiceMode, /Awaiting airport METAR[\s\S]*Follow approved procedures/);
-assert.match(deiceMode, /id="frostHours"[\s\S]*data-frost="24"[\s\S]*data-frost="72"[\s\S]*cannot confirm aircraft surface conditions/);
+assert.match(deiceMode, /id="frostHours"[\s\S]*data-frost="24"[\s\S]*data-frost="72"[\s\S]*not a surface observation/);
 for (const id of ['deiceStamp','details','frostHero','frostTitle','frostStrip','hourlySection','dailySection']) {
   assert.equal(html.split('id="'+id+'"').length-1, 1, id);
 }

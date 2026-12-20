@@ -114,4 +114,4 @@ console.log('Daylight contrast, restored daytime art and night-only glow passed.
 
 assert.match(css,/@media\(hover:hover\) and \(pointer:fine\)\{#hourlySection \.compare-disclosure:hover/);
 assert.match(html,/id="locationSettingsLabel"[^>]*>.*Settings<\/span>/);
-assert.match(html,/id="frostHeading">Frost Outlook <span[^>]*>Experimental<\/span>/);
+assert.match(html,/id="frostHeading">Frost Potential <span[^>]*>Experimental<\/span>/);
