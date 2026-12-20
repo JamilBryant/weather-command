@@ -69,7 +69,6 @@ main>header .station-chip[aria-current="page"]{background:var(--tint);color:var(
   grid-column:2;grid-row:1/5;min-width:0;align-self:stretch;
   border-inline-start:1px solid var(--line);padding-inline-start:14px;
  }
- #radarExpandedDialog #radarMap #radarMetarToggle{min-height:52px;padding:4px 10px}
  #radarExpandedDialog #radarMap .radar-screen-location :is(strong,b){
   font-family:Lexend,system-ui,sans-serif;
  }

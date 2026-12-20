@@ -96,7 +96,7 @@
     let z=7, center, site, visible=false, requestCtl, viewKey='', lastFrame='', loadId=0, retryId, resizeId, refreshId, playId;
     let frames=[], index=-1, future=[], futureIndex=0, futureUnavailable=false, cacheAt=0, playing=false, tileGeneration=0, baseNotice='', radarNotice='', wanted='';
     const tiles=new Map(), pointers=new Map(), frameImages=new Map();
-    let gesture,tap,tapReady=false, motionFrame=0, shownRadar=null;
+    let gesture,tap,tapReady=false, motionFrame=0, shownRadar=null, shownTiles=null, deferredDraw=false;
     const viewport = () => {
       const w=view.clientWidth,h=view.clientHeight;
       return {w,h,z,left:Math.floor(center.x-w/2),top:Math.floor(center.y-h/2)};
@@ -154,7 +154,7 @@
     }
     function scheduleFrame() {
       clearTimeout(playId);
-      if(playing&&visible) playId=setTimeout(()=>select((frameIndex()+1)%sequence().length),frameIndex()===sequence().length-1?1450:STEP);
+      if(playing&&visible&&!pointers.size) playId=setTimeout(()=>{if(!pointers.size)select((frameIndex()+1)%sequence().length);},frameIndex()===sequence().length-1?1450:STEP);
     }
     function renderFrame(v=viewport()) {
       if(!visible||!v.w||!v.h) return;
@@ -241,7 +241,7 @@
       clearTimeout(retryId);
       const caption='Forecast valid '+textTime(frame.t)+' · HRRR run '+textTime(frame.run);
       const tiles=futureTiles(frame,v);
-      layer.replaceChildren();lastFrame='';range.setAttribute('aria-valuetext',caption);
+      range.setAttribute('aria-valuetext',caption);
       renderTileLayer(tiles,key,id,caption,v,frame.t);
     }
     async function refreshFuture(){
@@ -264,7 +264,7 @@
       }catch{
         if(!visible||product!=='futurecast'||requestCtl!==ctl)return;
         future=[];futureIndex=0;futureUnavailable=true;setPlay(false);updateTimeline();
-        clearTimeout(retryId);++loadId;wanted='';lastFrame='';layer.replaceChildren();
+        clearTimeout(retryId);++loadId;wanted='';lastFrame='';layer.replaceChildren();shownTiles=null;showFrameTime();
         radarNotice='A current Futurecast run is unavailable. Switch to Radar for observations.';writeStatus();
       }finally{clearTimeout(timeout);}
     }
@@ -296,10 +296,24 @@
     }
     function renderForecastTiles(v,now,key,id){
       const spec=products[product];
-      renderTileLayer(forecastTiles(product,v,now),key,id,spec.badge+' · valid '+textTime(forecastHour(now)));
+      renderTileLayer(forecastTiles(product,v,now),key,id,spec.badge+' · valid '+textTime(forecastHour(now)),v);
     }
-    function renderTileLayer(tiles,key,id,caption,futureView,validTime){
-      const spec=products[product];
+    // Keep an already-rendered tiled image through pans and frame changes. Its
+    // coordinates still describe the old viewport, so translate and clip it
+    // rather than stretching stale weather or presenting it as the new frame.
+    function positionShownTiles(v){
+      if(!shownTiles)return false;
+      const {box,el}=shownTiles;
+      if(!overlaps(box,v)){
+        layer.replaceChildren();shownTiles=null;showFrameTime();return false;
+      }
+      const [x,y]=offset(box,v);
+      el.style.transform='translate3d('+x+'px,'+y+'px,0)';
+      return true;
+    }
+    function renderTileLayer(tiles,key,id,caption,v,validTime){
+      const spec=products[product], futureView=product==='futurecast'?v:null;
+      const retained=positionShownTiles(v);
       let good=0, pending=tiles.length, closed=false, readable=0, echoes=false, ctx=null;
       if(futureView)ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
       function inspect(img,t){
@@ -315,15 +329,23 @@
           for(let p=3;p<rgba.length;p+=4)if(rgba[p]>0){echoes=true;break;}
         }catch{/* Unreadable imagery is never treated as a clear map. */}
       }
-      const readyLayer=document.createDocumentFragment();
-      const failed=()=>{if(id!==loadId||!visible)return;clearTimeout(retryId);++loadId;layer.replaceChildren();lastFrame='';wanted='';
-        showFrameTime();radarNotice=spec.label+' imagery unavailable here. Check the source below.';writeStatus();setPlay(false);};
+      const readyLayer=document.createElement('div');
+      Object.assign(readyLayer.style,{position:'absolute',left:'0',top:'0',width:v.w+'px',height:v.h+'px',overflow:'hidden'});
+      const failed=()=>{
+        if(id!==loadId||!visible)return;
+        clearTimeout(retryId);++loadId;lastFrame='';wanted='';
+        if(!retained){layer.replaceChildren();shownTiles=null;showFrameTime();}
+        radarNotice=retained
+          ? spec.label+' imagery unavailable for the selected frame. Previous imagery shown.'
+          : spec.label+' imagery unavailable here. Check the source below.';
+        writeStatus();setPlay(false);
+      };
       function finish(){
         if(id!==loadId||!visible||closed)return;
         closed=true;
         clearTimeout(retryId);
         if(!good){failed();return;}
-        layer.replaceChildren(readyLayer);lastFrame=key;
+        layer.replaceChildren(readyLayer);shownTiles={box:v,el:readyLayer};lastFrame=key;
         radarNotice=forecastCoverage()+caption;
         function forecastCoverage(){
           if(futureView)return futureCoverage(tiles.length,good,readable,echoes)+' · ';
@@ -333,7 +355,7 @@
         if(product==='futurecast'){showFrameTime(validTime);range.setAttribute('aria-valuetext',caption);scheduleFrame();}
         writeStatus();
       }
-      radarNotice=product==='futurecast'?'Loading '+caption.toLowerCase()+'…':'Loading '+spec.label.toLowerCase()+' imagery…';writeStatus();
+      radarNotice=(retained?'Previous imagery shown · ':'')+(futureView?'Loading '+caption.toLowerCase()+'…':'Loading '+spec.label.toLowerCase()+' imagery…');writeStatus();
       if(!pending){failed();return;}
       retryId=setTimeout(finish,12000);
       const settle=()=>{if(--pending===0)finish();};
@@ -425,7 +447,7 @@
       if(manual)manualProduct=true;
       if(key===product||(!manual&&manualProduct))return;
       if(product==='wind')windFlow?.hide();
-      product=key;shownRadar=null;picker.value=key;setPlay(false);requestCtl?.abort();clearTimeout(retryId);++loadId;
+      product=key;shownRadar=null;shownTiles=null;picker.value=key;setPlay(false);requestCtl?.abort();clearTimeout(retryId);++loadId;
       layer.replaceChildren();lastFrame='';wanted='';
       updateProduct();draw();
       if(product==='radar'&&(Date.now()-cacheAt>240000||!frames.length))refresh();
@@ -438,8 +460,10 @@
       center.x=clamp(center.x,view.clientWidth/2,size-view.clientWidth/2);
       center.y=clamp(center.y,view.clientHeight/2,size-view.clientHeight/2);
     }
-    function draw() {
+    function draw(force=false) {
       if(!visible||!center) return;
+      if(gesture&&!force){deferredDraw=true;return;}
+      deferredDraw=false;
       boundCenter();
       const v=viewport();
       if(!v.w||!v.h) return;
@@ -448,8 +472,10 @@
       if(k!==viewKey) {
         viewKey=k;baseNotice='';
         if(product!=='radar'){
-          lastFrame='';wanted='';showFrameTime();radarNotice='Loading '+products[product].label.toLowerCase()+'…';
-          layer.replaceChildren();
+          lastFrame='';wanted='';
+          if(!positionShownTiles(v)){
+            showFrameTime();layer.replaceChildren();
+          }
         }
         renderBase(v);writeStatus();
       }
@@ -464,7 +490,7 @@
       if(next===z) return;
       const factor=2 ** (next-z), dx=x-view.clientWidth/2,dy=y-view.clientHeight/2;
       center={x:(center.x+dx)*factor-dx,y:(center.y+dy)*factor-dy};
-      z=next;draw();
+      z=next;draw(true);
     }
     function select(next) {
       const selected=clamp(next,0,Math.max(0,sequence().length-1));
@@ -513,7 +539,7 @@
     }
     function close() {
       visible=false;windFlow?.hide();requestCtl?.abort();clearInterval(refreshId);clearTimeout(retryId);++loadId;
-      pointers.clear();gesture=null;tap=null;tapReady=false;clearGesturePaint();setPlay(false);wanted='';
+      pointers.clear();gesture=null;tap=null;tapReady=false;deferredDraw=false;clearGesturePaint();setPlay(false);wanted='';
     }
     zoomIn.onclick=()=>zoom(1);
     zoomOut.onclick=()=>zoom(-1);
@@ -573,8 +599,8 @@
       }
       center.x-=last.x-start.x;center.y-=last.y-start.y;
       clearGesturePaint();
-      if(dz) zoom(dz,last.x-gesture.left,last.y-gesture.top);
-      else if(last.x!==start.x||last.y!==start.y)draw();
+      if(dz&&clamp(z+dz,4,11)!==z) zoom(dz,last.x-gesture.left,last.y-gesture.top);
+      else if(deferredDraw||last.x!==start.x||last.y!==start.y)draw(true);
     }
     view.addEventListener('pointerdown',e=>{
       if((e.pointerType==='mouse'&&e.button!==0)||pointers.size>=2) return;
@@ -595,7 +621,12 @@
       const wasTap=e.type==='pointerup'&&pointers.size===1&&tap?.id===e.pointerId&&Date.now()-tap.at<550&&
         Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<=9;
       tap=null;
+      if(e.type==='pointerup'){
+        pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+        gesture.last=gesturePoint();
+      }
       finishGesture(e.type==='pointerup');pointers.delete(e.pointerId);beginGesture();
+      if(!pointers.size&&wanted&&lastFrame===wanted)scheduleFrame();
       tapReady=wasTap;
     };
     view.addEventListener('click',event=>{

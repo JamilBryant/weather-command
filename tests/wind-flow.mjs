@@ -22,7 +22,7 @@ assert.equal(parse([row(0,10,t-3600)],[0],t*1000),null);
 assert.equal(parse([row(0,null)],[0],t*1000),null);
 assert.equal(parse([row(0)],[0,1],t*1000),null);
 assert.match(src('index.html'),/<button id="radarMetarToggle" type="button" aria-expanded="false"/);
-assert.match(src('radar-screen.css'),/#radarMap #radarMetarToggle\{\s*width:100%/);
+assert.match(src('radar-screen.css'),/#radarMap #radarMetarToggle\{\s*width:min\(100%,300px\);min-height:44px/);
 assert.match(src('radar.js'),/if\(product==='wind'\)windFlow\?\.update\(v\)/);
 assert.match(src('sw.js'),/wind-flow\.js\?v=1/);
 console.log('Wind projection, vector direction, interpolation, stale/missing inputs and full-card sizing passed.');

@@ -34,9 +34,9 @@
   <link rel="stylesheet" href="editorial.css?v=location2">
   <link rel="stylesheet" href="editorial-inner-type.css?v=1">
   <link rel="stylesheet" href="material-deice.css?v=frost-experimental1">
-  <link rel="stylesheet" href="radar-screen.css?v=blue-hour1">
+  <link rel="stylesheet" href="radar-screen.css?v=metar-compact1">
   <link rel="stylesheet" href="history-brief.css?v=full-day1">
-  <link rel="stylesheet" href="frocast-design.css?v=location2">
+  <link rel="stylesheet" href="frocast-design.css?v=metar-compact1">
   <link rel="stylesheet" href="sky-design.css?v=1">
   <link rel="stylesheet" href="snow-outlook.css?v=1">
   <link rel="stylesheet" href="nws-alerts.css?v=1">
@@ -230,7 +230,7 @@
   </div>
   <details class="radar-page-sources radar-screen-sources"><summary>Map info</summary><div class="radar-page-source-links"><a href="https://www.tropicaltidbits.com/analysis/models/?model=hrrr">HRRR model viewer</a><a href="https://www.pivotalweather.com/model.php">Forecast models</a><a href="https://www.star.nesdis.noaa.gov/GOES/">GOES satellite</a><a href="https://www.spc.noaa.gov/">SPC outlooks</a><a href="https://www.kymesonet.org/">Kentucky Mesonet</a></div></details>
 </dialog>
-<script src="airport-brief.js?v=1"></script><script src="locations.js?v=device2"></script><script src="observations.js?v=metar-temp1"></script><script src="radar-viewport.js?v=1"></script><script src="radar-basemap.js?v=pan2"></script><script src="map-products.js?v=wind1"></script><script src="wind-flow.js?v=1"></script><script src="radar.js?v=pan2"></script><script src="daily.js"></script><script src="nws-alerts.js?v=1"></script><script>
+<script src="airport-brief.js?v=1"></script><script src="locations.js?v=device2"></script><script src="observations.js?v=metar-temp1"></script><script src="radar-viewport.js?v=1"></script><script src="radar-basemap.js?v=pan2"></script><script src="map-products.js?v=wind1"></script><script src="wind-flow.js?v=1"></script><script src="radar.js?v=motion1"></script><script src="daily.js"></script><script src="nws-alerts.js?v=1"></script><script>
 const $=id=>document.getElementById(id), esc=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), val=x=>x==null||x===''||x==='M'||!Number.isFinite(+x)?null:+x, fmt=(x,s='')=>x==null?'—':Math.round(x)+s, f=x=>x==null?null:x*9/5+32;let config={name:'Louisville, KY',lat:38.17406,lon:-85.7365,station:'KSDF'},interval='60',rows=[],generation=0;try{config=window.WCLocations.validSaved(JSON.parse(localStorage.getItem('wc3')||'null'))||config}catch{};const pageHashes={home:'', 'deice-mode':'#deice-mode',radar:'#radar',observations:'#history',settings:'#settings',airport:'#airport'};
 let deferredPagesReady=false,historyLoadStarted=null,frostLoadStarted=null;
 function loadVisibleWeather(force=false){

@@ -61,14 +61,24 @@
 .wr-screen-footer{display:flex;justify-content:flex-end;align-items:center;gap:2px;flex-wrap:wrap}
 
 .radar-screen-location{min-width:0;flex:1 0 100%;max-width:100%}
+/* A slim visual strip with a full-height touch target. */
 #radarMap #radarMetarToggle{
- width:100%;display:grid;grid-template-columns:max-content minmax(0,1fr) auto;
- align-items:center;gap:10px;min-height:53px;text-align:left;box-sizing:border-box;
- padding:6px 8px;background:var(--surface);border:var(--rd-border);border-radius:10px;color:var(--ink)
+ width:min(100%,300px);min-height:44px;display:grid;position:relative;isolation:isolate;
+ grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;
+ padding:6px 10px;text-align:left;box-sizing:border-box;
+ background:none;border:0;border-radius:10px;color:var(--ink)
 }
-#radarMap #radarMetarToggle:hover,#radarMap #radarMetarToggle[aria-expanded="true"]{background:var(--tint);border-color:var(--accent)}
+#radarMap #radarMetarToggle::before{
+ content:"";position:absolute;z-index:-1;inset:4px 0;pointer-events:none;
+ background:var(--surface);border:var(--rd-border);border-radius:9px
+}
+#radarMap #radarMetarToggle:hover::before,#radarMap #radarMetarToggle[aria-expanded="true"]::before{
+ background:var(--tint);border-color:var(--accent)
+}
 #radarMap #radarMetarToggle:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.radar-metar-action{padding:3px 0 3px 6px;color:var(--accent);font-size:11px;font-weight:700;white-space:nowrap}
+#radarMap #radarMetarToggle>span:first-child{min-width:0}
+#radarMap #radarMetarToggle :is(strong,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.radar-metar-action{color:var(--accent);font-size:11px;font-weight:700;white-space:nowrap}
 .radar-metar-action span{display:inline-block}
 #radarMetarToggle[aria-expanded="true"] .radar-metar-action span{transform:rotate(180deg)}
 #radarMetarDetails{padding:6px 4px 2px;color:var(--ink);border-top:var(--rd-border)}
@@ -115,7 +125,6 @@
  padding:4px 7px;max-width:460px;border-radius:12px
 }
 #radarExpandedSlot .wr-screen-footer{display:block}
-#radarMap #radarMetarToggle{min-height:44px;padding:3px 7px;gap:7px}
 #radarMap .radar-screen-location b{font-size:clamp(26px,6vw,34px)}
 #radarMap .radar-screen-location strong{font-size:13px}
 #radarMap .radar-screen-location small{font-size:10px}
@@ -186,7 +195,6 @@
 :root[data-material] #radarExpandedDialog #radarMap .wr-controls .wr-latest{padding:0 8px;color:var(--deep);border-color:var(--line)}
 :root[data-material] #radarExpandedDialog #radarMap .wr-range-label{gap:0;color:var(--muted)}
 :root[data-material] #radarExpandedDialog #radarMap .wr-range{min-height:28px}
-#radarExpandedDialog #radarMap #radarMetarToggle{grid-template-columns:minmax(0,1fr) auto auto}
 #radarExpandedDialog #radarMap #radarMetarDetails{max-height:clamp(108px,25dvh,240px);overflow:auto}
 :root[data-material] #radarExpandedDialog #radarMap .wr-screen-information .wr-status{background:none;color:var(--ink)}
 :root[data-material] #radarExpandedDialog #radarMap .wr-zoom{
@@ -299,10 +307,8 @@
 #radarExpandedDialog #radarMap .wr-reflectivity-key i{
  flex:1;height:6px;background:linear-gradient(90deg,#59b5d3,#258859 23%,#e4cb28 47%,#e4761d 61%,#c82e29 78%,#a6349e)
 }
-#radarExpandedDialog #radarMap .radar-screen-location strong{font:750 15px/1.14 Georgia,serif}
-#radarExpandedDialog #radarMap .radar-screen-location b{color:var(--ink);font:700 24px/1 Georgia,serif}
-#radarExpandedDialog #radarMap #radarMetarToggle{background:var(--surface)}
-#radarExpandedDialog #radarMap #radarMetarToggle:hover{background:var(--tint)}
+#radarExpandedDialog #radarMap .radar-screen-location strong{font:750 13px/1.14 Georgia,serif}
+#radarExpandedDialog #radarMap .radar-screen-location b{color:var(--ink);font:700 20px/1 Georgia,serif}
 @media(max-width:650px){
  #radarExpandedDialog.radar-screen{--rd-edge:0px}
  :root[data-material] #radarExpandedDialog #radarExpandedSlot #radarMap .wr-meta{
