@@ -351,3 +351,37 @@
 /* Translate the composed map once per animation frame during gestures. */
 #radarMap .wr-pan.wr-gesturing{will-change:transform}
 #radarMap .wr-buffered-radar{position:absolute}
+
+/* Phone radar dock: keep the controls, time and attribution on the map. */
+#radarMap .wr-dock-details{display:none}
+@media(max-width:650px){
+ :root[data-material] #radarExpandedDialog #radarExpandedSlot #radarMap .wr-meta[data-dock-details]{
+  padding:3px 10px max(3px,env(safe-area-inset-bottom,0px));border-radius:14px 14px 0 0
+ }
+ :root[data-material] #radarExpandedDialog #radarMap .wr-meta[data-dock-details]>.wr-bar{
+  flex-wrap:nowrap;gap:5px;padding:0
+ }
+ #radarExpandedDialog #radarMap .wr-meta[data-dock-details] .wr-mode{min-height:44px;padding-inline:8px;font-size:12px}
+ #radarExpandedDialog #radarMap .wr-meta[data-dock-details] .wr-frame-time{font-size:12px}
+ #radarExpandedDialog #radarMap .wr-dock-details{
+  display:inline-grid;place-items:center;flex:0 0 auto;min-width:48px;min-height:44px;
+  padding:0 5px;border:0;background:none;color:var(--deep);font-size:11px;font-weight:700
+ }
+ #radarExpandedDialog #radarMap .wr-dock-details[aria-expanded=true]{background:var(--tint)}
+ #radarExpandedDialog #radarMap .wr-dock-details:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+ :root[data-material] #radarExpandedDialog #radarMap .wr-meta[data-dock-details] .wr-controls{padding:0;gap:6px}
+ #radarExpandedDialog #radarMap .wr-meta[data-dock-details] .wr-range-label>span{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)
+ }
+ :root[data-material] #radarExpandedDialog #radarMap .wr-meta[data-dock-details] .wr-latest{min-height:44px}
+ #radarExpandedDialog #radarMap .wr-meta[data-dock-details=closed] :is(.wr-layer-key,.radar-screen-location,.radar-screen-sources){display:none}
+ #radarExpandedDialog #radarMap .wr-meta[data-dock-details=closed] .wr-screen-information{grid-template-columns:minmax(0,1fr) auto}
+ :root[data-material] #radarExpandedSlot #radarMap .wr-meta[data-dock-details=closed] .wr-screen-information .wr-status{
+  margin:0;padding:1px 0;font-size:10px
+ }
+ #radarExpandedDialog #radarMap .wr-meta[data-dock-details=closed] .wr-screen-credit{
+  grid-column:2;grid-row:1;padding:0;text-align:right;font-size:9px
+ }
+ #radarExpandedDialog #radarMap .wr-meta[data-dock-details=open] .wr-layer-key{margin-top:4px}
+ #radarExpandedDialog #radarMap .wr-meta[data-dock-details=open] #radarMetarToggle{width:100%}
+}

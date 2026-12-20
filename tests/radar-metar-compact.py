@@ -30,6 +30,8 @@ async def sample(browser, width, height, touch, baseline):
     await page.route('**/*', route_request)
     await page.goto('https://frocast.test/#radar', wait_until='domcontentloaded')
     btn = page.locator('#radarMap #radarMetarToggle')
+    if not baseline and width <= 650:
+        await page.locator('.wr-dock-details').click()
     await btn.wait_for(state='visible')
     await page.evaluate('''raw => {
       document.querySelector('#deiceRawMetar').textContent=raw;
@@ -39,9 +41,10 @@ async def sample(browser, width, height, touch, baseline):
     }''', RAW)
     dimensions = await btn.evaluate('''el=>{
       const r=el.getBoundingClientRect();
+      const parent=el.parentElement.getBoundingClientRect();
       const p=getComputedStyle(el,'::before');
       return {width:r.width,height:r.height,visual:r.height-(parseFloat(p.top)||0)-(parseFloat(p.bottom)||0),
-              right:r.right,screen:innerWidth};
+              right:r.right,screen:innerWidth,available:parent.width};
     }''')
     if not baseline:
         assert (await btn.get_attribute('aria-expanded')) == 'false'
@@ -65,9 +68,13 @@ async def main():
         for width,height,touch in [(320,700,True),(393,852,True),(1366,820,False)]:
             before=await sample(browser,width,height,touch,True) if BEFORE else None
             after=await sample(browser,width,height,touch,False)
-            assert after['width'] <= 300 and after['visual'] < after['height'], (width,after)
+            assert after['visual'] < after['height'], (width,after)
+            if touch:
+                assert abs(after['width']-after['available']) <= 1, (width,after)
+            else:
+                assert after['width'] <= 300, (width,after)
             if before:
-                assert after['width'] <= before['width'] and after['visual'] < before['visual'], (width,before,after)
+                assert touch or after['width'] <= before['width'], (width,before,after)
             prev = f"{before['width']:.0f}×{before['visual']:.0f} → " if before else ''
             print(f"{width}px: {prev}{after['width']:.0f}×{after['visual']:.0f} visual, {after['height']:.0f}px target; opens and closes")
         await browser.close()

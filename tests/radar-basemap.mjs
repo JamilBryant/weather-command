@@ -23,5 +23,5 @@ assert.match(systemDark,/--rd-land:#4d5668/);
 assert.doesNotMatch(systemDark,/--(?:rd-float|rd-selected|ink|paper|surface|primary):/);
 assert.doesNotMatch(css,/^\s*color-scheme:\s*(light|dark)/m);
 assert.match(css,/#radarMap \.wr-reflectivity-key i\{[^}]*#59b5d3[^}]*#a6349e/);
-for(const path of ['index.html','sw.js'])assert.match(readFileSync(new URL('../public/'+path,import.meta.url),'utf8'),/radar-screen\.css\?v=metar-compact1/);
+for(const path of ['index.html','sw.js'])assert.match(readFileSync(new URL('../public/'+path,import.meta.url),'utf8'),/radar-screen\.css\?v=compact-dock2/);
 console.log('Regional cartography, location labels, collision handling, high zoom fallback, and automatic theme passed.');

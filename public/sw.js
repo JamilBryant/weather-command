@@ -1,4 +1,4 @@
-const CACHE='wc-frocast-motion-metar-63';
+const CACHE='wc-frocast-compact-dock-65';
 const ASSETS=[
   "./",
   "./index.html",
@@ -18,7 +18,7 @@ const ASSETS=[
   "./material-radar.css?v=2",
   "./editorial.css?v=location2",
   "./editorial-inner-type.css?v=1",
-  "./radar-screen.css?v=metar-compact1",
+  "./radar-screen.css?v=compact-dock2",
   "./history-brief.css?v=full-day1",
   "./frocast-design.css?v=metar-compact1",
   "./sky-design.css?v=1",
@@ -27,7 +27,7 @@ const ASSETS=[
   "./airport-brief.js?v=1",
   "./fonts/lexend-latin.woff2",
   "./editorial.js?v=day-art1",
-  "./radar-screen.js?v=systemradar1",
+  "./radar-screen.js?v=compact-dock1",
   "./material-radar-page.js?v=systemradar1",
   "./locations.js?v=device2",
   "./observations.js?v=metar-temp1",

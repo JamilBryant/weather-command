@@ -67,6 +67,27 @@
     info.append(status,creditWrap,moreSources);
     foot.append(locationPanel,info);
     meta.append(foot);
+
+    // Keep the timeline and status visible. Phone users can reveal the
+    // station report, layer legend and source links without leaving the map.
+    key.id='radarDockLegend';
+    locationPanel.id='radarDockLocation';
+    moreSources.id='radarDockSources';
+    const detailsButton=document.createElement('button');
+    detailsButton.type='button';
+    detailsButton.className='wr-dock-details';
+    detailsButton.textContent='Details';
+    detailsButton.setAttribute('aria-controls','radarDockLegend radarDockLocation radarDockSources');
+    const setDockOpen=open=>{
+      meta.dataset.dockDetails=open?'open':'closed';
+      detailsButton.textContent=open?'Close':'Details';
+      detailsButton.setAttribute('aria-expanded',String(open));
+      if(!open){moreSources.open=false;expandMetar(false);}
+    };
+    detailsButton.addEventListener('click',()=>setDockOpen(detailsButton.getAttribute('aria-expanded')!=='true'));
+    dialog.addEventListener('close',()=>setDockOpen(false));
+    bar.append(detailsButton);
+    setDockOpen(false);
   }
   function updateLocation(){
     by('radarPageLocation').textContent=/^[A-Z0-9]{4}(?= · |$)/.test(station?.textContent??'')?station.textContent:location.textContent;
