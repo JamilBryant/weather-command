@@ -21,6 +21,7 @@ async def run():
             slow=False
             failing=False
             requested=[]
+            observed=[]
             async def remote(route):
                 url=route.request.url
                 cors={'Access-Control-Allow-Origin':'*'}
@@ -44,12 +45,42 @@ async def run():
                         await route.fulfill(status=503,body='',headers=cors)
                     else:
                         await route.fulfill(body=PNG,content_type='image/png',headers=cors)
-                elif 'exportImage?' in url or 'tile.openstreetmap.org' in url:
+                elif 'exportImage?' in url:
+                    observed.append(url)
+                    if slow: await asyncio.sleep(.85)
+                    await route.fulfill(body=PNG,content_type='image/png',headers=cors)
+                elif 'tile.openstreetmap.org' in url:
                     await route.fulfill(body=PNG,content_type='image/png',headers=cors)
                 else:
                     await route.fulfill(status=503,body='',headers=cors)
             await page.route('**/*',remote)
             await page.goto('https://frocast.test/#radar',wait_until='domcontentloaded')
+            # The reported lag is observed radar pan/zoom, not Futurecast playback.
+            if os.getenv('EXPECT_BASELINE')!='1':
+                await page.wait_for_function("document.querySelector('.wr-buffered-radar')?.naturalWidth > 0")
+                await page.wait_for_function("document.querySelector('.wr-vector').getAttribute('data-map-zoom')==='7'")
+                previous_image=await page.locator('.wr-buffered-radar').get_attribute('src')
+                before=len(observed)
+                view=page.locator('.wr-view')
+                box=await view.bounding_box()
+                cx=box['x']+box['width']*.4;cy=box['y']+box['height']*.4
+                if mobile:
+                    cdp=await page.context.new_cdp_session(page)
+                    await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':cx,'y':cy,'id':1}]})
+                    await cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':cx+90,'y':cy+30,'id':1}]})
+                    await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+                else:
+                    await page.mouse.move(cx,cy);await page.mouse.down();await page.mouse.move(cx+90,cy+30,steps=8);await page.mouse.up()
+                await page.wait_for_timeout(200)
+                assert len(observed)==before, 'small buffered drag should not reload radar'
+                slow=True
+                await page.locator('.wr-in').click()
+                await page.wait_for_timeout(150)
+                assert await page.locator('.wr-buffered-radar').get_attribute('src')==previous_image
+                assert 'Previous radar imagery shown' in await page.locator('.wr-status').inner_text()
+                await page.wait_for_function("(src)=>document.querySelector('.wr-buffered-radar')?.src!==src",arg=previous_image)
+                await page.locator('.wr-home').click()
+                slow=False
             await page.locator('.wr-product').select_option('futurecast')
             await page.wait_for_function("document.querySelector('.wr-layer img.wr-forecast-tile')?.naturalWidth > 0")
             await page.wait_for_timeout(450)

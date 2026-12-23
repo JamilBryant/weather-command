@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import '../public/radar-viewport.js';
-const {padded,contains,overlaps,offset}=globalThis.WCRadarViewport;
+const {padded,contains,overlaps,offset,project,gestureCenter}=globalThis.WCRadarViewport;
 const v={w:390,h:820,z:7,left:8300,top:12100};
 const first=padded(v);
 assert(contains(first,v));
@@ -12,6 +12,17 @@ assert(overlaps(first,{...v,left:v.left+400}));
 assert(!overlaps(first,{...v,left:v.left+520}));
 assert.deepEqual(offset(first,{...v,left:v.left+100,top:v.top-100}),[-228,-28]);
 assert.equal(padded({...v,left:0,top:0}).left,0);
+// A retained radar image must be projected geographically, not stretched to
+// fit the screen. Verify both magnification and zoom out.
+const zoomed=project(first,{...v,z:8});
+assert.deepEqual(zoomed,{...first,z:8,left:first.left*2,top:first.top*2,w:first.w*2,h:first.h*2});
+assert.deepEqual(project(zoomed,v),first);
+const center={x:9000,y:12000},rect={left:10,top:20,width:400,height:600};
+const start={x:115,y:230},last={x:145,y:280};
+const moved=gestureCenter(center,start,last,rect,2);
+assert.deepEqual(moved,{x:17875,y:23860});
+assert.deepEqual(gestureCenter(center,start,last,rect,1),{x:8970,y:11950});
+
 assert.equal(padded({...v,left:32768-v.w,top:32768-v.h}).w,v.w+128);
 
 const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');

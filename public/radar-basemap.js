@@ -44,7 +44,7 @@
     return el;
   }
   function make(back,front,drawAgain){
-    let loading=false,failed=false;
+    let loading=false,failed=false,drawn=null;
     const shapes=parts.map(kind=>svg('path',{class:'wr-geo-'+kind,'vector-effect':'non-scaling-stroke'}));
     back.append(...shapes);
     return {
@@ -57,8 +57,16 @@
           if(!loading){loading=true;load().then(drawAgain,()=>{failed=true;drawAgain();});}
           return 'pending';
         }
-        const f=2**(7-v.z), pad=112;
+        // Reposition the existing SVG when a small drag stays inside its
+        // buffer; avoid reprojecting the large paths and rebuilding city labels.
+        if(drawn?.z===v.z && drawn.stationX===station?.x && drawn.stationY===station?.y && v.left>=drawn.left+32 && v.top>=drawn.top+32 &&
+          v.left+v.w<=drawn.left+drawn.w-32 && v.top+v.h<=drawn.top+drawn.h-32){
+          for(const el of [back,front]){el.style.left=drawn.left-v.left+'px';el.style.top=drawn.top-v.top+'px';}
+          return true;
+        }
+        const f=2**(7-v.z), pad=256;
         const overscan={...v,left:v.left-pad,top:v.top-pad,w:v.w+2*pad,h:v.h+2*pad};
+        drawn={...overscan,stationX:station?.x,stationY:station?.y};
         for(const el of [back,front])Object.assign(el.style,{inset:'auto',left:-pad+'px',top:-pad+'px',width:overscan.w+'px',height:overscan.h+'px'});
         back.setAttribute('viewBox',[overscan.left*f,overscan.top*f,overscan.w*f,overscan.h*f].join(' '));
         back.setAttribute('data-map-zoom',v.z);

@@ -349,7 +349,7 @@
 :root[data-material] #radarExpandedDialog #radarMap .wr-screen-sources summary{min-height:32px}
 
 /* Translate the composed map once per animation frame during gestures. */
-#radarMap .wr-pan.wr-gesturing{will-change:transform}
+#radarMap .wr-pan{will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
 #radarMap .wr-buffered-radar{position:absolute}
 
 /* Phone radar dock: keep the controls, time and attribution on the map. */

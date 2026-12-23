@@ -2,7 +2,7 @@
 (function RadarApp() {
   'use strict';
   const {products,overlayRequest,forecastTiles,forecastHour,futureMetadata,futureFrames,futureTiles,futureCrop,futureCoverage}=window.WCMapProducts;
-  const {padded,contains,overlaps,offset}=window.WCRadarViewport;
+  const {padded,contains,overlaps,offset,project,gestureCenter}=window.WCRadarViewport;
   const SERVICE = 'https://mapservices.weather.noaa.gov/eventdriven/rest/services/radar/radar_base_reflectivity_time/ImageServer';
   const ORIGIN = 20037508.342789244;
   const STEP = 900;
@@ -88,7 +88,7 @@
     const status = $('.wr-status'), range = $('.wr-range'), controls = $('.wr-controls'), play = $('.wr-play');
     const frameClock=$('.wr-frame-time');
     const vector=window.WCRadarBasemap?.make($('.wr-vector'),$('.wr-map-labels'),()=>{
-      if(visible&&center){renderBase(viewport());writeStatus();}
+      if(visible&&center){if(gesture){deferredDraw=true;return;}renderBase(viewport());writeStatus();}
     });
     const windFlow=window.WCWindFlow?.make($('.wr-wind-canvas'),$('.wr-wind-controls'),$('.wr-wind-animation'),$('.wr-wind-status'));
     const zoomIn = $('.wr-in'), zoomOut = $('.wr-out'), picker=$('.wr-product'), modes=root.querySelectorAll('.wr-mode');
@@ -158,6 +158,7 @@
     }
     function renderFrame(v=viewport()) {
       if(!visible||!v.w||!v.h) return;
+      if(gesture){deferredDraw=true;return;}
       if(product==='wind')windFlow?.update(v);
       if(product==='futurecast'){renderFuture(v);return;}
       if(product!=='radar'){renderOverlay(v);return;}
@@ -167,20 +168,21 @@
       const label=frame.t?'Observed '+textTime(frame.t)+(Date.now()-frame.t>20*60000?' · delayed':''):
         'Latest available image · observation time unavailable';
       const reusable=[...frameImages.values()].find(e=>e.frameKey===frameKey&&contains(e.box,v));
-      const box=reusable?.box||padded(v);
+      const box=reusable?.box||padded(v,Math.min(320,Math.max(160,Math.round(Math.min(v.w,v.h)*.65))));
       const key=frameKey+'|'+[box.z,box.left,box.top,box.w,box.h].join('|');
       function position(entry,view){
-        const [x,y]=offset(entry.box,view);
-        entry.img.style.left=x+'px';entry.img.style.top=y+'px';
+        const projected=project(entry.box,view);
+        const [x,y]=offset(projected,view);
+        Object.assign(entry.img.style,{left:x+'px',top:y+'px',width:projected.w+'px',height:projected.h+'px'});
       }
-      if(shownRadar&&shownRadar.frameKey===frameKey&&overlaps(shownRadar.box,v)){
+      if(shownRadar&&overlaps(project(shownRadar.box,v),v)){
         position(shownRadar,v);
-        if(!contains(shownRadar.box,v)){
-          radarNotice=label+' · updating coverage';writeStatus();
+        if(shownRadar.frameKey!==frameKey||!contains(shownRadar.box,v)){
+          radarNotice='Previous radar imagery shown · updating coverage';writeStatus();
         }
-      }else if(shownRadar&&(shownRadar.box.z!==v.z||!contains(shownRadar.box,v))){
+      }else if(shownRadar){
         layer.replaceChildren();shownRadar=null;lastFrame='';showFrameTime();
-      }else if(shownRadar)position(shownRadar,v);
+      }
       if(wanted===key){if(lastFrame===key)scheduleFrame();return;}
       wanted=key;
       const id=++loadId;
@@ -199,6 +201,7 @@
       function ready(){
         if(id!==loadId||!visible) return;
         clearTimeout(retryId);
+        if(gesture){wanted='';deferredDraw=true;return;}
         const currentView=viewport();
         if(!contains(box,currentView)){wanted='';renderFrame(currentView);return;}
         position(entry,currentView);
@@ -213,8 +216,9 @@
         if(id!==loadId||!visible) return;
         clearTimeout(retryId);
         frameImages.delete(key);wanted='';
-        if(shownRadar?.frameKey===frameKey&&overlaps(shownRadar.box,viewport())){
-          radarNotice=label+' · unable to load full coverage';
+        if(gesture){deferredDraw=true;return;}
+        if(shownRadar&&overlaps(project(shownRadar.box,viewport()),viewport())){
+          radarNotice='Previous radar imagery shown · unable to load full coverage';
         }else{
           layer.replaceChildren();shownRadar=null;lastFrame='';showFrameTime();
           radarNotice='Radar image unavailable. Open official NWS radar.';
@@ -304,11 +308,13 @@
     function positionShownTiles(v){
       if(!shownTiles)return false;
       const {box,el}=shownTiles;
-      if(!overlaps(box,v)){
+      const projected=project(box,v);
+      if(!overlaps(projected,v)){
         layer.replaceChildren();shownTiles=null;showFrameTime();return false;
       }
-      const [x,y]=offset(box,v);
-      el.style.transform='translate3d('+x+'px,'+y+'px,0)';
+      const [x,y]=offset(projected,v),scale=2**(v.z-box.z);
+      el.style.transformOrigin='0 0';
+      el.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+scale+')';
       return true;
     }
     function renderTileLayer(tiles,key,id,caption,v,validTime){
@@ -462,7 +468,7 @@
     }
     function draw(force=false) {
       if(!visible||!center) return;
-      if(gesture&&!force){deferredDraw=true;return;}
+      if(gesture){deferredDraw=true;return;}
       deferredDraw=false;
       boundCenter();
       const v=viewport();
@@ -572,7 +578,7 @@
     function beginGesture() {
       if(!pointers.size) {gesture=null;return;}
       const pt=gesturePoint(),rect=view.getBoundingClientRect();
-      gesture={start:pt,last:pt,left:rect.left,top:rect.top,width:rect.width,height:rect.height};
+      gesture={start:pt,last:pt,z,left:rect.left,top:rect.top,width:rect.width,height:rect.height};
       pan.classList.add('wr-gesturing');
     }
     function clearGesturePaint(){
@@ -584,23 +590,21 @@
     function paintGesture(){
       motionFrame=0;
       if(!gesture)return;
-      const {start,last,left,top,width,height}=gesture,q=start.d&&last.d?clamp(last.d/start.d,.5,2.4):1;
+      const {start,last,left,top,width,height}=gesture,q=start.d&&last.d?clamp(last.d/start.d,2**(4-z),2**(11-z)):1;
       const dx=last.x-start.x+(1-q)*(start.x-left-width/2);
       const dy=last.y-start.y+(1-q)*(start.y-top-height/2);
       pan.style.transform='translate3d('+dx+'px,'+dy+'px,0) scale('+q+')';
     }
     function finishGesture(allowZoom) {
       if(!gesture) return;
-      const {start,last}=gesture;
-      let dz=0;
-      if(allowZoom&&start.d&&last.d) {
-        const change=Math.log2(last.d/start.d);
-        if(Math.abs(change)>.25) dz=Math.sign(change)*Math.max(1,Math.round(Math.abs(change)));
-      }
-      center.x-=last.x-start.x;center.y-=last.y-start.y;
+      const current=gesture,{start,last}=current;
+      const change=allowZoom&&start.d&&last.d?Math.log2(last.d/start.d):0;
+      const next=clamp(z+Math.round(change),4,11);
+      center=gestureCenter(center,start,last,current,2**(next-z));
+      z=next;
+      gesture=null;
       clearGesturePaint();
-      if(dz&&clamp(z+dz,4,11)!==z) zoom(dz,last.x-gesture.left,last.y-gesture.top);
-      else if(deferredDraw||last.x!==start.x||last.y!==start.y)draw(true);
+      if(deferredDraw||next!==current.z||last.x!==start.x||last.y!==start.y)draw(true);
     }
     view.addEventListener('pointerdown',e=>{
       if((e.pointerType==='mouse'&&e.button!==0)||pointers.size>=2) return;
