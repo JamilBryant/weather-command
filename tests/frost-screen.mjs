@@ -107,10 +107,18 @@ return (async()=>{
  assert.equal(el('frostTimeline').hidden,false);
  frostRange='72';frostRender();assert.equal(el('frostHour').max,71);
  result=structuredClone(precip);result.hourly.temperature_2m.fill(7);result.hourly.dew_point_2m.fill(4);result.hourly.weather_code.fill(0);result.hourly.precipitation.fill(0);frostRange='night';await frostLoad();
- assert.equal(el('frostTitle').textContent,'None');
+ assert.equal(el('frostTitle').textContent,'No modeled frost signal');
  assert.equal(el('frostWindow').textContent,'');
  assert.equal((el('frostHours').innerHTML.match(/data-signal="None"/g)??[]).length,14);
- result.hourly.dew_point_2m[5]=null;await frostLoad();
+ // Warm mixed wet/dry forecast: the headline is not a frost warning.
+ result.hourly.temperature_2m.fill(12.2);result.hourly.dew_point_2m.fill(10);
+ result.hourly.weather_code[5]=61;result.hourly.precipitation[5]=.3;await frostLoad();
+ assert.equal(el('frostTitle').textContent,'No modeled frost signal');
+ assert.equal(el('briefFrost').textContent,'No modeled frost signal · Wet/fog hours limited');
+ assert.match(el('frostCoverage').textContent,/fog or precipitation limits assessment/);
+ assert.ok(el('frostHours').innerHTML.includes('>Wet/fog</strong>'));
+ // Missing input still takes priority over warm-weather wording.
+ result.hourly.dew_point_2m[6]=null;await frostLoad();
  assert.equal(el('frostTitle').textContent,'Incomplete frost assessment');
  assert.match(el('frostHours').innerHTML,/data-signal="Missing"/);
  offline=true;await frostLoad();
@@ -133,6 +141,13 @@ assert.equal(screen.classify(dry(first,1,1),nightRanges).label,'None'); // no de
 assert.equal(screen.classify({...dry(first,1,-.5),kind:'icing'},nightRanges).label,'Icing');
 assert.equal(screen.classify({...dry(first,1,-.5),kind:'wet'},nightRanges).label,'Limited');
 assert.equal(screen.summarize([],nightRanges).state,'unavailable');
+const wet=(ts,t,d)=>({...dry(ts,t,d),kind:'wet'});
+assert.equal(screen.summarize([wet(first,12,10),dry(first+h,13,11)],nightRanges).warmWet,true);
+assert.equal(screen.summarize([wet(first,2,-1),dry(first+h,13,11)],nightRanges).warmWet,false);
+assert.equal(screen.summarize([wet(first,12,null),dry(first+h,13,11)],nightRanges).warmWet,false);
+assert.equal(screen.summarize([wet(first,12,10),dry(first+h,null,11)],nightRanges).warmWet,false);
+assert.equal(screen.summarize([wet(first,12,10),{...wet(first+h,12,10),kind:'icing'}],nightRanges).state,'icing');
+assert.equal(screen.summarize([wet(first,12,10),dry(first+h,-1,-1.5)],nightRanges).state,'frost');
 assert.match(html,/data-frost="24" aria-pressed="true" class="active"/);
 assert.match(html,/id="frostPills"[\s\S]*id="frostHours"[\s\S]*id="frostDetails"/);
 assert.doesNotMatch(html,/Sample (METAR|data)|id="frostReminder"|Wings don’t read the forecast/);
